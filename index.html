@@ -58,6 +58,18 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffc46b;outline-offse
 #loader{position:fixed;inset:0;display:grid;place-items:center;font-style:italic;font-weight:200;font-size:18px;letter-spacing:.24em;color:rgba(255,222,176,.75);pointer-events:none;transition:opacity 1.6s}
 .ready #loader{opacity:0}
 #loader.err{font-style:normal;letter-spacing:.04em;font-size:15px;padding:24px;text-align:center;line-height:1.6}
+#panel{max-height:calc(100vh - 130px);overflow-y:auto;scrollbar-width:thin}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row2 .tg{padding:0 10px}
+.trk{display:none;align-items:center;gap:8px;padding:0 4px 0 12px;min-height:36px;font-size:12.5px;color:rgba(255,236,220,.62);letter-spacing:.03em}
+.trk.on{display:flex}
+.trk em{flex:1;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk button{flex:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:9px;min-height:32px;padding:0 10px;cursor:pointer;font-size:12.5px;color:rgba(255,238,222,.75)}
+.trk button:hover{background:rgba(255,255,255,.08)}
+.tg.xm[aria-pressed=true]{color:#fff4ee;border-color:rgba(255,110,110,.5);background:linear-gradient(90deg,rgba(230,50,70,.16),rgba(50,190,100,.14))}
+.tg.xm[aria-pressed=true]::before{background:#ff5a5a;box-shadow:0 0 10px #ff4a4a,6px 0 10px rgba(80,255,140,.6)}
+.xmas .title h1{color:rgba(255,240,230,.92);text-shadow:0 0 22px rgba(255,90,90,.45),0 0 44px rgba(80,220,140,.28)}
+.xmas #status b{color:#ffb0a8}
 @media(max-width:700px){
   #panel{width:auto;max-width:200px;padding:6px}
   .ptog{display:flex;min-height:42px;width:100%;border:0;border-radius:11px;background:transparent;color:rgba(255,238,222,.8);align-items:center;justify-content:space-between;padding:0 12px;font-size:14px;letter-spacing:.06em;cursor:pointer}
@@ -65,7 +77,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffc46b;outline-offse
   #panel.open .ptog::after{content:"–"}
   .pbody{display:none;padding-top:4px}
   #panel.open .pbody{display:flex}
-  #panel.open{width:200px}
+  #panel.open{width:200px;max-height:max(230px,calc(100vh - 380px))}
   #play{flex-direction:column;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 110px);padding:6px}
   #play button{width:58px;min-height:56px}
   #status{left:0;right:0;max-width:none;text-align:center;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 72px)}
@@ -106,12 +118,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffc46b;outline-offse
     </div>
     <label for="wind"><span>Wind <em id="windv">0.6</em></span><input id="wind" type="range" min="0" max="1.5" step="0.01" value="0.6"></label>
     <div id="snowCtl">
+      <button id="xmas" class="tg xm" type="button" aria-pressed="false">Christmas mode</button>
       <button id="snowOn" class="tg" type="button" aria-pressed="true">Snowfall</button>
       <label for="snowAmt"><span>Snow amount <em id="snowv">45%</em></span><input id="snowAmt" type="range" min="0.05" max="1" step="0.01" value="0.45"></label>
     </div>
     <button id="rot" class="tg" type="button" aria-pressed="true">Auto-rotate</button>
     <button id="follow" class="tg" type="button" aria-pressed="false">Follow puppy</button>
-    <button id="snd" class="tg" type="button" aria-pressed="false">Sound</button>
+    <div class="row2"><button id="snd" class="tg" type="button" aria-pressed="false" aria-label="Sound effects and nature sounds">Sounds</button><button id="mus" class="tg" type="button" aria-pressed="false">Music</button></div>
+    <div id="trk" class="trk" aria-live="polite"><span aria-hidden="true">♪</span><em id="trkName">…</em><button id="trkNext" type="button" aria-label="Next song">next ›</button></div>
+    <label for="vol"><span>Volume <em id="volv">55%</em></span><input id="vol" type="range" min="0" max="1" step="0.01" value="0.55"></label>
   </div>
 </aside>
 <nav id="play" class="glass fadein" aria-label="Play with the puppy">
@@ -451,7 +466,7 @@ void main(){
 }`;
 // creatures: a few rigid parts (head, wings, legs, ears) posed by uniforms – one draw call each
 const CRE_VS = `
-uniform float uScale, uAlpha, uFold, uBlink, uHeadPitch, uTailP, uClip;
+uniform float uScale, uAlpha, uFold, uBlink, uHeadPitch, uTailP, uClip, uAcc;
 uniform vec4 uHead, uWing, uLeg, uEar, uLegs, uKnee, uHip, uTail; uniform vec2 uKneeY;
 attribute vec3 aColor; attribute vec3 aInfo;
 varying vec3 vColor; varying float vAlpha;
@@ -461,6 +476,7 @@ vec3 rotZ(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x - s*p.y,
 vec3 headT(vec3 p){ vec3 q = p - uHead.xyz; q = rotX(q, uHeadPitch); q = rotY(q, uHead.w); return uHead.xyz + q; }
 void main(){
   vec3 p = position; float part = aInfo.x, a = aInfo.z;
+  if(part > 19.5){ part -= 20.0; a *= uAcc; }
   if(part > 0.5 && part < 1.5){ p = headT(p); }
   else if(part > 5.5 && part < 6.5){ p = headT(p); a *= uBlink; }
   else if(part > 6.5 && part < 10.5){
@@ -707,7 +723,8 @@ const SPRING_GROUP = [flowerPts, grassPts, springGround];
 }
 
 // ───────────────────────── build winter world
-const WP = new PB(1 << 16), AU = new PB(1 << 12);
+const WP = new PB(1 << 16), AU = new PB(1 << 12), KH = new PB(1 << 12);
+const PINES = [], SHRUBS = [];
 const LOGC = [C('#6a4028'), C('#4a2c1a'), C('#7a5034')], EMBER = [C('#ff6a20'), C('#ff8a30'), C('#ff4a10')], STONEC = [C('#6a7290'), C('#555d78'), C('#7a7f98')];
 const SN = C('#d8e6ff');
 { // fire pit: stone ring ≈ 0.85 m across, teepee of split logs
@@ -794,16 +811,19 @@ for (const L of LOGS) { // seat logs ≈ 0.9 m long, 25 cm thick
     const t = rnd(), x = SNOWMAN.x + fx * 0.36 + rx * (off + 0.04 * t) + rx * gauss() * 0.035, y = sy - t * 0.38, z = SNOWMAN.z + fz * 0.36 + rz * (off + 0.04 * t) + rz * gauss() * 0.035;
     P.add(x, y, z, t > 0.88 ? SC[2] : pick(SC), 0.026, 0.5, 0.06 + t * 0.15);
   }
+  const PK = ctx(KH, SNOWMAN.x, SNOWMAN.z, 2.5, 0, y0); // the knit hat swaps for a santa hat in christmas mode
   for (let i = 0; i < 1300; i++) { // knit hat
     const t = Math.pow(rnd(), 0.8), an = rnd() * TAU, r = 0.3 * (1 - t * 0.75), y = y0 + hc[1] + 0.2 + t * 0.32;
-    P.add(SNOWMAN.x + Math.cos(an) * r, y, SNOWMAN.z + Math.sin(an) * r, t < 0.12 ? SC[2] : Math.sin(y * 60) > 0.3 ? SC[1] : SC[0], 0.026, 0.48, 0);
+    PK.add(SNOWMAN.x + Math.cos(an) * r, y, SNOWMAN.z + Math.sin(an) * r, t < 0.12 ? SC[2] : Math.sin(y * 60) > 0.3 ? SC[1] : SC[0], 0.026, 0.48, 0);
   }
-  for (let i = 0; i < 160; i++) { const [dx, dy, dz] = randDir(); P.add(SNOWMAN.x + dx * 0.08, y0 + hc[1] + 0.56 + dy * 0.08, SNOWMAN.z + dz * 0.08, SC[2], 0.026, 0.55, 0); }
+  for (let i = 0; i < 160; i++) { const [dx, dy, dz] = randDir(); PK.add(SNOWMAN.x + dx * 0.08, y0 + hc[1] + 0.56 + dy * 0.08, SNOWMAN.z + dz * 0.08, SC[2], 0.026, 0.55, 0); }
+  Object.assign(SNOWMAN, { y0, hc, f: [fx, fz], r: [rx, rz] });
   SNOWMAN.top = V3(SNOWMAN.x, y0 + hc[1] + 0.64, SNOWMAN.z);
   SNOWMAN.arm = sd => V3(SNOWMAN.x + rx * sd * 1.15, y0 + 2.0, SNOWMAN.z + rz * sd * 1.15);
 }
 function pine(x, z) { // young pines 2.2–3.2 m
   const H = rr(5.2, 7.6), y = baseY(x, z), P = ctx(WP, x, z, H, 0.07, y), PG = [C('#1f5a4a'), C('#2a6a52'), C('#184a44')];
+  PINES.push({ x, z, y, H });
   for (let i = 0; i < 160; i++) { const a = rnd() * TAU; P.add(x + Math.cos(a) * 0.12, y + rnd() * 0.3 * H, z + Math.sin(a) * 0.12, C('#5a3a28'), 0.03, 0.45); }
   const nL = 8, per = Math.round(520 * (isMobile ? 0.6 : 1));
   for (let L = 0; L < nL; L++) {
@@ -817,6 +837,7 @@ function pine(x, z) { // young pines 2.2–3.2 m
 }
 function shrub(x, z) { // ≈ 0.5 m frosty bushes
   const y = baseY(x, z), P = ctx(WP, x, z, 1.3, 0.35, y), TW = [C('#7a6a68'), C('#5a4a4a'), C('#8a7a7a')];
+  SHRUBS.push({ x, z, y });
   const branch = (px, py, pz, dx, dy, dz, len, depth) => {
     const n = Math.round(len * 80);
     for (let i = 0; i < n; i++) { const t = i / n; P.add(px + dx * len * t, py + dy * len * t, pz + dz * len * t, rnd() < 0.18 ? pick(SNOWC) : pick(TW), 0.024, 0.4); }
@@ -890,6 +911,156 @@ let snowPts, firePts, fallPts, NSF;
 }
 const WINTER_GROUP = [propPts, auroraPts, snowPts, firePts, fallPts];
 WINTER_GROUP.forEach(p => p.visible = false);
+// ───────────────────────── christmas mode (winter only): a decorated tree, presents, string lights, candy canes, a santa hat
+const xmasVis = { value: 0 }, knitVis = { value: 0 };
+let xmasOn = false, xmasK = 0;
+// points whose alpha is > 1 are light bulbs: they blink on their own rhythm
+const XMAS_VS = PLANT_VS
+  .replace('float tw = 0.78 + 0.22*sin(uTime*(1.3+r*4.0) + r*60.0);', 'float tw = 0.78 + 0.22*sin(uTime*(1.3+r*4.0) + r*60.0); float aw = aMisc.w; if(aw > 1.0){ aw -= 1.0; float bl = 0.5 + 0.5*sin(uTime*(0.7 + fract(r*13.0)*1.8) + r*80.0); tw = 0.22 + 1.15*bl*bl; }')
+  .replace('vAlpha = dof*uAlpha*aMisc.w*', 'vAlpha = dof*uAlpha*aw*');
+if (XMAS_VS === PLANT_VS || !XMAS_VS.includes('uAlpha*aw*')) throw new Error('xmas shader patch failed');
+const XP = new PB(1 << 15), GF = new PB(1 << 13);
+const XT = { x: -2.9, z: -4.2, H: 4.6, R: 1.45, y: 0 }, GIFTS = [];
+const XRED = [C('#ff2a3a'), C('#e8182c'), C('#ff5060')], XGRN = [C('#1f8a4a'), C('#2aa85a'), C('#176a3a')], XGOLD = [C('#ffd36a'), C('#ffbf3a'), C('#fff0b0')], XSILV = [C('#eef4ff'), C('#c8d4ec')], XBLUE = [C('#4a7aff'), C('#6a9aff')];
+const BULB = [C('#ff3a3a'), C('#3aff6a'), C('#ffd23a'), C('#4a8aff'), C('#ff7ad0'), C('#fff2c8')];
+const WARM = [C('#fff2c8'), C('#ffd88a')];
+const CONF = [XRED[0], XGRN[1], XGOLD[0], XGOLD[2], XSILV[0], C('#ff7ad0')];
+const XQ = isMobile ? 0.55 : 1;
+const bulb = (P, x, y, z, c, s = 0.075) => P.add(x, y, z, c, s, 1.95);
+{
+  const s0 = seed; seed = 1225; // its own random stream, so the rest of the world stays exactly as it was
+  // an open spot behind the fire (as seen from the start view), clear of pines, bushes and the camp
+  let best = null, bd = 1e9;
+  for (let i = 0; i < 500; i++) {
+    const x = -2.9 + rr(-2.4, 2.4), z = -4.2 + rr(-1.8, 1.8);
+    if (!inside(x, z, 2.4) || PINES.some(p => Math.hypot(x - p.x, z - p.z) < 2.7) || SHRUBS.some(s => Math.hypot(x - s.x, z - s.z) < 2.1) || OBST.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 2.2)) continue;
+    const d = Math.hypot(x + 2.9, z + 4.2); if (d < bd) { bd = d; best = [x, z]; }
+  }
+  if (best) { XT.x = best[0]; XT.z = best[1]; }
+  const tx = XT.x, tz = XT.z, ty = baseY(tx, tz), H = XT.H; XT.y = ty;
+  const toFire = Math.atan2(FIRE.x - tx, FIRE.z - tz); XT.face = toFire;
+  const P = ctx(XP, tx, tz, H, 0.05, ty);
+  const env = h => Math.max(0.05, XT.R * (1 - (h - 0.3) / (H - 0.25)));   // outer radius of the tree at height h
+  // trunk and a red velvet skirt with a white trim
+  for (let i = 0; i < 180 * XQ; i++) { const a = rnd() * TAU; P.add(tx + Math.cos(a) * 0.12, ty + rnd() * 0.6, tz + Math.sin(a) * 0.12, C('#6a4028'), 0.03, 0.5); }
+  for (let i = 0; i < 900 * XQ; i++) { const a = rnd() * TAU, r = 1.05 * Math.sqrt(rnd()), rim = r > 0.95; P.add(tx + Math.cos(a) * r, ty + 0.03 + (rim ? 0.03 : 0), tz + Math.sin(a) * r, rim ? XSILV[0] : pick(XRED), 0.03, rim ? 0.4 : 0.26, 0); }
+  // nine full tiers of needles, drooping at the tips, dusted with a little snow
+  const NEED = [C('#1d6a44'), C('#24804e'), C('#165a3c'), C('#2e8a58')], nL = 9;
+  for (let L = 0; L < nL; L++) {
+    const t0 = 0.07 + L * 0.098, rmax = env(t0 * H) * 1.02, per = Math.round(1000 * XQ * (1 - L / nL * 0.6));
+    for (let k = 0; k < per; k++) {
+      const u = rnd(), yy = (t0 + u * 0.17) * H, shell = rnd() < 0.72, rad = rmax * (1 - u * 0.8) * (shell ? 0.82 + 0.18 * rnd() : Math.sqrt(rnd()) * 0.85), an = rnd() * TAU, top = shell && rnd() < 0.12;
+      P.add(tx + Math.cos(an) * rad, ty + yy - rad * 0.28 + (top ? 0.03 : 0), tz + Math.sin(an) * rad, top ? pick(SNOWC) : pick(NEED), 0.034, shell ? 0.42 : 0.24);
+    }
+  }
+  const surf = (h, a, out = 0) => { const r = env(h) * 0.86 + out; return [tx + Math.cos(a) * r, ty + h - r * 0.2, tz + Math.sin(a) * r]; };
+  // tinsel garland: a gold spiral that sags between turns
+  for (let i = 0; i < 1100 * XQ; i++) { const s = rnd(), h = 0.55 + s * (H * 0.82 - 0.55), a = s * TAU * 5.5 + 0.6, sag = 0.12 * Math.abs(Math.sin(s * TAU * 11)); const [x, y, z] = surf(h - sag, a, 0.06); P.add(x + gauss() * 0.012, y + gauss() * 0.012, z + gauss() * 0.012, rnd() < 0.7 ? pick(XGOLD) : XSILV[0], 0.02, 0.5); }
+  // a string of coloured lights spiralling the other way
+  const nb = Math.round(150 * (isMobile ? 0.7 : 1));
+  for (let i = 0; i < nb; i++) { const s = i / nb, h = 0.45 + s * (H * 0.86 - 0.45), a = -s * TAU * 6.5; const [x, y, z] = surf(h, a, 0.1); bulb(P, x, y, z, BULB[i % BULB.length]); }
+  // glass baubles with a bright highlight and a little gold cap
+  const BALL = [XRED, XGOLD, XSILV, XBLUE, XRED, XGOLD];
+  for (let i = 0; i < 46; i++) {
+    const f = i / 46, h = 0.6 + (H * 0.8 - 0.6) * (1 - Math.sqrt(1 - f)), a = i * 2.39996, rb = rr(0.07, 0.1) * (1.1 - f * 0.4), [cx, cy, cz] = surf(h, a, 0.12 + rb), pal = BALL[i % BALL.length];
+    for (let k = 0; k < 44 * XQ; k++) { const [dx, dy, dz] = randDir(); P.add(cx + dx * rb, cy + dy * rb, cz + dz * rb, pick(pal), 0.022, 0.62); }
+    P.add(cx + Math.cos(a) * rb * 0.5 - 0.02, cy + rb * 0.45, cz + Math.sin(a) * rb * 0.5, C('#ffffff'), 0.03, 1);
+    for (let k = 0; k < 5; k++) P.add(cx + gauss() * 0.01, cy + rb + 0.012, cz + gauss() * 0.01, XGOLD[0], 0.016, 0.8);
+  }
+  // little candy canes hanging from the branches
+  for (let i = 0; i < 10; i++) {
+    const h = rr(0.9, H * 0.7), a = i * 2.1 + 0.4, [cx, cy, cz] = surf(h, a, 0.14), dx = Math.cos(a + 1.57) * 0.05, dz = Math.sin(a + 1.57) * 0.05;
+    for (let k = 0; k < 40 * XQ; k++) { const s = rnd(), hook = s > 0.7, q = (s - 0.7) / 0.3 * Math.PI; P.add(cx + (hook ? dx * (1 - Math.cos(q)) : 0), cy - (hook ? -Math.sin(q) * 0.05 : (0.7 - s) * 0.32), cz + (hook ? dz * (1 - Math.cos(q)) : 0), Math.sin(s * 48) > 0 ? XRED[0] : C('#ffffff'), 0.016, 0.7); }
+  }
+  // the star on top: a glowing gold outline facing the camp
+  { const sy = ty + H + 0.12, fx = Math.cos(toFire), fz = -Math.sin(toFire), R0 = 0.27, R1 = 0.115; XT.star = V3(tx, sy, tz);
+    const pt = k => { const r = k % 2 ? R1 : R0, an = Math.PI / 2 + k * Math.PI / 5; return [Math.cos(an) * r, Math.sin(an) * r]; };
+    for (let k = 0; k < 10; k++) { const [ax, ay] = pt(k), [bx, by] = pt(k + 1); for (let i = 0; i < 34 * XQ + 8; i++) { const t = rnd(); P.add(tx + fx * lerp(ax, bx, t), sy + lerp(ay, by, t), tz + fz * lerp(ax, bx, t), pick(XGOLD), 0.026, 0.9); } }
+    for (let i = 0; i < 160 * XQ; i++) { const k = rnd() * 10 | 0, [ax, ay] = pt(k), w = rnd(), [bx, by] = pt(k + 1); const qx = lerp(ax, bx, w) * rnd(), qy = lerp(ay, by, w) * rnd(); P.add(tx + fx * qx, sy + qy, tz + fz * qx, XGOLD[2], 0.022, 0.6); }
+    P.add(tx, sy, tz, C('#fff2c0'), 1.25, 0.1); P.add(tx, sy, tz, C('#ffe9a0'), 0.4, 0.5);
+  }
+  // presents under the tree, on the side facing the fire
+  const GSPEC = [['#d8283a', '#ffd36a'], ['#1f9a52', '#ff3a4a'], ['#3a6ae8', '#eef4ff'], ['#f4f0ff', '#e8182c'], ['#e8b030', '#c8182c'], ['#9a4ae0', '#ffd36a'], ['#c8182c', '#f4f0ff'], ['#2aa85a', '#ffd36a']];
+  const placeG = (ga, gr, w, d, h, onTop) => {
+    const x = tx + Math.sin(toFire + ga) * gr, z = tz + Math.cos(toFire + ga) * gr, y = onTop ? onTop.y + onTop.h : baseY(x, z) - 0.02, a = rr(-0.6, 0.6) + toFire + ga;
+    const [cb, cr] = GSPEC[GIFTS.length % GSPEC.length], box = C(cb), rib = C(cr), i0 = GF.n;
+    const put = (lx, ly, lz, c, s, al) => { const [wx, wz] = rotXZ(lx, lz, a); GF.add(x + wx, y + ly, z + wz, x, y, z, 1, c, s, 0, al); };
+    const area = 2 * (w * h + d * h) + w * d, n = Math.round(area * 1500 * XQ);
+    for (let i = 0; i < n; i++) {
+      let lx, ly, lz; const r = rnd() * area;
+      if (r < w * d) { lx = rr(-w / 2, w / 2); lz = rr(-d / 2, d / 2); ly = h; }
+      else if (r < w * d + 2 * w * h) { lx = rr(-w / 2, w / 2); ly = rnd() * h; lz = rnd() < 0.5 ? -d / 2 : d / 2; }
+      else { lz = rr(-d / 2, d / 2); ly = rnd() * h; lx = rnd() < 0.5 ? -w / 2 : w / 2; }
+      const onRib = Math.abs(lx) < 0.035 || Math.abs(lz) < 0.035;
+      put(lx, ly, lz, onRib ? rib : box, 0.028, onRib ? 0.62 : 0.34);
+    }
+    for (let i = 0; i < 160 * XQ; i++) { const sd = rnd() < 0.5 ? 1 : -1, q = rnd() * TAU, lr = 0.07; put(sd * (lr + Math.cos(q) * lr), h + 0.04 + Math.abs(Math.sin(q)) * 0.06, Math.sin(q) * 0.025, rib, 0.022, 0.75); } // the bow
+    for (let i = 0; i < 12; i++) put(gauss() * 0.01, h + 0.03, gauss() * 0.01, rib, 0.03, 0.9);
+    const g = { x, z, y, w, d, h, a, i0, i1: GF.n, open: false, t: 0, fa: 1 }; GIFTS.push(g); return g;
+  };
+  const big = placeG(-0.15, 1.0, 0.75, 0.65, 0.55);
+  placeG(0.25, 0.75, 0.38, 0.38, 0.32, big);
+  placeG(0.6, 1.15, 0.5, 0.5, 0.42); placeG(-0.75, 1.05, 0.55, 0.45, 0.35); placeG(1.15, 0.85, 0.36, 0.5, 0.6);
+  placeG(-1.3, 0.95, 0.42, 0.42, 0.42); placeG(0.25, 1.55, 0.4, 0.32, 0.26); placeG(-0.5, 1.55, 0.32, 0.32, 0.3);
+  // lights on the tent: along the ridge and down the front and back edges, sagging between pegs
+  { const a = TENT.a, y0 = baseY(TENT.x, TENT.z), Hh = TENT.H, w = TENT.w, L = TENT.L, Pt = ctx(XP, TENT.x, TENT.z, Hh, 0.06, y0);
+    const put = (lx, ly, lz, c, s, al) => { const [wx, wz] = rotXZ(lx, lz, a); Pt.add(TENT.x + wx, y0 + ly, TENT.z + wz, c, s, al); };
+    let k = 0;
+    for (let i = 0; i <= 18; i++) { const s = i / 18, lz = lerp(-L, L, s), sag = 0.06 * Math.abs(Math.sin(s * Math.PI * 4)); put(0, Hh + 0.04 - sag, lz, BULB[k++ % 6], 0.065, 1.95); }
+    for (const sz of [L + 0.03, -L - 0.03]) for (const sd of [1, -1]) for (let i = 1; i < 12; i++) { const s = i / 12, sag = 0.05 * Math.abs(Math.sin(s * Math.PI * 3)); put(sd * w * s, Hh * (1 - s) - sag, sz, BULB[k++ % 6], 0.065, 1.95); }
+    // a wreath above the door with berries and a red bow
+    const wy = Hh * 0.77, wz = L + 0.06, wr = 0.16;
+    for (let i = 0; i < 520 * XQ; i++) { const q = rnd() * TAU, tr = 0.055 * Math.sqrt(rnd()), tq = rnd() * TAU, r = wr + Math.cos(tq) * tr; put(Math.cos(q) * r, wy + Math.sin(q) * r, wz + Math.sin(tq) * tr * 0.6, pick(XGRN), 0.024, 0.55); }
+    for (let i = 0; i < 14; i++) { const q = rnd() * TAU; put(Math.cos(q) * wr, wy + Math.sin(q) * wr, wz + 0.05, XRED[0], 0.04, 0.95); }
+    for (let i = 0; i < 120 * XQ; i++) { const sd = rnd() < 0.5 ? 1 : -1, q = rnd() * TAU; put(sd * (0.05 + Math.cos(q) * 0.05), wy - wr + Math.sin(q) * 0.03, wz + 0.06, XRED[1], 0.022, 0.8); }
+    // two lanterns glowing beside the door
+    for (const sd of [1, -1]) { const lx = sd * 0.95, lz = L + 0.85, gy = baseY(...tentWorld(lx, lz)) - y0;
+      for (let i = 0; i < 120 * XQ; i++) { const e = rnd() < 0.5, u = rnd(), v = rnd(); put(lx + (e ? (u < 0.5 ? -0.09 : 0.09) : rr(-0.09, 0.09)), gy + v * 0.32, lz + (e ? rr(-0.09, 0.09) : (u < 0.5 ? -0.09 : 0.09)), C('#3a2a20'), 0.018, 0.5); }
+      put(lx, gy + 0.16, lz, C('#ffc070'), 0.5, 0.35); put(lx, gy + 0.16, lz, C('#fff0c0'), 0.1, 1);
+      for (let i = 0; i < 30; i++) put(lx + gauss() * 0.03, gy + 0.16 + gauss() * 0.04, lz + gauss() * 0.03, C('#ffd080'), 0.04, 0.6);
+    }
+  }
+  // lights on every pine and frosty bush
+  for (const p of PINES) { const Pp = ctx(XP, p.x, p.z, p.H, 0.07, p.y), n = 34;
+    for (let i = 0; i < n; i++) { const s = i / n, f = 0.16 + s * 0.74, r = 0.62 * (1 - (f - 0.12) / 0.95) * p.H / 3.6 * 0.82, a = s * TAU * 4.5 + p.x; bulb(Pp, p.x + Math.cos(a) * r, p.y + f * p.H - r * 0.3, p.z + Math.sin(a) * r, i % 3 ? WARM[i % 2] : BULB[i % 6], 0.07); }
+    for (let i = 0; i < 6; i++) { const f = rr(0.2, 0.7), r = 0.62 * (1 - (f - 0.12) / 0.95) * p.H / 3.6 * 0.85, a = rnd() * TAU, c = pick([XRED, XGOLD]); for (let k = 0; k < 24 * XQ; k++) { const [dx, dy, dz] = randDir(); Pp.add(p.x + Math.cos(a) * r + dx * 0.08, p.y + f * p.H - r * 0.3 + dy * 0.08, p.z + Math.sin(a) * r + dz * 0.08, pick(c), 0.022, 0.6); } }
+  }
+  for (const s of SHRUBS) { const Ps = ctx(XP, s.x, s.z, 1.3, 0.35, s.y);
+    for (let i = 0; i < 12; i++) { const a = rnd() * TAU, e = rr(0.25, 1.1), r = rr(0.3, 0.5); bulb(Ps, s.x + Math.cos(a) * Math.cos(e) * r, s.y + 0.18 + Math.sin(e) * r, s.z + Math.sin(a) * Math.cos(e) * r, rnd() < 0.5 ? pick(WARM) : pick(BULB), 0.06); }
+  }
+  // candy canes stuck in the snow along the path from the tent to the fire
+  { const [dx0, dz0] = TENT_DOOR, len = Math.hypot(FIRE.x - dx0, FIRE.z - dz0), ux = (FIRE.x - dx0) / len, uz = (FIRE.z - dz0) / len;
+    for (const [s, sd] of [[0.05, 1], [0.05, -1], [0.42, 1], [0.42, -1]]) {
+      const cx = dx0 + ux * len * s - uz * sd * 0.8, cz = dz0 + uz * len * s + ux * sd * 0.8, cy = baseY(cx, cz), hh = 0.95, hr = 0.13, tr = 0.034, hk = rr(0, TAU);
+      const Pc = ctx(XP, cx, cz, 1.2, 0, cy);
+      for (let i = 0; i < 360 * XQ; i++) {
+        const s2 = rnd() * (hh + Math.PI * hr); let x = 0, y = s2;
+        if (s2 > hh) { const th = (s2 - hh) / hr; x = hr * (1 - Math.cos(th)); y = hh + Math.sin(th) * hr; }
+        const [dx, dy, dz] = randDir(), [wx, wz] = rotXZ(x + dx * tr, dz * tr, hk);
+        Pc.add(cx + wx, cy + y + dy * tr, cz + wz, Math.sin(s2 * 24 + Math.atan2(dz, dx)) > 0 ? XRED[0] : C('#fff6f6'), 0.024, 0.6);
+      }
+    }
+  }
+  // a santa hat for the snowman, flopping over to one side with a white pom-pom
+  { const S = SNOWMAN, hy = S.y0 + S.hc[1] + 0.2, [rx, rz] = S.r, Ph = ctx(XP, S.x, S.z, 3, 0, hy);
+    for (let i = 0; i < 700 * XQ; i++) { const q = rnd() * TAU, tr = 0.065 * Math.sqrt(rnd()), tq = rnd() * TAU, R0 = 0.31 + Math.cos(tq) * tr; Ph.add(S.x + Math.cos(q) * R0, hy + Math.sin(tq) * tr * 0.8, S.z + Math.sin(q) * R0, rnd() < 0.85 ? C('#fff8f4') : C('#e8eef8'), 0.028, 0.5); }
+    for (let i = 0; i < 1500 * XQ; i++) {
+      const t = Math.pow(rnd(), 0.85), an = rnd() * TAU, r = 0.29 * (1 - t) + 0.025, k = Math.pow(t, 2.2) * 0.34, cy = hy + 0.05 + t * 0.5 - Math.pow(t, 3) * 0.22;
+      Ph.add(S.x + rx * k + Math.cos(an) * r, cy, S.z + rz * k + Math.sin(an) * r, pick(XRED), 0.027, 0.48);
+    }
+    const tip = [S.x + rx * 0.34, hy + 0.05 + 0.5 - 0.22, S.z + rz * 0.34];
+    for (let i = 0; i < 200 * XQ; i++) { const [dx, dy, dz] = randDir(); Ph.add(tip[0] + dx * 0.075, tip[1] + dy * 0.075, tip[2] + dz * 0.075, C('#fffaf6'), 0.026, 0.6); }
+  }
+  seed = s0;
+}
+const xmasMat = mat(XMAS_VS, { uMax: { value: 64 }, uAlpha: { value: 0.55 } }, xmasVis);
+const xmasPts = XP.points(xmasMat), giftPts = GF.points(xmasMat);
+const giftBase = GF.misc.slice(0, GF.n * 4);
+const XMAS_GROUP = [xmasPts, giftPts];
+XMAS_GROUP.forEach(p => p.visible = false);
+const XOB = { x: XT.x, z: XT.z, r: 2.0, cr: 1.25, h: 4.8, tree: 1 };
+function giftAlpha(g, k) { const m = giftPts.geometry.attributes.aMisc; for (let i = g.i0; i < g.i1; i++) m.array[i * 4 + 3] = giftBase[i * 4 + 3] * k; m.needsUpdate = true; g.fa = k; }
+const knitPts = KH.points(mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.5 } }, knitVis)); knitPts.visible = false;
 
 // ───────────────────────── dynamic pools (fx + fireflies)
 function dynPoints(n, maxSize) {
@@ -915,7 +1086,8 @@ for (let i = 0; i < NFF; i++) {
   ffCol.push([rnd() < 0.1 ? FFB : pick(FFC), pick(ICE)]);
   for (let k = 0; k < TR; k++) FF.pos.set([x, y, z], (i * TR + k) * 3);
 }
-function paintFireflies(w) { for (let i = 0; i < NFF; i++) { const c = ffCol[i][w ? 1 : 0]; for (let k = 0; k < TR; k++) FF.col.set([c.r, c.g, c.b], (i * TR + k) * 3); } FF.G.attributes.aColor.needsUpdate = true; }
+const XFFC = [C('#ff5a5a'), C('#5aff8a'), C('#ffd36a'), C('#fff2d0'), C('#ffd36a')];
+function paintFireflies(w) { for (let i = 0; i < NFF; i++) { const c = w === 2 ? XFFC[i % XFFC.length] : ffCol[i][w ? 1 : 0]; for (let k = 0; k < TR; k++) FF.col.set([c.r, c.g, c.b], (i * TR + k) * 3); } FF.G.attributes.aColor.needsUpdate = true; }
 paintFireflies(0);
 
 // ───────────────────────── the puppy
@@ -1008,10 +1180,26 @@ for (const [u, l, p, front] of [[BI.flU, BI.flL, BI.flP, 1], [BI.frU, BI.frL, BI
   ell(P0.x, P0.y - 0.004, P0.z + 0.027, 0.058, 0.035, 0.072, 300, one(p), () => fur(-0.3, 0.55), null, 0.15);
 }
 for (const [x, y, z, b, s2] of [[0, 0.44, 0.12, BI.chest, 0.55], [0, 0.44, -0.18, BI.pelvis, 0.55], [0, 0.42, 0, BI.chest, 0.9]]) pAdd(x, y, z, b, b, 1, C('#ffc46e'), s2, 0.04);
+{ // christmas scarf (alpha below -1.5 marks points that only show in christmas mode)
+  const s0 = seed; seed = 2512;
+  const RED = C('#ff3346'), GRN = C('#2fd86a'), ax = V3(0, 0.81, 0.59).normalize(), u = V3(1, 0, 0), w = V3().crossVectors(ax, u), c = V3(0, 0.532, 0.258), q = V3(), rad = V3();
+  for (let i = 0; i < Math.round(1000 * PQ); i++) {
+    const th = rnd() * TAU, ph = rnd() * TAU, tr = 0.03 * (0.8 + 0.2 * rnd());
+    rad.set(0, 0, 0).addScaledVector(u, Math.cos(th)).addScaledVector(w, Math.sin(th));
+    q.copy(c).addScaledVector(rad, 0.138 + Math.cos(ph) * tr).addScaledVector(ax, Math.sin(ph) * tr * 1.3);
+    pAdd(q.x, q.y, q.z, BI.neck, BI.chest, 0.6, Math.floor(th / TAU * 16) % 2 ? RED : GRN, 0.017, -2.34);
+  }
+  for (const [sx, len] of [[0.045, 0.17], [0.1, 0.12]]) for (let i = 0; i < Math.round(320 * PQ); i++) { // two knitted ends over the chest
+    const t = rnd(), y = 0.47 - t * len, z = 0.365 + t * 0.02 - Math.max(0, t * len - 0.08) * 0.25;
+    pAdd(sx + rr(-0.022, 0.022), y, z + rr(-0.008, 0.008), BI.chest, BI.chest, 1, Math.floor(t * len / 0.028) % 2 ? RED : GRN, 0.016, -2.38);
+  }
+  for (let i = 0; i < Math.round(50 * PQ) + 10; i++) { const [dx, dy, dz] = randDir(); pAdd(0.045 + dx * 0.016, 0.288 + dy * 0.016, 0.372 + dz * 0.016, BI.chest, BI.chest, 1, C('#ffd36a'), 0.012, -2.7); }
+  seed = s0;
+}
 const pupMat = new THREE.ShaderMaterial({
-  uniforms: { ...U, uVis: ONE, uB: { value: bones.map(() => new THREE.Matrix4()) }, uPant: { value: 0 } },
+  uniforms: { ...U, uVis: ONE, uB: { value: bones.map(() => new THREE.Matrix4()) }, uPant: { value: 0 }, uXmas: xmasVis },
   vertexShader: `
-uniform mat4 uB[${NB}]; uniform float uTime, uScale, uIntro, uPant;
+uniform mat4 uB[${NB}]; uniform float uTime, uScale, uIntro, uPant, uXmas;
 attribute vec3 aLB; attribute vec4 aSk; attribute vec3 aColor; attribute vec2 aSz;
 varying vec3 vColor; varying float vAlpha;
 ${INTRO}
@@ -1020,7 +1208,7 @@ void main(){
   vec3 wb = (uB[int(aSk.y+0.5)]*vec4(aLB,1.0)).xyz;
   vec3 p = mix(wb, wa, aSk.z);
   float r = aSk.w, alpha = aSz.y;
-  if(alpha < 0.0){ alpha = -alpha*uPant; p.y -= uPant*0.035; }
+  if(alpha < -1.5){ alpha = (-alpha - 2.0)*uXmas; } else if(alpha < 0.0){ alpha = -alpha*uPant; p.y -= uPant*0.035; }
   p += 0.006*vec3(sin(uTime*6.0+r*80.0), sin(uTime*5.3+r*60.0), cos(uTime*6.7+r*70.0));
   float e = introE(r*0.5+0.5);
   p = mix(p + introScatter(r)*0.6, p, e);
@@ -1130,7 +1318,7 @@ class CB {
 }
 function creature(geo, scale = 1) {
   const u = { uScale: U.uScale, uAlpha: { value: 0 }, uFold: { value: 0 }, uBlink: { value: 1 }, uHead: { value: new THREE.Vector4() }, uHeadPitch: { value: 0 }, uWing: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uEar: { value: new THREE.Vector4() },
-    uLegs: { value: new THREE.Vector4() }, uKnee: { value: new THREE.Vector4() }, uHip: { value: new THREE.Vector4() }, uKneeY: { value: new THREE.Vector2(-9, -9) }, uTail: { value: new THREE.Vector4() }, uTailP: { value: 0 }, uClip: { value: -1000 } };
+    uLegs: { value: new THREE.Vector4() }, uKnee: { value: new THREE.Vector4() }, uHip: { value: new THREE.Vector4() }, uKneeY: { value: new THREE.Vector2(-9, -9) }, uTail: { value: new THREE.Vector4() }, uTailP: { value: 0 }, uClip: { value: -1000 }, uAcc: xmasVis };
   const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: CRE_VS, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const pts = new THREE.Points(geo, m); pts.frustumCulled = false; pts.visible = false; pts.scale.setScalar(scale); pts.rotation.order = 'YXZ'; scene.add(pts);
   return { pts, u };
@@ -1302,6 +1490,9 @@ function deerGeo() {
     B.ell(xh, 0.035, -0.71, 0.035, 0.035, 0.045, 40, legPart(0, sd), hoof, 0.018, 0.5);
   }
   B.seg([0, 1.4, -0.86], [0, 1.2, -0.96], 0.055, 0.04, 110, 11, wf, 0.022, 0.32);
+  { const s0 = seed; seed = 2412; // christmas: a round, glowing red nose
+    for (let k = 0; k < 110; k++) { const [dx, dy, dz] = randDir(); B.add(dx * 0.055, 1.957 + dy * 0.055, 1.335 + dz * 0.055, C('#ff2a30'), 21, 0.024, 0.95); }
+    B.add(0, 1.957, 1.35, C('#ff4040'), 21, 0.4, 0.16); B.add(0.02, 1.98, 1.385, C('#ffffff'), 21, 0.018, 0.9); seed = s0; }
   return B.geo();
 }
 const BFPAL = [['#9fd4ff', '#4a7aff'], ['#ffe36a', '#ff9a2a'], ['#ffb59a', '#ff5a7a'], ['#d6b0ff', '#8a5cf0'], ['#f4f0ff', '#9fb0ff']];
@@ -1416,13 +1607,24 @@ Object.assign(STATES, {
   fleeG: { move: 1, noArrive: 1, label: 'running off playfully', enter(o) { pup.gW = o.w; pup.spd = 2.1; pup.dur = o.dur || 4.5; pup.fleeA = rr(-0.7, 0.7); }, des(d) { d.tail = 0.5; d.wag = 0.7; d.wagF = 7; } },
   sniffG: { label: 'saying hello', enter(o) { pup.dur = o.dur || rr(2.6, 3.6); pup.sniffUp = o.up || 0; }, des(d) { d.crouch = pup.sniffUp ? 0 : 0.35; d.nx = pup.sniffUp ? -0.3 : 0.25; d.hx = pup.sniffUp ? -0.35 : 0; d.tail = 0.55; d.wag = 0.55; d.wagF = 5; } },
 });
+Object.assign(STATES, {
+  giftGo: { move: 1, label: 'off to investigate the presents', enter() { const g = pup.gift = pickGift(); if (!g) { pup.dur = 0; return; } const dx = g.x - XT.x, dz = g.z - XT.z, l = Math.hypot(dx, dz) || 1; pup.tx = XT.x + dx / l * 2.15; pup.tz = XT.z + dz / l * 2.15; pup.spd = 1.1; pup.dur = 14; }, des(d) { d.tail = 0.7; d.wag = 0.45; d.wagF = 5; } },
+  giftSniff: { label: () => pick(['sniffing the presents', 'nosing a shiny present', 'is that one for me?']), enter() { pup.dur = rr(2.6, 3.6); const g = pup.gift; if (g) pup.focusFn = () => V3(g.x, g.y + g.h * 0.5, g.z); }, des(d) { d.sniff = 0.9; d.nx = 0.35; d.tail = 0.8; d.wag = 0.6; d.wagF = 6; } },
+  giftTug: { label: 'tugging at the ribbon…', enter() { pup.dur = 1.7; const g = pup.gift; if (g) pup.focusFn = () => V3(g.x, g.y + g.h, g.z); }, des(d) { d.nx = 0.45; d.crouch = 0.35; d.bow = 0.3; d.tail = 0.9; d.wag = 0.7; d.wagF = 7; } },
+  treeGo: { move: 1, label: 'trotting over to the Christmas tree', enter() { const a = XT.face + rr(-0.9, 0.9); pup.tx = XT.x + Math.sin(a) * 2.9; pup.tz = XT.z + Math.cos(a) * 2.9; pup.spd = 1.2; pup.dur = 14; }, des(d) { d.tail = 0.6; d.wag = 0.4; d.wagF = 4.5; } },
+  treeGaze: { label: () => pick(['gazing up at the twinkling lights', 'staring at the shiny star', 'mesmerised by the Christmas lights']), enter() { pup.dur = rr(4.5, 6.5); pup.tiltT = 1.6; pup.focusFn = () => XT.star; }, des(d) { d.sit = 1; d.tail = 0.3; d.wag = 0.35; d.wagF = 3; } },
+});
+const pickGift = () => { const L = GIFTS.filter(g => !g.open); return L.length ? pick(L) : null; };
+const W_XMAS = [['giftGo', 1.0], ['treeGo', 0.8]];
 const PET_STATES = new Set(['petHead', 'petChin', 'paw', 'kiss', 'belly', 'petLie', 'wiggle', 'lean', 'spin']);
 const TENT_STATES = new Set(['tentIn', 'tentRest', 'tentOut']);
 const FREE = new Set(Object.keys(STATES).filter(k => STATES[k].free));
 const actEl = document.getElementById('act');
+const STATE_SFX = {};
 function setState(s, o = {}) {
   pup.prev = pup.state; pup.state = s; pup.t = 0; pup.spd = 0; pup.focusFn = o.focus || null; pup.dur = 999; pup.after = o.after || null;
   STATES[s].enter(o); if (o.dur) pup.dur = o.dur;
+  if (STATE_SFX[s]) STATE_SFX[s]();
   const L = o.label || STATES[s].label; actEl.textContent = typeof L === 'function' ? L() : L;
 }
 const W_SPRING = [['run', 2.4], ['trot', 3], ['walk', 2], ['sniff', 2.3], ['idle', 1.4], ['sit', 1], ['bow', 0.8], ['roll', 0.7], ['stalk', 1.2], ['scratch', 0.5], ['chaseBf', 1.6]];
@@ -1439,6 +1641,11 @@ function nextState() {
     case 'goto': return pick(['bow', 'sit', 'sniff']);
     case 'fireGo': return 'fireRest';
     case 'tentGo': return 'tentIn';
+    case 'giftGo': return pup.gift && !pup.gift.open ? 'giftSniff' : 'sniff';
+    case 'giftSniff': return pup.gift && !pup.gift.open && rnd() < 0.45 ? 'giftTug' : pick(['wiggle', 'bow', 'sit']);
+    case 'giftTug': return 'wiggle';
+    case 'treeGo': return 'treeGaze';
+    case 'treeGaze': return pick(['wiggle', 'trot', 'bow', 'idle']);
     case 'tentIn': return 'tentRest';
     case 'tentRest': return 'tentOut';
     case 'tentOut': return pick(['shake', 'trot', 'sniff']);
@@ -1455,7 +1662,7 @@ function nextState() {
     case 'petHead': case 'petChin': case 'paw': case 'kiss': case 'wiggle': case 'lean': return pick(['bow', 'sit', 'idle', 'trot', 'wiggle']);
     case 'petLie': { const r = pup.petReturn; pup.petReturn = null; return r || 'sit'; }
   }
-  const pool = (w ? W_WINTER : W_SPRING).filter(([s]) => s !== p && !(s === 'stalk' && findFirefly() < 0) && !(s === 'chaseBf' && !findBf()) && !(s === 'snap' && !(snowOn && snowAmt > 0.15)));
+  const pool = (w ? (xmasOn ? W_WINTER.concat(W_XMAS) : W_WINTER) : W_SPRING).filter(([s]) => s !== p && !(s === 'giftGo' && !pickGift()) && !(s === 'stalk' && findFirefly() < 0) && !(s === 'chaseBf' && !findBf()) && !(s === 'snap' && !(snowOn && snowAmt > 0.15)));
   let tot = pool.reduce((a, [, x]) => a + x, 0), r = rnd() * tot;
   for (const [s, x] of pool) { if ((r -= x) < 0) return s; }
   return 'walk';
@@ -1489,7 +1696,7 @@ function bark() {
   for (const W of WALKERS) if (W.active && !W.hidden) W.def.onBark(W, pdist(W));
 }
 function puff(x, z, n, r) {
-  const y = surfY(x, z);
+  const y = surfY(x, z); if (n >= 20) poof(n / 45, x, z);
   for (let k = 0; k < n; k++) emit(x + gauss() * r * 0.4, y + 0.05, z + gauss() * r * 0.4, gauss() * 0.9, rr(0.8, 2.2), gauss() * 0.9, pick(SNOWC), rr(0.03, 0.05), rr(0.8, 1.6), 4, 0.8);
   stamp(x, z, r, 0.8, true);
 }
@@ -1737,6 +1944,7 @@ function finishState() {
   const s = pup.state;
   if (pup.after) { const a = pup.after; pup.after = null; return setState(a.s, a.o || {}); }
   if (s === 'catch' || s === 'pickup') return afterGrab();
+  if (s === 'giftTug' && pup.gift && !pup.gift.open && xmasVis.value > 0.5) return openGift(pup.gift, true);
   if (s === 'drop') { releaseToy(); pup.afterBow = 'wait'; return setState('bow'); }
   if (s === 'wait') return setState(nextState());
   if (s === 'chew') { releaseToy(); return setState('idle'); }
@@ -1748,6 +1956,7 @@ function finishState() {
 const DUST = [C('#ffd9a0'), C('#ffe9c8'), C('#d8b8ff')];
 function footfall(L, wG) {
   bones[L.p].getWorldPosition(_w);
+  step(_w.x, _w.z, wG > 0.5); if (xmasOn && world === 'winter' && pup.v > 1.6 && rnd() < 0.3) jingle(0.8);
   if (world === 'winter') {
     stamp(_w.x, _w.z, 0.09, 0.55, false);
     const n = wG > 0.5 ? 5 : 2;
@@ -1808,7 +2017,7 @@ function throwToy(type, O, vel) {
   if (pup.held) releaseToy();
   if (!['leap', 'catch', 'roll'].includes(pup.state)) { pup.toy = ty; setState('fetch', { label: TOYDEF[type].label }); }
   else pup.pendingToy = ty;
-  chime(0.04);
+  chime(0.03); whoosh(clamp(vel.length() / 9, 0.3, 1));
 }
 function killToy(ty) { ty.inst.busy = false; ty.inst.pts.visible = false; const i = toys.indexOf(ty); if (i >= 0) toys.splice(i, 1); if (pup.toy === ty) pup.toy = null; if (pup.held === ty) pup.held = null; }
 function grabToy(ty) { if (ty.fade > 0) return; ty.state = 'held'; ty.t = 0; pup.held = ty; pup.toy = ty; chime(0.07); }
@@ -1851,6 +2060,7 @@ function updateToys(dt) {
           if (ty.p.y < gy) {
             ty.p.y = gy;
             if (ty.v.y < -1.2) {
+              { const imp = clamp(-ty.v.y / 7, 0, 1); if (winter) poof(imp, ty.p.x, ty.p.z); else if (ty.type === 'stick') knock(imp, ty.p.x, ty.p.z); else thud(imp, ty.p.x, ty.p.z); }
               ty.v.y = -ty.v.y * D.rest * (winter ? 0.35 : 1); ty.v.x *= D.fr * (winter ? 0.55 : 1); ty.v.z *= D.fr * (winter ? 0.55 : 1);
               if (winter) puff(ty.p.x, ty.p.z, 10, 0.18); else for (let k = 0; k < 4; k++) emit(ty.p.x, ty.p.y, ty.p.z, gauss() * 0.4, rr(0.2, 0.7), gauss() * 0.4, pick(DUST), 0.03, rr(0.5, 1), 1);
               ty.land = predictLand(ty.p, ty.v);
@@ -1886,7 +2096,7 @@ function updateToys(dt) {
 function burnToy(ty) {
   ty.burnt = true; ty.fade = 1e-3;
   for (let k = 0; k < 40; k++) emit(ty.p.x, ty.p.y, ty.p.z, gauss() * 0.8, rr(1, 3), gauss() * 0.8, pick(EMBER), 0.035, rr(0.6, 1.4), 3);
-  fireBoost = 1;
+  fireBoost = 1; sizzle();
   if (pup.toy === ty) { pup.toy = null; setState('watch', { focus: () => V3(FIRE.x, 0.5, FIRE.z), label: 'that one went into the fire', dur: 2.5, sit: true }); }
 }
 
@@ -2031,7 +2241,7 @@ function birdSpots() {
 const spotPos = (sp, out) => sp.head ? headPos(sp.head, out).add(V3(0, 0.02, 0)) : out.copy(sp.p);
 function spawnBirds() {
   const winter = world === 'winter', n = 2 + (rnd() * 3 | 0), spots = birdSpots();
-  const kinds = winter ? ['cardinal', 'chickadee', 'sparrow', 'junco', 'finch', 'jay', 'goldfinch'] : ['bluebird', 'sparrow', 'cardinal', 'oriole', 'goldfinch', 'tanager', 'budgie', 'canary', 'finch', 'wren', 'parrotlet'];
+  const kinds = winter ? (xmasOn ? ['cardinal', 'cardinal', 'cardinal', 'chickadee', 'junco', 'goldfinch'] : ['cardinal', 'chickadee', 'sparrow', 'junco', 'finch', 'jay', 'goldfinch']) : ['bluebird', 'sparrow', 'cardinal', 'oriole', 'goldfinch', 'tanager', 'budgie', 'canary', 'finch', 'wren', 'parrotlet'];
   VIS.birdsOn = true;
   const kind = pick(kinds), a0 = rnd() * TAU;
   for (let i = 0; i < n; i++) {
@@ -2050,7 +2260,7 @@ function flushBirds() {
     b.reland = reland && !b.relanded;
     if (world === 'winter' && !b.spot.perch) for (let k = 0; k < 6; k++) emit(b.x, b.y + 0.05, b.z, gauss() * 0.5, rr(0.4, 1), gauss() * 0.5, pick(SNOWC), 0.03, rr(0.6, 1.1), 4, 0.7);
   }
-  chirp();
+  chirp(); { const fb = BIRDC.find(b => b.active); if (fb) flutter(fb.x, fb.z); }
 }
 function updateBirds(dt, t) {
   let any = false, landedAny = false, relandSpots = null;
@@ -2126,6 +2336,7 @@ function rabFlee() {
   RAB.flee = true; RAB.mode = 'hop'; RAB.hops = 99; RAB.hopS = 0; RAB.fx = RAB.x; RAB.fz = RAB.z;
   RAB.h = Math.atan2(RAB.x - pup.x, RAB.z - pup.z) + rr(-0.4, 0.4);
   if (world === 'winter') puff(RAB.x, RAB.z, 10, 0.2);
+  thud(0.35, RAB.x, RAB.z);
   pup.noticeT = Math.min(pup.noticeT, 0.15);
 }
 function updateRabbit(dt, t) {
@@ -2612,7 +2823,7 @@ function deerThink(W, dt, t) {
   if (!W.leaving && T > W.leaveAt && ['walk', 'graze', 'look'].includes(W.mode)) { W.mode = 'walk'; leaveWalker(W, 0.6); }
 }
 function deerReact(W, r) {
-  if (r < 0.55) return setState('watch', { focus: W.focus, label: 'frozen in awe — a white deer!', dur: rr(10, 15), sit: true, kind: 'deer' });
+  if (r < 0.55) return setState('watch', { focus: W.focus, label: xmasOn ? 'frozen in awe — a white deer with a glowing red nose!' : 'frozen in awe — a white deer!', dur: rr(10, 15), sit: true, kind: 'deer' });
   if (r < 0.8) return setState('approach', { track: () => approachPoint(W.focus(), 3.6), valid: () => guestOk(W), stop: 3.8, spd: 0.4, focus: W.focus, label: 'tiptoeing toward the deer', after: { s: 'watch', o: { focus: W.focus, label: 'sitting very still for the deer', dur: rr(9, 13), sit: true, kind: 'deer' } } });
   return setState('alert', { focus: W.focus, label: 'a deer!', after: { s: 'barkAt', o: { focus: W.focus, label: 'woof! — barking at the deer' } } });
 }
@@ -2801,15 +3012,31 @@ function updateFireflies(dt, t) {
 // ───────────────────────── world switching
 let trans = false, snowOn = true, snowAmt = 0.45, fireBoost = 0;
 const ttl = document.getElementById('ttl'), sub = document.getElementById('sub');
+function updateTitle() {
+  const w = world === 'winter', x = w && xmasOn;
+  ttl.textContent = x ? 'Dream Christmas' : w ? 'Dream Winter' : 'Dream Meadow';
+  sub.textContent = x ? 'a golden puppy beneath the twinkling tree' : w ? 'a golden puppy by a campfire of light' : 'a golden puppy in a field of light';
+  document.body.classList.toggle('xmas', x);
+  paintFireflies(x ? 2 : w ? 1 : 0);
+}
+function setXmas(on, quiet) {
+  xmasOn = on; document.getElementById('xmas').setAttribute('aria-pressed', on);
+  const i = OBST.indexOf(XOB); if (on && i < 0) OBST.push(XOB); else if (!on && i >= 0) OBST.splice(i, 1);
+  updateTitle();
+  if (on && world === 'winter') {
+    const ox = pup.x - XOB.x, oz = pup.z - XOB.z, d = Math.hypot(ox, oz);
+    if (d < XOB.r + 0.3) { pup.x = XOB.x + ox / (d || 1) * (XOB.r + 0.3); pup.z = XOB.z + oz / (d || 1) * (XOB.r + 0.3); }
+    if (!quiet) { sparkleSnd(); if (isFree() || pup.state === 'watch') setState('treeGaze', { label: 'oh! a Christmas tree appeared!' }); }
+  }
+  if (!quiet) savePrefs();
+}
 function setWorld(w) {
   if (w === world) return;
   world = w; trans = true;
   document.body.classList.toggle('winter', w === 'winter');
   document.getElementById('wSpring').setAttribute('aria-pressed', w === 'spring');
   document.getElementById('wWinter').setAttribute('aria-pressed', w === 'winter');
-  ttl.textContent = w === 'winter' ? 'Dream Winter' : 'Dream Meadow';
-  sub.textContent = w === 'winter' ? 'a golden puppy by a campfire of light' : 'a golden puppy in a field of light';
-  paintFireflies(w === 'winter');
+  updateTitle(); worldSnd();
   if (OWL.active) owlLeave(); flushBirds();
   if (RAB.active) { RAB.out = 1; RAB.hopS = 0; RAB.mode = 'hop'; }
   for (const W of WALKERS) if (W.active) { W.leaving = true; W.fadeOut = 0.8; }
@@ -2828,6 +3055,10 @@ function updateWorld(dt) {
     if (A.value >= 1 && B.value <= 0) trans = false;
   }
   wMix += ((toW ? 1 : 0) - wMix) * (1 - Math.exp(-dt * 1.5));
+  xmasK = clamp(xmasK + (xmasOn ? dt : -dt) / 1.8, 0, 1);
+  xmasVis.value = winterVis.value * xmasK; knitVis.value = winterVis.value * (1 - xmasK);
+  for (const p of XMAS_GROUP) p.visible = xmasVis.value > 0.002;
+  knitPts.visible = knitVis.value > 0.002;
   for (const p of SPRING_GROUP) p.visible = springVis.value > 0.002;
   for (const p of WINTER_GROUP) p.visible = winterVis.value > 0.002;
   fallPts.geometry.setDrawRange(0, snowOn ? Math.round(NSF * snowAmt) : 0);
@@ -2853,85 +3084,355 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-// ───────────────────────── sound
-let AC = null, master = null, windGain = null, chimeBus = null, crackleGain = null, soundOn = false, nextChime = 0;
-function noiseBuf(sec, fn) { const b = AC.createBuffer(1, AC.sampleRate * sec, AC.sampleRate), d = b.getChannelData(0); fn(d); return b; }
+// ───────────────────────── sound: effects, nature ambience and procedural music (all synthesized, kept soft)
+let AC = null, outGain = null, master = null, musicBus = null, verb = null, noiseW = null, noiseB = null, chimeBus = null;
+let windGain = null, wind2Gain = null, crackleGain = null, rumbleGain = null, rustleGain = null;
+let soundOn = false, musicOn = false, volume = 0.5, nextChime = 0;
+const PREF = (() => { try { return JSON.parse(localStorage.getItem('dreamMeadowPrefs') || '{}') || {}; } catch (e) { return {}; } })();
+function savePrefs() { try { localStorage.setItem('dreamMeadowPrefs', JSON.stringify({ sound: soundOn, music: musicOn, vol: volume, xmas: xmasOn })); } catch (e) { /* storage blocked: fine */ } }
+if (typeof PREF.vol === 'number') volume = clamp(PREF.vol, 0, 1);
+function noiseBuf(sec, fn, ch = 1) { const b = AC.createBuffer(ch, Math.floor(AC.sampleRate * sec), AC.sampleRate); for (let c = 0; c < ch; c++) fn(b.getChannelData(c), c); return b; }
 function initAudio() {
   AC = new (window.AudioContext || window.webkitAudioContext)();
-  master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
-  const padF = AC.createBiquadFilter(); padF.type = 'lowpass'; padF.frequency.value = 900; padF.Q.value = 0.4; padF.connect(master);
-  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.05; lg.gain.value = 350; lfo.connect(lg).connect(padF.frequency); lfo.start();
-  [146.83, 220, 277.18, 329.63, 440, 554.37].forEach((fq, i) => [-6, 5].forEach(det => {
-    const o = AC.createOscillator(), g = AC.createGain(), l2 = AC.createOscillator(), l2g = AC.createGain();
-    o.type = i % 2 ? 'sine' : 'triangle'; o.frequency.value = fq; o.detune.value = det; g.gain.value = 0.02;
-    l2.frequency.value = 0.03 + i * 0.013; l2g.gain.value = 0.012; l2.connect(l2g).connect(g.gain); l2.start();
-    o.connect(g).connect(padF); o.start();
-  }));
-  let b = 0;
-  const src = AC.createBufferSource(), bp = AC.createBiquadFilter(); src.buffer = noiseBuf(2, d => { for (let i = 0; i < d.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; } }); src.loop = true; bp.type = 'bandpass'; bp.frequency.value = 600; bp.Q.value = 0.6;
-  windGain = AC.createGain(); windGain.gain.value = 0; src.connect(bp).connect(windGain).connect(master); src.start();
+  // everything passes a gentle compressor so nothing ever jumps out
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -24; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.006; comp.release.value = 0.3;
+  outGain = AC.createGain(); outGain.gain.value = volume; comp.connect(outGain).connect(AC.destination);
+  master = AC.createGain(); master.gain.value = 0; master.connect(comp);       // effects + nature
+  musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(comp);  // songs
+  verb = AC.createConvolver();
+  verb.buffer = noiseBuf(isMobile ? 1.8 : 2.6, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6) * Math.min(1, i / 60); }, 2);
+  verb.connect(comp);
+  const ms = AC.createGain(); ms.gain.value = 0.36; musicBus.connect(ms).connect(verb);
+  const ss = AC.createGain(); ss.gain.value = 0.12; master.connect(ss).connect(verb);
+  noiseW = noiseBuf(2, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
+  let b = 0; noiseB = noiseBuf(3, d => { for (let i = 0; i < d.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; } });
+  const bed = (buf, type, f, q) => { const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = buf; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(0, Math.random() * buf.duration * 0.9); return [g, fl]; };
+  [windGain] = bed(noiseB, 'bandpass', 600, 0.6);                 // a breeze through the meadow
+  let wf; [wind2Gain, wf] = bed(noiseB, 'bandpass', 330, 2.2);     // the hollow, colder winter wind
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.06; lg.gain.value = 140; lfo.connect(lg).connect(wf.frequency); lfo.start();
+  [rumbleGain] = bed(noiseB, 'lowpass', 170, 0.7);                // the campfire's low roar
+  [rustleGain] = bed(noiseW, 'highpass', 2600, 0.5);              // flowers brushing the puppy's fur
   const cr = AC.createBufferSource(), hp = AC.createBiquadFilter(); cr.buffer = noiseBuf(3, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() < 0.0009 ? (Math.random() * 2 - 1) * Math.random() * 2.5 : 0) + (Math.random() * 2 - 1) * 0.015; }); cr.loop = true; hp.type = 'highpass'; hp.frequency.value = 700;
   crackleGain = AC.createGain(); crackleGain.gain.value = 0; cr.connect(hp).connect(crackleGain).connect(master); cr.start();
   chimeBus = AC.createGain(); const dl = AC.createDelay(), fb = AC.createGain(); dl.delayTime.value = 0.33; fb.gain.value = 0.38;
   chimeBus.connect(master); chimeBus.connect(dl); dl.connect(fb).connect(dl); dl.connect(master);
+  document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
+  setInterval(musicTick, 60);
 }
+const can = () => soundOn && AC && AC.state === 'running';
+const near = (x, z, ref = 7) => clamp(ref / Math.max(1, Math.hypot(camera.position.x - x, camera.position.z - z)), 0.15, 1);
+function osc(t, f, type, v, a, dec, dest = master) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + a + dec + 0.03); return o;
+}
+function nz(t, dur, type, f, q, v, dest = master, rate = 1) { // a filtered noise burst
+  const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseW; s.playbackRate.value = rate; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.01, dur * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl).connect(g).connect(dest); s.start(t, Math.random() * 1.4); s.stop(t + dur + 0.02); return fl;
+}
+function pan(p) { if (!AC.createStereoPanner) return master; const s = AC.createStereoPanner(); s.pan.value = p; s.connect(master); setTimeout(() => s.disconnect(), 4000); return s; }
 function chime(vol = 0.1) {
-  if (!soundOn || !AC) return;
-  const notes = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093], o = AC.createOscillator(), g = AC.createGain(), now = AC.currentTime;
-  o.type = 'sine'; o.frequency.value = pick(notes);
-  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
-  o.connect(g).connect(chimeBus); o.start(now); o.stop(now + 2);
+  if (!can()) return;
+  const notes = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
+  osc(AC.currentTime, pick(notes), 'sine', vol * 0.8, 0.01, 1.8, chimeBus);
 }
 function barkSound() {
-  if (!soundOn || !AC) return;
-  const now = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
+  if (!can()) return;
+  const now = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), v = 0.09 * near(pup.x, pup.z, 6);
   o.type = 'sawtooth'; o.frequency.setValueAtTime(rr(520, 620), now); o.frequency.exponentialRampToValueAtTime(260, now + 0.12);
   f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 1.2;
-  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.12, now + 0.012); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + 0.012); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
   o.connect(f).connect(g).connect(master); o.start(now); o.stop(now + 0.2);
 }
 function yip() {
-  if (!soundOn || !AC) return;
+  if (!can()) return;
   const now = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
   o.type = 'triangle'; o.frequency.setValueAtTime(rr(680, 760), now); o.frequency.exponentialRampToValueAtTime(rr(1100, 1250), now + 0.08); o.frequency.exponentialRampToValueAtTime(880, now + 0.17);
-  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.06, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.045, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
   o.connect(g).connect(master); o.start(now); o.stop(now + 0.22);
 }
+function whine() { // a soft happy puppy whine
+  if (!can()) return;
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(820, t); o.frequency.linearRampToValueAtTime(1250, t + 0.18); o.frequency.linearRampToValueAtTime(980, t + 0.42);
+  l.frequency.value = 9; lg.gain.value = 22; l.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.026, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+  o.connect(g).connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5);
+}
+function sigh() { if (!can()) return; const t = AC.currentTime, fl = nz(t, 0.7, 'lowpass', 900, 0.5, 0.03); fl.frequency.exponentialRampToValueAtTime(300, t + 0.6); }
+function pant(n = 6) { if (!can()) return; const t = AC.currentTime; for (let k = 0; k < n; k++) nz(t + k * 0.16, 0.09, 'bandpass', k % 2 ? 1300 : 1700, 0.9, 0.018); }
 function squeak() {
-  if (!soundOn || !AC) return;
+  if (!can()) return;
   const now = AC.currentTime;
-  for (let k = 0; k < 2; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.07; o.type = 'sine'; o.frequency.setValueAtTime(5200, t0); o.frequency.exponentialRampToValueAtTime(6800, t0 + 0.04); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.05); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.06); }
+  for (let k = 0; k < 2; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.07; o.type = 'sine'; o.frequency.setValueAtTime(5200, t0); o.frequency.exponentialRampToValueAtTime(6800, t0 + 0.04); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.015, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.05); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.06); }
 }
 function dook() { // a ferret's happy clucking
-  if (!soundOn || !AC) return;
+  if (!can()) return;
   const now = AC.currentTime;
-  for (let k = 0; k < 5; k++) { const t0 = now + k * 0.075, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(rr(380, 460), t0); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 2; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.04); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.05); }
+  for (let k = 0; k < 5; k++) { const t0 = now + k * 0.075, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(rr(380, 460), t0); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 2; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.04, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.04); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.05); }
 }
 let snortBuf = null;
 function snortSound() {
-  if (!soundOn || !AC) return;
+  if (!can()) return;
   if (!snortBuf) snortBuf = noiseBuf(0.4, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.5); });
-  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = snortBuf; f.type = 'lowpass'; f.frequency.value = 800; g.gain.value = 0.12; src.connect(f).connect(g).connect(master); src.start();
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = snortBuf; f.type = 'lowpass'; f.frequency.value = 800; g.gain.value = 0.09; src.connect(f).connect(g).connect(master); src.start();
 }
 function foxYip() {
-  if (!soundOn || !AC) return;
+  if (!can()) return;
   const now = AC.currentTime;
-  for (let k = 0; k < 2; k++) { const t0 = now + k * 0.16, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(480, t0 + 0.12); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.5; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.16); }
+  for (let k = 0; k < 2; k++) { const t0 = now + k * 0.16, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(480, t0 + 0.12); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.5; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.04, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.16); }
 }
 function chirp() {
-  if (!soundOn || !AC) return;
+  if (!can()) return;
   const now = AC.currentTime;
-  for (let k = 0; k < 3; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.09; o.type = 'sine'; o.frequency.setValueAtTime(3200, t0); o.frequency.exponentialRampToValueAtTime(4600, t0 + 0.06); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.03, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.08); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.1); }
+  for (let k = 0; k < 3; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.09; o.type = 'sine'; o.frequency.setValueAtTime(3200, t0); o.frequency.exponentialRampToValueAtTime(4600, t0 + 0.06); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.022, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.08); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.1); }
 }
-function hoot() {
-  if (!soundOn || !AC) return;
+function hoot(far = 1) {
+  if (!can()) return;
   const now = AC.currentTime;
   [[0, 0.5], [0.65, 0.35], [1.1, 0.7]].forEach(([dt, len]) => {
-    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+    const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = far < 1 ? 600 : 900;
     o.type = 'sine'; o.frequency.setValueAtTime(390, now + dt); o.frequency.linearRampToValueAtTime(340, now + dt + len);
-    g.gain.setValueAtTime(0, now + dt); g.gain.linearRampToValueAtTime(0.09, now + dt + 0.08); g.gain.linearRampToValueAtTime(0, now + dt + len);
+    g.gain.setValueAtTime(0, now + dt); g.gain.linearRampToValueAtTime(0.07 * far, now + dt + 0.08); g.gain.linearRampToValueAtTime(0, now + dt + len);
     o.connect(f).connect(g).connect(master); o.start(now + dt); o.stop(now + dt + len + 0.05);
   });
+}
+// interactive sounds
+function whoosh(k = 1) { if (!can()) return; const t = AC.currentTime, fl = nz(t, 0.32, 'bandpass', 500, 1.4, 0.04 * k); fl.frequency.exponentialRampToValueAtTime(1900, t + 0.25); }
+function thud(k, x, z) { if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.2, 1) * near(x, z), o = osc(t, 150, 'sine', 0.08 * v, 0.004, 0.16); o.frequency.exponentialRampToValueAtTime(70, t + 0.14); nz(t, 0.05, 'lowpass', 1200, 0.7, 0.03 * v); }
+function knock(k, x, z) { if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.2, 1) * near(x, z); osc(t, 480, 'triangle', 0.045 * v, 0.002, 0.07); osc(t + 0.004, 760, 'triangle', 0.025 * v, 0.002, 0.05); nz(t, 0.04, 'bandpass', 1800, 1.2, 0.025 * v); }
+function poof(k, x, z) { if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.15, 1) * near(x, z), fl = nz(t, 0.3, 'lowpass', 1400, 0.6, 0.06 * v); fl.frequency.exponentialRampToValueAtTime(260, t + 0.28); }
+function crunch(n = 3, gap = 0.17) { if (!can()) return; const t0 = AC.currentTime, v = near(pup.x, pup.z, 6); for (let k = 0; k < n; k++) { const t = t0 + k * gap + Math.random() * 0.04; nz(t, 0.05, 'bandpass', 2200 + Math.random() * 1200, 1.1, 0.04 * v); nz(t + 0.02, 0.04, 'bandpass', 3400, 1.5, 0.025 * v); } }
+let stepT = 0;
+function step(x, z, hard) {
+  if (!can() || T - stepT < 0.07) return; stepT = T;
+  const t = AC.currentTime, v = near(x, z, 5) * (hard ? 1 : 0.6);
+  if (isWinter()) nz(t, 0.08, 'bandpass', 1200 + Math.random() * 900, 0.9, 0.022 * v, master, 0.7 + Math.random() * 0.4); // squeaky snow crunch
+  else nz(t, 0.06, 'highpass', 3500, 0.6, 0.005 * v);
+}
+function shakeSnd() { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 5); for (let k = 0; k < 11; k++) nz(t + k * 0.075, 0.07, 'bandpass', 1100 + k * 40, 0.8, 0.026 * v * (1 - k / 13)); }
+function scratchSnd() { if (!can()) return; nz(AC.currentTime, 0.09, 'bandpass', isWinter() ? 1500 : 900, 1.0, 0.035 * near(pup.x, pup.z, 5)); }
+function rustleSnd(len = 0.6) { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 5); for (let k = 0; k < 5; k++) nz(t + k * len / 5 + Math.random() * 0.05, 0.12, 'bandpass', 900 + Math.random() * 500, 0.7, 0.022 * v); }
+function flutter(x, z) { if (!can()) return; const t = AC.currentTime, v = near(x, z, 8); for (let k = 0; k < 12; k++) nz(t + k * 0.045, 0.035, 'bandpass', 1600 + Math.random() * 800, 1.2, 0.026 * v * (1 - k / 14)); }
+function sizzle() { if (!can()) return; const t = AC.currentTime; nz(t, 0.6, 'highpass', 2500, 0.5, 0.04); const fl = nz(t, 0.5, 'lowpass', 300, 0.7, 0.07); fl.frequency.exponentialRampToValueAtTime(1200, t + 0.3); }
+function jingle(v = 1) { if (!can()) return; const t = AC.currentTime, k = v * near(pup.x, pup.z, 5); for (const f of [3150, 4720, 6080]) osc(t + Math.random() * 0.012, f * (0.98 + Math.random() * 0.04), 'sine', 0.007 * k, 0.002, 0.3, chimeBus); }
+function giftSnd() { if (!can()) return; const t = AC.currentTime, fl = nz(t, 0.35, 'highpass', 1800, 0.6, 0.045); fl.frequency.exponentialRampToValueAtTime(6000, t + 0.3); [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => osc(t + 0.12 + i * 0.07, f, 'sine', 0.032, 0.004, 1.2, chimeBus)); }
+function sparkleSnd() { if (!can()) return; const t = AC.currentTime; [1568, 1976, 2349, 2637, 3136, 2637].forEach((f, i) => osc(t + i * 0.06, f, 'sine', 0.02, 0.003, 1.0, chimeBus)); jingle(0.8); }
+function worldSnd() { if (!can()) return; const t = AC.currentTime, fl = nz(t, 1.1, 'bandpass', 300, 0.8, 0.035); fl.frequency.exponentialRampToValueAtTime(2400, t + 1); [784, 988, 1175, 1568].forEach((f, i) => osc(t + 0.3 + i * 0.12, f, 'sine', 0.022, 0.004, 1.4, chimeBus)); }
+// nature
+function birdsong(p) {
+  const t0 = AC.currentTime + 0.05, d = pan(p), r = Math.random(), v = 0.012;
+  const slide = (t, a, b, l) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + l); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, l * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + l); o.connect(g).connect(d); o.start(t); o.stop(t + l + 0.02); };
+  if (r < 0.34) { slide(t0, 3300, 2900, 0.28); slide(t0 + 0.42, 2500, 2350, 0.34); }                  // fee-bee
+  else if (r < 0.67) { const n = 9 + (Math.random() * 8 | 0), f = 3800 + Math.random() * 1200; for (let k = 0; k < n; k++) osc(t0 + k * 0.045, f * (k % 2 ? 1.08 : 1), 'sine', v * 0.7, 0.005, 0.035, d); } // trill
+  else { let t = t0; for (let k = 0; k < 6; k++) { const a = 2400 + Math.random() * 2400, l = 0.07 + Math.random() * 0.08; slide(t, a, a * (0.8 + Math.random() * 0.5), l); t += l + 0.03; } } // warble
+}
+function cricket(p) { const t0 = AC.currentTime + 0.02, d = pan(p), f = 4300 + Math.random() * 700; for (let k = 0; k < 3; k++) osc(t0 + k * 0.05, f, 'sine', 0.004, 0.004, 0.03, d); }
+function firePop(v) { const t = AC.currentTime; nz(t, 0.03, 'highpass', 1500, 0.7, 0.06 * v); osc(t, 900 + Math.random() * 900, 'triangle', 0.012 * v, 0.001, 0.03); }
+const natT = { bird: 3, cricket: 1, pop: 2, hoot: 40, dig: 0 };
+function updateAudio(dt) {
+  if (!AC || AC.state !== 'running' || !soundOn) return;
+  const t = AC.currentTime, i = cellAt(pup.x, pup.z), sp = springVis.value, wv = winterVis.value;
+  const breeze = 0.03 + windS * 0.22 * clamp(Math.hypot(fbx[i], fbz[i]) / 0.35, 0.2, 1.4);
+  windGain.gain.setTargetAtTime(breeze * (0.3 + 0.5 * sp), t, 0.4);
+  wind2Gain.gain.setTargetAtTime(wv * (0.015 + windS * 0.07), t, 0.6);
+  const fd = Math.hypot(camera.position.x - FIRE.x, camera.position.z - FIRE.z), fk = wv * clamp(6 / fd, 0.15, 1);
+  crackleGain.gain.setTargetAtTime(fk * 0.5, t, 0.3); rumbleGain.gain.setTargetAtTime(fk * 0.2 * (1 + fireBoost), t, 0.3);
+  rustleGain.gain.setTargetAtTime(sp * clamp((pup.v - 0.3) / 2.5, 0, 1) * near(pup.x, pup.z, 6) * 0.045, t, 0.08);
+  natT.bird -= dt; natT.cricket -= dt; natT.pop -= dt; natT.hoot -= dt; natT.dig -= dt;
+  if (natT.bird < 0) { natT.bird = sp > 0.5 ? rr(4, 11) : rr(14, 30); if (sp > 0.5 || (wv > 0.5 && Math.random() < 0.35)) birdsong(Math.random() * 1.6 - 0.8); }
+  if (natT.cricket < 0) { natT.cricket = rr(0.35, 1.1); if (sp > 0.5) cricket(Math.random() * 1.4 - 0.7); }
+  if (natT.pop < 0) { natT.pop = rr(0.8, 3.5); if (fk > 0.2) firePop(fk); }
+  if (natT.hoot < 0) { natT.hoot = rr(45, 90); if (wv > 0.5 && !OWL.active) hoot(0.35); }
+  if (pup.state === 'dig' && natT.dig < 0) { natT.dig = rr(0.16, 0.24); scratchSnd(); }
+  if (T > nextChime) { nextChime = T + rr(8, 16); chime(0.022); }
+}
+Object.assign(STATE_SFX, {
+  shake: shakeSnd, tentIn: () => rustleSnd(0.8), tentOut: () => rustleSnd(0.5),
+  roll: () => isWinter() ? poof(0.4, pup.x, pup.z) : rustleSnd(1.2), eat: () => crunch(4, 0.32), giftTug: () => rustleSnd(0.9),
+});
+
+// ── music: small arrangements played by synthesized instruments, scheduled ahead on the audio clock
+// ── the songs: original tunes for the meadow and the winter camp, public-domain carols for Christmas
+// mel: note/units ('-' rests, '|' marks bars), chords: one per bar ('F.C' splits a bar evenly)
+const SONGS = {
+  spring: [
+    { name: 'Firefly Waltz', bpm: 92, bar: 3, beat: 1, lead: 'box', alt: 'bell', comp: 'waltz', ci: 'harp', pad: 1, loops: 2,
+      chords: 'F Am Bb C F Dm Gm C Bb C Am Dm Gm C F F',
+      mel: 'A4/2 C5 | E5/2 C5 | D5/2 Bb4 | G4/3 | A4 C5 F5 | E5/2 D5 | D5 Bb4 G4 | C5/3 | D5/2 F5 | E5/2 C5 | C5 E5 A5 | F5/2 D5 | Bb4/2 D5 | E5/2 G4 | F5/3 | -/3' },
+    { name: 'Petal Drift', bpm: 168, bar: 8, beat: 2, lead: 'flute', alt: 'box', comp: 'arp', ci: 'harp', pad: 1, loops: 2, lv: 0.1,
+      chords: 'D G Bm A D G Em A G A F#m Bm G A D D',
+      mel: 'F#5/3 E5 D5/2 A4/2 | B4/3 C#5 D5/4 | D5/3 C#5 B4/2 F#4/2 | A4/8 | F#5/3 G5 A5/2 F#5/2 | G5/3 F#5 E5/2 D5/2 | E5/3 D5 B4/2 G4/2 | A4/6 -/2 | B4/2 D5/2 G5/3 F#5 | E5/2 C#5/2 A4/4 | A4/2 C#5/2 F#5/3 E5 | D5/2 B4/2 F#4/4 | G4/2 B4/2 D5/3 E5 | C#5/2 E5/2 A5/4 | F#5/8 | -/8' },
+    { name: 'Sunflower Morning', bpm: 200, bar: 8, beat: 2, lead: 'marimba', alt: 'box', comp: 'arp', ci: 'harp', bass: 1, perc: 'shaker', loops: 3, lv: 0.12,
+      chords: 'G C G D Em C Am.D G',
+      mel: 'D5 B4 D5/2 G5/2 D5/2 | E5 D5 C5/2 E5/2 G4/2 | B4 A4 G4/2 B4/2 D5/2 | A4/6 -/2 | B4 C5 D5/2 E5/2 G5/2 | E5/2 D5/2 C5/2 E5/2 | C5/2 B4/2 A4/2 F#4/2 | G4/6 -/2' },
+  ],
+  winter: [
+    { name: 'Snowglobe', bpm: 100, bar: 3, beat: 1, lead: 'celesta', alt: 'bell', comp: 'waltz', ci: 'harp', pad: 1, perc: 'sleighSoft', loops: 2,
+      chords: 'C Am F G C Em F G7 Am Em F C Dm G C C',
+      mel: 'G4 C5 E5 | A5/2 G5 | F5 E5 C5 | D5/3 | E5 G5 C6 | B5/2 G5 | A5 G5 F5 | E5/2 D5 | C5 E5 A5 | G5/2 E5 | F5 A5 C6 | G5/3 | F5 E5 D5 | D5/2 B4 | C5/3 | -/3' },
+    { name: 'Campfire Glow', bpm: 150, bar: 6, beat: 3, lead: 'flute', alt: 'celesta', comp: 'arp68', ci: 'guitar', pad: 1, loops: 2, lv: 0.09,
+      chords: 'A F#m D E A C#m D E F#m D A E D E A A',
+      mel: 'E5/3 C#5/2 E5 | F#5/3 C#5/3 | D5/2 F#5 A5/2 F#5 | E5/6 | A4/2 C#5 E5/3 | G#5/2 E5 C#5/3 | D5/2 E5 F#5/3 | E5/3 B4/3 | C#5/2 E5 A5/3 | F#5/3 D5/3 | E5/2 C#5 A4/3 | B4/6 | A4/2 D5 F#5/3 | E5/2 G#4 B4/3 | A4/6 | -/6' },
+    { name: 'First Snow', bpm: 152, bar: 8, beat: 2, lead: 'box', alt: 'celesta', comp: 'arp', ci: 'harp', pad: 1, perc: 'sleighSoft', loops: 2, lv: 0.12,
+      chords: 'F C Dm Bb F C Bb C Dm Bb F C Bb C F F',
+      mel: 'C5/2 F5/2 A5/4 | G5/2 E5/2 C5/4 | D5/2 F5/2 A5/2 G5/2 | F5/6 -/2 | A5/2 G5/2 F5/2 C5/2 | E5/2 G5/2 C6/4 | D6/2 C6/2 Bb5/2 F5/2 | G5/8 | F5/2 E5/2 D5/2 A4/2 | Bb4/2 D5/2 F5/4 | A5/2 G5/2 F5/2 C5/2 | E5/6 -/2 | D5/2 F5/2 Bb5/4 | C6/2 Bb5/2 G5/4 | F5/8 | -/8' },
+  ],
+  xmas: [
+    { name: 'Jingle Bells', bpm: 232, bar: 8, beat: 2, lead: 'celesta', alt: 'bell', comp: 'oompah', ci: 'pizz', perc: 'sleigh', loops: 2, lv: 0.12,
+      chords: 'G G G C C D D7 G G G G C C D7 D7 G.D7 G G G G C G A7 D7 G G G G C G D7 G',
+      mel: 'D4/2 B4/2 A4/2 G4/2 | D4/6 D4 D4 | D4/2 B4/2 A4/2 G4/2 | E4/8 | E4/2 C5/2 B4/2 A4/2 | F#4/8 | D5/2 D5/2 C5/2 A4/2 | B4/8 | D4/2 B4/2 A4/2 G4/2 | D4/8 | D4/2 B4/2 A4/2 G4/2 | E4/6 E4/2 | E4/2 C5/2 B4/2 A4/2 | D5/2 D5/2 D5/2 D5/2 | E5/2 D5/2 C5/2 A4/2 | G4/4 D5/4 | ' +
+        'B4/2 B4/2 B4/4 | B4/2 B4/2 B4/4 | B4/2 D5/2 G4/3 A4 | B4/8 | C5/2 C5/2 C5/3 C5 | C5/2 B4/2 B4/2 B4 B4 | B4/2 A4/2 A4/2 B4/2 | A4/4 D5/4 | B4/2 B4/2 B4/4 | B4/2 B4/2 B4/4 | B4/2 D5/2 G4/3 A4 | B4/8 | C5/2 C5/2 C5/3 C5 | C5/2 B4/2 B4/2 B4 B4 | D5/2 D5/2 C5/2 A4/2 | G4/8' },
+    { name: 'Deck the Halls', bpm: 216, bar: 8, beat: 2, lead: 'bell', alt: 'celesta', comp: 'block', ci: 'harp', bass: 1, perc: 'sleighSoft', loops: 2, lv: 0.11,
+      chords: 'F F.C Bb.C F.C.F.F F F.C Bb.C F.C.F.F C7 F.C7 F.G7 C.G7.C.C F F.C Bb.C F.C.F.F',
+      mel: 'C5/3 Bb4 A4/2 G4/2 | F4/2 G4/2 A4/2 F4/2 | G4 A4 Bb4 G4 A4/3 G4 | F4/2 E4/2 F4/4 | C5/3 Bb4 A4/2 G4/2 | F4/2 G4/2 A4/2 F4/2 | G4 A4 Bb4 G4 A4/3 G4 | F4/2 E4/2 F4/4 | G4/3 A4 Bb4/2 G4/2 | A4/3 Bb4 C5/2 G4/2 | A4 B4 C5/2 D5 E5 F5/2 | E5/2 D5/2 C5/4 | C5/3 Bb4 A4/2 G4/2 | F4/2 G4/2 A4/2 F4/2 | D5 D5 D5 D5 C5/3 Bb4 | A4/2 G4/2 F4/4' },
+    { name: 'We Wish You a Merry Christmas', bpm: 300, bar: 6, beat: 2, lead: 'box', alt: 'bell', comp: 'waltz', ci: 'harp', perc: 'sleighSoft', loops: 3, pick: 2, lv: 0.13,
+      chords: 'G C A7 D B7 Em C.D7.D7 G G D A7 D G C C.D7.D7 G',
+      mel: 'D4/2 | G4/2 G4 A4 G4 F#4 | E4/2 E4/2 E4/2 | A4/2 A4 B4 A4 G4 | F#4/2 D4/2 D4/2 | B4/2 B4 C5 B4 A4 | G4/2 E4/2 D4 D4 | E4/2 A4/2 F#4/2 | G4/4 D4/2 | G4/2 G4/2 G4/2 | F#4/4 F#4/2 | G4/2 F#4/2 E4/2 | D4/4 A4/2 | B4/2 A4/2 G4/2 | D5/2 D4/2 D4 D4 | E4/2 A4/2 F#4/2 | G4/4' },
+    { name: 'Silent Night', bpm: 132, bar: 6, beat: 3, lead: 'box', alt: 'celesta', comp: 'arp68', ci: 'harp', pad: 1, loops: 1, lv: 0.13,
+      chords: 'C C C C G7 G7 C C F F C C F F C C G7 G7 C C C G7 C C',
+      mel: 'G4/3 A4 G4/2 | E4/6 | G4/3 A4 G4/2 | E4/6 | D5/4 D5/2 | B4/6 | C5/4 C5/2 | G4/6 | A4/4 A4/2 | C5/3 B4 A4/2 | G4/3 A4 G4/2 | E4/6 | A4/4 A4/2 | C5/3 B4 A4/2 | G4/3 A4 G4/2 | E4/6 | D5/4 D5/2 | F5/3 D5 B4/2 | C5/6 | E5/6 | C5/3 G4 E4/2 | G4/3 F4 D4/2 | C4/6 | -/6' },
+    { name: 'Snowglobe (Christmas Eve)', bpm: 100, bar: 3, beat: 1, lead: 'bell', alt: 'celesta', comp: 'waltz', ci: 'harp', pad: 1, perc: 'sleigh', loops: 2,
+      chords: 'C Am F G C Em F G7 Am Em F C Dm G C C',
+      mel: 'G4 C5 E5 | A5/2 G5 | F5 E5 C5 | D5/3 | E5 G5 C6 | B5/2 G5 | A5 G5 F5 | E5/2 D5 | C5 E5 A5 | G5/2 E5 | F5 A5 C6 | G5/3 | F5 E5 D5 | D5/2 B4 | C5/3 | -/3' },
+  ],
+};
+const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const acc = s => s === '#' ? 1 : s === 'b' ? -1 : 0;
+const midi = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return NOTE[m[1]] + acc(m[2]) + (+m[3] + 1) * 12; };
+const CHQ = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 6: [0, 4, 7, 9] };
+const chordOf = s => { const m = /^([A-G])([#b]?)(.*)$/.exec(s); return { r: NOTE[m[1]] + acc(m[2]), iv: CHQ[m[3]] || CHQ[''] }; };
+const deg = (c, d, oct) => { const k = ((d % 3) + 3) % 3, o = Math.floor(d / 3); return hz((oct + 1 + o) * 12 + c.r + c.iv[k]); }; // triad tones, stacked up
+function mo(t, f, type, v, a, dec, o) { const s = AC.createOscillator(), g = AC.createGain(); s.type = type; s.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); s.connect(g).connect(o); s.start(t); s.stop(t + a + dec + 0.03); }
+function pluck(t, f, v, o, type, dec, bright) {
+  const s = AC.createOscillator(), s2 = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain(), g2 = AC.createGain();
+  s.type = type; s.frequency.value = f; s2.type = 'sine'; s2.frequency.value = f * 2; g2.gain.value = 0.15;
+  fl.type = 'lowpass'; fl.Q.value = 0.8; fl.frequency.setValueAtTime(Math.min(12000, f * bright * 2), t); fl.frequency.exponentialRampToValueAtTime(Math.max(220, f * 1.2), t + dec * 0.6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+  s.connect(fl); s2.connect(g2).connect(fl); fl.connect(g).connect(o); s.start(t); s2.start(t); s.stop(t + dec + 0.05); s2.stop(t + dec + 0.05);
+}
+function jbell(t, v, o) { // a shake of sleigh bells
+  for (let k = 0; k < 3; k++) {
+    const tt = t + k * 0.019, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = noiseW; fl.type = 'bandpass'; fl.frequency.value = 7600 + Math.random() * 1200; fl.Q.value = 0.9;
+    g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(v * (1 - k * 0.25), tt + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.07);
+    s.connect(fl).connect(g).connect(o); s.start(tt, Math.random() * 1.5); s.stop(tt + 0.08);
+    if (k < 2) mo(tt, 5200 + Math.random() * 1900, 'sine', v * 0.22, 0.001, 0.1, o);
+  }
+}
+const INST = {
+  box: (t, f, d, v, o) => { mo(t, f, 'sine', v, 0.004, 1.5, o); mo(t, f * 4, 'sine', v * 0.16, 0.002, 0.25, o); mo(t, f * 2, 'sine', v * 0.1, 0.003, 0.7, o); },
+  celesta: (t, f, d, v, o) => { mo(t, f, 'sine', v, 0.003, 2.0, o); mo(t, f * 3, 'sine', v * 0.09, 0.002, 0.35, o); mo(t, f * 2, 'triangle', v * 0.07, 0.003, 0.9, o); },
+  bell: (t, f, d, v, o) => {
+    const c = AC.createOscillator(), m = AC.createOscillator(), mg = AC.createGain(), g = AC.createGain();
+    c.frequency.value = f; m.frequency.value = f * 3.5; mg.gain.setValueAtTime(f * 2, t); mg.gain.exponentialRampToValueAtTime(f * 0.04, t + 1.2);
+    m.connect(mg).connect(c.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 0.8, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    c.connect(g).connect(o); c.start(t); m.start(t); c.stop(t + 2.5); m.stop(t + 2.5);
+  },
+  harp: (t, f, d, v, o) => pluck(t, f, v, o, 'triangle', 1.7, 5),
+  guitar: (t, f, d, v, o) => pluck(t, f, v, o, 'sawtooth', 1.1, 3),
+  pizz: (t, f, d, v, o) => pluck(t, f, v, o, 'triangle', 0.4, 4),
+  marimba: (t, f, d, v, o) => { mo(t, f, 'sine', v, 0.002, 0.45, o); mo(t, f * 4, 'sine', v * 0.22, 0.001, 0.06, o); },
+  flute: (t, f, d, v, o) => {
+    const s = AC.createOscillator(), tr = AC.createOscillator(), tg = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain(), end = t + Math.max(0.12, d);
+    s.frequency.value = f; tr.type = 'triangle'; tr.frequency.value = f; tg.gain.value = 0.18;
+    l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.005, t + 0.35); l.connect(lg); lg.connect(s.frequency); lg.connect(tr.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.07); g.gain.setValueAtTime(v, end - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
+    s.connect(g); tr.connect(tg).connect(g); g.connect(o); [s, tr, l].forEach(n => { n.start(t); n.stop(end + 0.3); });
+  },
+  pad: (t, f, d, v, o) => {
+    const fl = AC.createBiquadFilter(), g = AC.createGain(), end = t + d; fl.type = 'lowpass'; fl.frequency.value = 820; fl.Q.value = 0.6;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.6, d * 0.4)); g.gain.setValueAtTime(v, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 1.2);
+    fl.connect(g).connect(o);
+    for (const det of isMobile ? [0] : [-7, 7]) { const s = AC.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.detune.value = det; s.connect(fl); s.start(t); s.stop(end + 1.3); }
+  },
+  bass: (t, f, d, v, o) => { const s = AC.createOscillator(), s2 = AC.createOscillator(), g2 = AC.createGain(), g = AC.createGain(), end = t + Math.max(0.15, d * 0.9);
+    s.frequency.value = f; s2.type = 'triangle'; s2.frequency.value = f; g2.gain.value = 0.35;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(v * 0.3, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.15);
+    s.connect(g); s2.connect(g2).connect(g); g.connect(o); [s, s2].forEach(n => { n.start(t); n.stop(end + 0.2); }); },
+  sleigh: (t, f, d, v, o) => jbell(t, v, o),
+  shaker: (t, f, d, v, o) => { const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseW; fl.type = 'highpass'; fl.frequency.value = 6500; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05); s.connect(fl).connect(g).connect(o); s.start(t, Math.random() * 1.5); s.stop(t + 0.06); },
+};
+function buildSong(S) {
+  const ev = [], bars = S.chords.trim().split(/\s+/), L = bars.length * S.bar, mel = [], beats = S.bar / S.beat;
+  let u = -(S.pick || 0);
+  for (const tok of S.mel.trim().split(/\s+/)) { if (tok === '|' || !tok) continue; const [n, d] = tok.split('/'), du = d ? +d : 1; if (n !== '-') mel.push([u, du, midi(n)]); u += du; }
+  const add = (u, d, i, f, v) => ev.push({ u, d, i, f, v });
+  for (let loop = 0; loop < S.loops; loop++) {
+    const o = loop * L, lead = loop % 2 && S.alt ? S.alt : S.lead;
+    for (const [mu, du, m] of mel) add(o + mu, du, lead, hz(m), S.lv || 0.12);
+    bars.forEach((tok, bi) => {
+      const parts = tok.split('.').map(chordOf), b0 = o + bi * S.bar, at = x => parts[Math.min(parts.length - 1, Math.floor(x / S.bar * parts.length))];
+      for (let bt = 0; bt < beats; bt++) {
+        const x = bt * S.beat, c = at(x);
+        if (S.comp === 'waltz') { if (bt === 0) add(b0, S.beat, 'bass', deg(c, 0, 2), 0.1); else for (let k = 1; k <= 3; k++) add(b0 + x, S.beat * 0.9, S.ci, deg(c, k, 3), 0.04); }
+        else if (S.comp === 'oompah') { if (bt % 2 === 0) add(b0 + x, S.beat, 'bass', deg(c, bt % 4 ? 2 : 0, 2), 0.1); else for (let k = 1; k <= 3; k++) add(b0 + x, S.beat * 0.6, S.ci, deg(c, k, 3), 0.045); }
+        else if (S.comp === 'block') { if (bt === 0 || bt === beats / 2) add(b0 + x, S.beat, 'bass', deg(c, 0, 2), 0.1); for (let k = 1; k <= 3; k++) add(b0 + x, S.beat * 0.8, S.ci, deg(c, k, 3), 0.032); }
+        if (S.perc === 'sleigh') { add(b0 + x, 0, 'sleigh', 0, 0.032); add(b0 + x + S.beat / 2, 0, 'sleigh', 0, 0.016); }
+        else if (S.perc === 'sleighSoft' && bt % 2 === 0) add(b0 + x, 0, 'sleigh', 0, 0.016);
+        else if (S.perc === 'shaker') { add(b0 + x, 0, 'shaker', 0, 0.018); add(b0 + x + S.beat / 2, 0, 'shaker', 0, 0.01); }
+      }
+      if (S.comp === 'arp' || S.comp === 'arp68') {
+        const pat = S.comp === 'arp' ? [0, 1, 2, 3, 4, 3, 2, 1] : [0, 2, 3, 4, 3, 2];
+        for (let x = 0; x < S.bar; x++) add(b0 + x, 2, S.ci, deg(at(x), pat[x % pat.length], 3), x === 0 ? 0.05 : 0.038);
+        if (S.bass || S.comp === 'arp68') add(b0, S.bar * 0.5, 'bass', deg(at(0), 0, 2), 0.08);
+        if (S.bass && S.comp === 'arp') add(b0 + S.bar / 2, S.bar * 0.5, 'bass', deg(at(S.bar / 2), 2, 2), 0.07);
+      }
+      if (S.pad) parts.forEach((c, k) => { const len = S.bar / parts.length; for (const iv of c.iv) add(b0 + k * len, len, 'pad', hz(4 * 12 + c.r + iv), 0.016); });
+    });
+  }
+  return { ev: ev.sort((a, b) => a.u - b.u), units: L * S.loops, spu: 60 / S.bpm };
+}
+const MUS = { theme: null, ev: null, i: 0, t0: 0, end: 0, spu: 0, gain: null, order: {}, idx: {} };
+const themeNow = () => world === 'winter' ? (xmasOn ? 'xmas' : 'winter') : 'spring';
+function fadeSong() {
+  if (MUS.gain) { const g = MUS.gain, t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 1.2); setTimeout(() => g.disconnect(), 4000); MUS.gain = null; }
+  MUS.ev = null;
+}
+function startSong(theme, quick) {
+  const list = SONGS[theme];
+  if (!MUS.order[theme] || MUS.idx[theme] >= list.length) {
+    const o = list.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [o[i], o[j]] = [o[j], o[i]]; }
+    if (MUS.last && o.length > 1 && list[o[0]] === MUS.last) o.push(o.shift());
+    MUS.order[theme] = o; MUS.idx[theme] = 0;
+  }
+  const S = list[MUS.order[theme][MUS.idx[theme]++]], B = buildSong(S), now = AC.currentTime;
+  fadeSong();
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + (quick ? 0.4 : 1.2)); g.connect(musicBus);
+  Object.assign(MUS, { theme, ev: B.ev, i: 0, spu: B.spu, gain: g, last: S, t0: now + (quick ? 0.5 : 1.4) + (S.pick || 0) * B.spu });
+  MUS.end = MUS.t0 + B.units * B.spu;
+  trkName.textContent = S.name;
+}
+function musicTick() {
+  if (!AC || !musicOn || AC.state !== 'running') return;
+  const th = themeNow();
+  if (th !== MUS.theme || !MUS.ev) return startSong(th);
+  const now = AC.currentTime, ahead = now + 0.4;
+  while (MUS.i < MUS.ev.length) {
+    const e = MUS.ev[MUS.i], t = MUS.t0 + e.u * MUS.spu; if (t > ahead) break; MUS.i++;
+    if (t >= now - 0.03) INST[e.i](Math.max(t, now), e.f, e.d * MUS.spu, e.v, MUS.gain);
+  }
+  if (now > MUS.end + 1.6) startSong(th); // a breath between songs, then the next one
+}
+function applyAudio() {
+  sndEl.setAttribute('aria-pressed', soundOn); musEl.setAttribute('aria-pressed', musicOn); $('trk').classList.toggle('on', musicOn);
+  savePrefs();
+  if (!AC) return;
+  const t = AC.currentTime;
+  master.gain.setTargetAtTime(soundOn ? 0.6 : 0, t, 0.3);
+  musicBus.gain.setTargetAtTime(musicOn ? 0.5 : 0, t, 0.5);
+  if (!musicOn && MUS.ev) { fadeSong(); MUS.theme = null; }
+}
+function startAudio(fromLogin) {
+  try {
+    if (!AC) initAudio();
+    AC.resume();
+    if (fromLogin) { soundOn = PREF.sound !== false; musicOn = PREF.music !== false; }
+    applyAudio();
+  } catch (e) { sndEl.textContent = 'Sound unavailable'; }
 }
 
 // ───────────────────────── UI + input
@@ -2948,14 +3449,14 @@ $('wWinter').addEventListener('click', () => setWorld('winter'));
 $('snowOn').addEventListener('click', e => { snowOn = !snowOn; e.currentTarget.setAttribute('aria-pressed', snowOn); });
 $('snowAmt').addEventListener('input', e => { snowAmt = +e.target.value; $('snowv').textContent = Math.round(snowAmt * 100) + '%'; });
 $('ptog').addEventListener('click', e => { const p = $('panel'), o = !p.classList.contains('open'); p.classList.toggle('open', o); e.currentTarget.setAttribute('aria-expanded', o); });
-sndEl.addEventListener('click', () => {
-  try {
-    if (!AC) initAudio();
-    AC.resume(); soundOn = !soundOn; sndEl.setAttribute('aria-pressed', soundOn);
-    master.gain.setTargetAtTime(soundOn ? 0.7 : 0, AC.currentTime, 0.4);
-    if (soundOn) chime(0.08);
-  } catch (e) { sndEl.textContent = 'Sound unavailable'; }
-});
+const musEl = $('mus'), trkName = $('trkName'), volEl = $('vol');
+volEl.value = volume; $('volv').textContent = Math.round(volume * 100) + '%';
+sndEl.addEventListener('click', () => { if (!AC) startAudio(false); soundOn = !soundOn; applyAudio(); if (soundOn) chime(0.06); });
+musEl.addEventListener('click', () => { if (!AC) startAudio(false); musicOn = !musicOn; applyAudio(); });
+$('trkNext').addEventListener('click', () => { if (!AC) startAudio(false); if (!AC) return; AC.resume(); if (!musicOn) { musicOn = true; applyAudio(); } startSong(themeNow(), true); });
+volEl.addEventListener('input', () => { volume = +volEl.value; $('volv').textContent = Math.round(volume * 100) + '%'; if (outGain) outGain.gain.setTargetAtTime(volume, AC.currentTime, 0.08); savePrefs(); });
+$('xmas').addEventListener('click', () => setXmas(!xmasOn));
+canvas.addEventListener('pointerdown', () => { if (AC && AC.state === 'suspended' && !document.hidden) AC.resume(); });
 const playBtns = [...document.querySelectorAll('#play button')];
 function arm(type) {
   armed = armed === type ? null : type;
@@ -3021,7 +3522,7 @@ function wpick(list) { const L = list.filter(([k]) => k !== lastPet); let s = 0;
 function pet(part) {
   lastInteract = T; hintEl.classList.add('dim');
   const head = bones[BI.head].localToWorld(_hc.set(0, 0.2, 0.05)).clone();
-  hearts(head, rr(0.85, 1.15)); chime(0.05); if (rnd() < 0.6) setTimeout(yip, 120);
+  hearts(head, rr(0.85, 1.15)); chime(0.04); { const r = rnd(); setTimeout(r < 0.4 ? yip : r < 0.7 ? whine : r < 0.85 ? sigh : pant, 120); }
   petTimes = petTimes.filter(x => T - x < 6); petTimes.push(T);
   const st = pup.state, S0 = STATES[st];
   if (S0.leap || st === 'tentGo' || st === 'tentIn' || st === 'tentOut' || st === 'shake') return;   // mid-move: just the hearts
@@ -3040,6 +3541,43 @@ function pet(part) {
   if (s === 'zoom') { setState('run', { label: 'so happy — zoomies!' }); return; }
   setState(s, { focus: () => camera.position });
 }
+// ── christmas: tap a present to open it, tap the tree to make it sparkle
+function hitXmas(cx, cy, touch) {
+  if (world !== 'winter' || xmasVis.value < 0.3) return null;
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  let best = null, bd = 1e9;
+  const test = (x, y, z, r, what) => { _hs.set(_hc.set(x, y, z), r); if (ray.ray.intersectSphere(_hs, _hv)) { const d = _hv.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = what; } } };
+  for (const g of GIFTS) if (!g.open) test(g.x, g.y + g.h / 2, g.z, Math.max(g.w, g.d, g.h) * 0.62 * (touch ? 1.3 : 1), g);
+  for (const [h, r] of [[1.0, 1.2], [2.1, 0.9], [3.2, 0.58], [4.3, 0.36]]) test(XT.x, XT.y + h, XT.z, r, 'tree');
+  return best;
+}
+function openGift(g, byPup) {
+  if (g.open) return;
+  g.open = true; g.t = T; giftAlpha(g, 0); lastInteract = T; hintEl.classList.add('dim');
+  const cy = g.y + g.h * 0.6;
+  for (let k = 0; k < 70; k++) emit(g.x + gauss() * 0.1, cy, g.z + gauss() * 0.1, gauss() * 1.3, rr(1.2, 3.2), gauss() * 1.3, pick(CONF), rr(0.03, 0.05), rr(0.9, 1.6), 3, 0.95);
+  giftSnd();
+  const dx = g.x - XT.x, dz = g.z - XT.z, l = Math.hypot(dx, dz) || 1, rO = Math.max(l, 1.55), type = pick(['ball', 'ball', 'treat', 'stick']), sp = rr(1.6, 2.6);
+  const O = V3(XT.x + dx / l * rO, g.y + g.h + 0.15, XT.z + dz / l * rO);
+  if (pup.held) releaseToy();
+  throwToy(type, O, V3(dx / l * sp + gauss() * 0.4, rr(3.2, 4.2), dz / l * sp + gauss() * 0.4));
+  if (pup.state === 'fetch') actEl.textContent = byPup ? `unwrapped a ${type}!` : `a ${type} popped out of the present!`;
+}
+function treeSparkle() {
+  sparkleSnd(); lastInteract = T; hintEl.classList.add('dim');
+  for (let k = 0; k < 90; k++) { const h = rnd() * XT.H, a = rnd() * TAU, r = XT.R * (1 - h / XT.H) * rr(0.6, 1.1); emit(XT.x + Math.cos(a) * r, XT.y + h, XT.z + Math.sin(a) * r, gauss() * 0.2, rr(0.2, 0.8), gauss() * 0.2, pick(BULB), rr(0.035, 0.06), rr(0.8, 1.6), 3, 0.95); }
+  if (isFree() || pup.state === 'watch' || pup.state === 'treeGaze') setState('treeGaze', { label: 'wow — the tree is sparkling!' });
+}
+function updateXmas(dt) {
+  if (xmasVis.value < 0.01) return;
+  for (const g of GIFTS) {
+    if (g.open && T - g.t > 35 && Math.hypot(pup.x - g.x, pup.z - g.z) > 1.6) { // a new present appears under the tree
+      g.open = false; g.fa = 0.001;
+      for (let k = 0; k < 24; k++) emit(g.x + gauss() * 0.15, g.y + rnd() * g.h, g.z + gauss() * 0.15, gauss() * 0.3, rr(0.2, 0.7), gauss() * 0.3, pick(CONF), 0.035, rr(0.7, 1.3), 3, 0.9);
+    }
+    if (!g.open && g.fa < 1) giftAlpha(g, Math.min(1, g.fa + dt / 1.2));
+  }
+}
 let hoverT = 0;
 canvas.addEventListener('pointermove', e => {
   if (e.buttons || e.pointerType === 'touch' || performance.now() - hoverT < 90) return; hoverT = performance.now();
@@ -3049,7 +3587,10 @@ canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clien
 canvas.addEventListener('pointerup', e => {
   if (gate !== 'done') return;
   const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-  if (moved < 8 && performance.now() - downT < 450) { const part = hitPuppy(e.clientX, e.clientY, e.pointerType === 'touch'); if (part) { pet(part); return; } }
+  if (moved < 8 && performance.now() - downT < 450) {
+    const part = hitPuppy(e.clientX, e.clientY, e.pointerType === 'touch'); if (part) { pet(part); return; }
+    if (!armed) { const x = hitXmas(e.clientX, e.clientY, e.pointerType === 'touch'); if (x === 'tree') { treeSparkle(); return; } if (x) { openGift(x, false); return; } }
+  }
   if (armed) {
     if (moved > 25) {
       const fwd = V3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize(); const right = V3(-fwd.z, 0, fwd.x);
@@ -3077,6 +3618,7 @@ const KP = innerWidth < innerHeight ? Math.pow(innerHeight / innerWidth, 0.55) :
 function enterWorld() {
   if (gate !== 'login') return;
   gate = 'flight'; last = performance.now();
+  startAudio(true); // the sign-in tap/keypress lets the page start its soft music
   if (reduceMotion || window.__skipFlight) return endFlight();
   startFlight();
 }
@@ -3186,13 +3728,8 @@ function frame(now) {
     controls.update();
     U.uFocus.value = camera.position.distanceTo(controls.target);
   } else U.uFocus.value = Math.max(8, camera.position.length() * 0.85);
-  if (soundOn && AC) {
-    const i = cellAt(pup.x, pup.z);
-    windGain.gain.setTargetAtTime(0.03 + windS * 0.22 * clamp(Math.hypot(fbx[i], fbz[i]) / 0.35, 0.2, 1.4), AC.currentTime, 0.4);
-    const fd = Math.hypot(camera.position.x - FIRE.x, camera.position.z - FIRE.z);
-    crackleGain.gain.setTargetAtTime(winterVis.value * clamp(6 / fd, 0.15, 1) * 0.6, AC.currentTime, 0.3);
-    if (T > nextChime) { nextChime = T + rr(5, 12); chime(0.035); }
-  }
+  updateAudio(dt);
+  updateXmas(dt);
   composer.render();
   // adaptive resolution: step down when slow, back up when there is headroom
   if (T - introStart > 2 && !trans) {
@@ -3207,9 +3744,10 @@ function frame(now) {
   }
 }
 requestAnimationFrame(frame);
+if (PREF.xmas) setXmas(true, true);
 window.__onEnter = enterWorld; if (window.__entered) enterWorld();
 document.body.classList.add('ready');
-window.__meadow = { pup, setState, pet, hitPuppy, spawnGuest, WK, mouseDart, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4 } };
+window.__meadow = { pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
 }
 </script>
 </body>
