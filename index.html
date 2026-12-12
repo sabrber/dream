@@ -451,8 +451,8 @@ void main(){
 }`;
 // creatures: a few rigid parts (head, wings, legs, ears) posed by uniforms – one draw call each
 const CRE_VS = `
-uniform float uScale, uAlpha, uFold, uBlink, uHeadPitch;
-uniform vec4 uHead, uWing, uLeg, uEar;
+uniform float uScale, uAlpha, uFold, uBlink, uHeadPitch, uTailP, uClip;
+uniform vec4 uHead, uWing, uLeg, uEar, uLegs, uKnee, uHip, uTail; uniform vec2 uKneeY;
 attribute vec3 aColor; attribute vec3 aInfo;
 varying vec3 vColor; varying float vAlpha;
 vec3 rotY(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x + s*p.z, p.y, -s*p.x + c*p.z); }
@@ -462,7 +462,17 @@ vec3 headT(vec3 p){ vec3 q = p - uHead.xyz; q = rotX(q, uHeadPitch); q = rotY(q,
 void main(){
   vec3 p = position; float part = aInfo.x, a = aInfo.z;
   if(part > 0.5 && part < 1.5){ p = headT(p); }
-  else if(part > 5.5){ p = headT(p); a *= uBlink; }
+  else if(part > 5.5 && part < 6.5){ p = headT(p); a *= uBlink; }
+  else if(part > 6.5 && part < 10.5){
+    // four-legged guests: 7 front-left, 8 front-right, 9 hind-left, 10 hind-right
+    float li = part - 7.0, fr = 1.0 - step(1.5, li);
+    float ang = li < 0.5 ? uLegs.x : (li < 1.5 ? uLegs.y : (li < 2.5 ? uLegs.z : uLegs.w));
+    float kn = li < 0.5 ? uKnee.x : (li < 1.5 ? uKnee.y : (li < 2.5 ? uKnee.z : uKnee.w));
+    vec3 hip = vec3(p.x, mix(uHip.z, uHip.x, fr), mix(uHip.w, uHip.y, fr));
+    float ky = mix(uKneeY.y, uKneeY.x, fr);
+    if(p.y < ky){ vec3 kp = vec3(p.x, ky, hip.z); p = kp + rotX(p - kp, kn); }
+    p = hip + rotX(p - hip, ang);
+  } else if(part > 10.5){ vec3 q = p - uTail.xyz; q = rotX(q, uTailP); q = rotY(q, uTail.w); p = uTail.xyz + q; }
   else if(part > 1.5 && part < 3.5){
     float sd = part < 2.5 ? 1.0 : -1.0;
     vec3 hinge = vec3(sd*uWing.x, uWing.y, uWing.z);
@@ -477,7 +487,7 @@ void main(){
   }
   vec4 mv = modelViewMatrix*vec4(p,1.0);
   float sz = aInfo.y*uScale/-mv.z;
-  vAlpha = a*uAlpha*clamp(sz/1.6, 0.5, 1.0);
+  vAlpha = a*uAlpha*clamp(sz/1.6, 0.5, 1.0)*smoothstep(uClip - 0.01, uClip + 0.03, (modelMatrix*vec4(p,1.0)).y);
   gl_PointSize = clamp(sz, 1.3, 20.0);
   vColor = aColor;
   gl_Position = projectionMatrix*mv;
@@ -1109,10 +1119,18 @@ class CB {
       this.add(x, y, z, typeof cf === 'function' ? cf(x, y, z, dy) : cf, part, size, alpha);
     }
   }
+  seg(a, b, r0, r1, n, part, cf, size, alpha) {
+    for (let k = 0; k < n; k++) {
+      const t = rnd(), r = lerp(r0, r1, t) * (rnd() < 0.8 ? 0.85 + 0.15 * rnd() : Math.sqrt(rnd())), [dx, dy, dz] = randDir();
+      const x = lerp(a[0], b[0], t) + dx * r, y = lerp(a[1], b[1], t) + dy * r, z = lerp(a[2], b[2], t) + dz * r;
+      this.add(x, y, z, typeof cf === 'function' ? cf(x, y, z, t) : cf, part, size, alpha);
+    }
+  }
   geo() { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); G.setAttribute('aColor', new THREE.Float32BufferAttribute(this.c, 3)); G.setAttribute('aInfo', new THREE.Float32BufferAttribute(this.i, 3)); return G; }
 }
 function creature(geo, scale = 1) {
-  const u = { uScale: U.uScale, uAlpha: { value: 0 }, uFold: { value: 0 }, uBlink: { value: 1 }, uHead: { value: new THREE.Vector4() }, uHeadPitch: { value: 0 }, uWing: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uEar: { value: new THREE.Vector4() } };
+  const u = { uScale: U.uScale, uAlpha: { value: 0 }, uFold: { value: 0 }, uBlink: { value: 1 }, uHead: { value: new THREE.Vector4() }, uHeadPitch: { value: 0 }, uWing: { value: new THREE.Vector4() }, uLeg: { value: new THREE.Vector4() }, uEar: { value: new THREE.Vector4() },
+    uLegs: { value: new THREE.Vector4() }, uKnee: { value: new THREE.Vector4() }, uHip: { value: new THREE.Vector4() }, uKneeY: { value: new THREE.Vector2(-9, -9) }, uTail: { value: new THREE.Vector4() }, uTailP: { value: 0 }, uClip: { value: -1000 } };
   const m = new THREE.ShaderMaterial({ uniforms: u, vertexShader: CRE_VS, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const pts = new THREE.Points(geo, m); pts.frustumCulled = false; pts.visible = false; pts.scale.setScalar(scale); pts.rotation.order = 'YXZ'; scene.add(pts);
   return { pts, u };
@@ -1141,16 +1159,27 @@ const BIRDS = {
   sparrow: { b: '#c89a6a', h: '#a07050', w: '#8a6040', y: '#e8d8c0', k: '#d8b080' },
   chickadee: { b: '#b8b8c8', h: '#4a4a58', w: '#8a8a9a', y: '#f0e8dc', k: '#5a5a6a', cheek: 1 },
   bluebird: { b: '#5a9aff', h: '#6aa8ff', w: '#4a80f0', y: '#ff9a5a', k: '#5a5a6a' },
+  oriole: { b: '#ffb21c', h: '#5a5a70', w: '#3f7cff', y: '#ffd040', k: '#ffa030', t: '#5a5a70' },
+  goldfinch: { b: '#ffe03a', h: '#ffe03a', cap: '#55556a', w: '#5c5c70', sp: '#ffffff', y: '#fff27a', k: '#ffb070', t: '#5c5c70' },
+  tanager: { b: '#2f62ff', h: '#55556e', w: '#3a70ff', y: '#5068b0', k: '#7a7a8a', t: '#40408a' },
+  budgie: { b: '#5ad86a', h: '#ffe860', f: '#ffe860', w: '#52c862', sp: '#2a6a3a', y: '#80e880', k: '#ffb090', t: '#3c7cff' },
+  canary: { b: '#ffcf2a', h: '#ffc522', w: '#4a8cff', y: '#ffe25a', k: '#ff8a3a' },
+  finch: { b: '#b08a72', h: '#ff5a5a', w: '#9a7058', sp: '#ff7070', y: '#ecd2c0', k: '#d8b090' },
+  wren: { b: '#a87c52', h: '#906844', w: '#8a6440', sp: '#f0dcbc', y: '#dcc4a2', k: '#c8a070', t: '#806040' },
+  parrotlet: { b: '#aeb0c0', h: '#bcbecc', w: '#9c9eb0', y: '#cccfdc', k: '#ffa060', t: '#4a9cff' },
+  junco: { b: '#7c8299', h: '#6c728a', w: '#6c728a', y: '#f6f6fc', k: '#f2dcc4' },
+  jay: { b: '#5a8cff', h: '#6c9cff', w: '#4a7cff', sp: '#ffffff', y: '#e8eef8', k: '#55556a', crest: 1 },
 };
 function birdGeo(v) {
-  const B = new CB(), cb = C(v.b), ch = C(v.h), cw = C(v.w), cy = C(v.y);
-  B.ell(0, 0.07, 0, 0.042, 0.042, 0.068, 230, 0, (x, y) => y < 0.06 ? cy : cb, 0.014, 0.5);
-  B.ell(0, 0.118, 0.052, 0.032, 0.032, 0.032, 140, 1, (x, y) => v.cheek && y < 0.122 && Math.abs(x) > 0.012 ? C('#ffffff') : ch, 0.013, 0.5);
+  const B = new CB(), cb = C(v.b), ch = C(v.h), cw = C(v.w), cy = C(v.y), ct = C(v.t || v.w), cs = v.sp ? C(v.sp) : null, cc = v.cap ? C(v.cap) : null, cf = v.f ? C(v.f) : null;
+  const spk = c => cs && rnd() < 0.3 ? cs : c;
+  B.ell(0, 0.07, 0, 0.042, 0.042, 0.068, 230, 0, (x, y) => y < 0.06 ? cy : spk(cb), 0.014, 0.5);
+  B.ell(0, 0.118, 0.052, 0.032, 0.032, 0.032, 140, 1, (x, y, z) => v.cheek && y < 0.122 && Math.abs(x) > 0.012 ? C('#ffffff') : cc && y > 0.128 ? cc : cf && z > 0.064 && y < 0.127 ? cf : ch, 0.013, 0.5);
   if (v.crest) for (let k = 0; k < 30; k++) { const t = rnd(); B.add(gauss() * 0.006, 0.145 + t * 0.03, 0.045 - t * 0.03, ch, 1, 0.012, 0.5); }
   for (let k = 0; k < 14; k++) { const t = rnd(); B.add(gauss() * 0.003, 0.112, 0.083 + t * 0.02, C(v.k), 1, 0.01, 0.8); }
   for (const sx of [0.02, -0.02]) B.add(sx, 0.125, 0.075, C('#ffffff'), 6, 0.01, 1);
-  for (let k = 0; k < 50; k++) B.add(gauss() * 0.012, 0.075 + rnd() * 0.01, -0.07 - rnd() * 0.065, cw, 0, 0.012, 0.5);
-  for (const sd of [1, -1]) for (let k = 0; k < 110; k++) { const u = rnd(), x = sd * (0.035 + u * 0.09), z = 0.02 - rnd() * (0.06 * (1 - 0.5 * u) + 0.01); B.add(x, 0.085, z, cw, sd > 0 ? 2 : 3, 0.012, 0.5); }
+  for (let k = 0; k < 50; k++) B.add(gauss() * 0.012, 0.075 + rnd() * 0.01, -0.07 - rnd() * 0.065, ct, 0, 0.012, 0.5);
+  for (const sd of [1, -1]) for (let k = 0; k < 110; k++) { const u = rnd(), x = sd * (0.035 + u * 0.09), z = 0.02 - rnd() * (0.06 * (1 - 0.5 * u) + 0.01); B.add(x, 0.085, z, spk(cw), sd > 0 ? 2 : 3, 0.012, 0.5); }
   return B.geo();
 }
 function rabbitGeo(white) {
@@ -1163,6 +1192,116 @@ function rabbitGeo(white) {
   for (let k = 0; k < 10; k++) B.add(gauss() * 0.005, 0.215, 0.19, C('#ff9ab0'), 1, 0.012, 0.8);
   for (const sx of [0.03, -0.03]) B.ell(sx, 0.34, 0.085, 0.018, 0.085, 0.03, 220, 4, (x, y, z) => z > 0.09 ? ce : cb, 0.016, 0.32);
   B.ell(0, 0.15, -0.18, 0.035, 0.035, 0.03, 120, 0, cc, 0.02, 0.4);
+  return B.geo();
+}
+const legPart = (front, sd) => front ? (sd > 0 ? 7 : 8) : (sd > 0 ? 9 : 10);
+// house mouse ≈ 9 cm + 8 cm tail
+function mouseGeo(white) {
+  const B = new CB(), back = C(white ? '#f6f6fc' : '#a07c5c'), rump = C(white ? '#eef0fa' : '#8c8696'), belly = C(white ? '#ffffff' : '#efe0c8'), pink = C('#ffb2ba'), earC = C(white ? '#ffd4dc' : '#eab0a6'), tailC = C(white ? '#ffd8de' : '#d9b8a8'), WH = C('#ffffff');
+  B.ell(0, 0.046, -0.022, 0.042, 0.04, 0.07, 520, 0, (x, y, z) => y < 0.028 ? belly : z < -0.03 && rnd() < 0.5 ? rump : back, 0.0095, 0.45);
+  const eyeS = (x, y, z) => d3(x, y, z, [0.02, 0.063, 0.086]) < 0.007 || d3(x, y, z, [-0.02, 0.063, 0.086]) < 0.007;
+  B.ell(0, 0.053, 0.068, 0.028, 0.027, 0.036, 300, 1, (x, y) => y < 0.04 ? belly : back, 0.0085, 0.45, eyeS);
+  B.ell(0, 0.047, 0.1, 0.014, 0.014, 0.022, 90, 1, back, 0.0075, 0.48);
+  for (let k = 0; k < 9; k++) B.add(gauss() * 0.002, 0.047 + gauss() * 0.002, 0.122, pink, 1, 0.007, 0.9);
+  for (const sx of [0.02, -0.02]) B.add(sx, 0.064, 0.089, WH, 6, 0.0065, 1);
+  for (const sd of [1, -1]) for (let w = 0; w < 3; w++) for (let k = 0; k < 9; k++) { const t = k / 8; B.add(sd * (0.012 + t * 0.05), 0.046 + (w - 1) * 0.007 * t, 0.112 - t * 0.012, WH, 1, 0.004, 0.32 * (1 - t * 0.7)); }
+  for (const sd of [1, -1]) for (let k = 0; k < 80; k++) { const r = 0.019 * Math.sqrt(rnd()), an = rnd() * TAU; B.add(sd * 0.026 + Math.cos(an) * r * 0.9, 0.088 + Math.sin(an) * r, 0.058 + rnd() * 0.004, r < 0.013 ? earC : back, 4, 0.0075, 0.5); }
+  for (const [fr, sd] of [[1, 1], [1, -1], [0, 1], [0, -1]]) {
+    const z = fr ? 0.034 : -0.06, x = sd * (fr ? 0.022 : 0.026), lp = legPart(fr, sd);
+    B.seg([x, 0.032, z], [x, 0.004, z + 0.004], 0.008, 0.005, 26, lp, (xx, y) => y < 0.012 ? pink : back, 0.006, 0.5);
+    for (let k = 0; k < 6; k++) B.add(x + gauss() * 0.003, 0.003, z + 0.008 + rnd() * 0.008, pink, lp, 0.0055, 0.6);
+  }
+  for (let k = 0; k < 90; k++) { const t = rnd(), z = -0.088 - t * 0.19, y = 0.03 - 0.026 * t + 0.01 * Math.sin(t * 3), x = 0.035 * Math.sin(t * 2.6), r = 0.005 * (1 - 0.6 * t), [dx, dy, dz] = randDir(); B.add(x + dx * r, Math.max(0.002, y + dy * r), z + dz * r, tailC, 11, 0.0055, 0.5); }
+  return B.geo();
+}
+// ferret ≈ 40 cm + 12 cm tail; sable in spring, white in winter
+function ferretGeo(white) {
+  const B = new CB(), cream = C(white ? '#fbf9f2' : '#f0e2c6'), mid = C(white ? '#f4f0e6' : '#b8865a'), dark = C(white ? '#eee8dc' : '#6e4a32'), face = C(white ? '#ffffff' : '#fbf5ea'), mask = C(white ? '#f2eee4' : '#9a7252'), pink = C('#ffb0b6');
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8, z = lerp(-0.34, 0.2, t), cy = 0.15 + 0.022 * Math.sin(t * Math.PI);
+    B.ell(0, cy, z, 0.068 - 0.012 * t, 0.066 - 0.008 * t, 0.07, 190, 0, (x, y, zz) => { const top = y > cy + 0.035, rear = zz < -0.12; return rear ? (rnd() < (top ? 0.75 : 0.45) ? dark : mid) : top ? (rnd() < 0.45 ? mid : cream) : cream; }, 0.016, 0.34);
+  }
+  B.ell(0, 0.172, 0.27, 0.05, 0.05, 0.06, 200, 1, (x, y) => y < 0.16 ? face : cream, 0.015, 0.36);
+  const eyeS = (x, y, z) => d3(x, y, z, [0.026, 0.197, 0.378]) < 0.01 || d3(x, y, z, [-0.026, 0.197, 0.378]) < 0.01;
+  B.ell(0, 0.186, 0.34, 0.048, 0.044, 0.062, 360, 1, (x, y, z) => Math.abs(y - 0.197) < 0.016 && Math.abs(x) > 0.012 && z > 0.33 ? mask : face, 0.014, 0.38, eyeS);
+  B.ell(0, 0.172, 0.4, 0.026, 0.024, 0.032, 110, 1, face, 0.012, 0.4);
+  for (let k = 0; k < 10; k++) B.add(gauss() * 0.004, 0.174 + gauss() * 0.003, 0.431, pink, 1, 0.01, 0.9);
+  for (const sx of [0.026, -0.026]) B.add(sx, 0.199, 0.382, C('#ffffff'), 6, 0.009, 1);
+  for (const sd of [1, -1]) for (let k = 0; k < 60; k++) { const r = 0.017 * Math.sqrt(rnd()), an = rnd() * TAU; B.add(sd * 0.038 + Math.cos(an) * r, 0.226 + Math.sin(an) * r * 0.8, 0.322, r < 0.01 ? pink : face, 4, 0.01, 0.45); }
+  for (const [fr, sd] of [[1, 1], [1, -1], [0, 1], [0, -1]]) {
+    const z = fr ? 0.17 : -0.3, x = sd * (fr ? 0.042 : 0.046), y0 = fr ? 0.13 : 0.14, lp = legPart(fr, sd);
+    B.seg([x, y0, z], [x, 0.012, z + 0.01], 0.024, 0.017, 110, lp, dark, 0.013, 0.42);
+    B.ell(x, 0.01, z + 0.025, 0.02, 0.01, 0.028, 40, lp, dark, 0.011, 0.45);
+  }
+  B.seg([0, 0.14, -0.39], [0, 0.085, -0.68], 0.034, 0.012, 320, 11, dark, 0.014, 0.4);
+  return B.geo();
+}
+// red fox ≈ 38 cm at the shoulder, 65 cm body, 40 cm brush
+function foxGeo() {
+  const B = new CB(), red = C('#f27a2e'), deep = C('#d65c20'), gold = C('#f8a858'), wht = C('#fff5ea'), blk = C('#4a2e28'), earIn = C('#ffe2cc');
+  const fur = () => { const r = rnd(); return r < 0.28 ? deep : r < 0.42 ? gold : red; };
+  B.ell(0, 0.72, -0.08, 0.16, 0.17, 0.46, 1500, 0, (x, y, z) => y < 0.6 && z > -0.2 ? (rnd() < 0.55 ? wht : gold) : fur(), 0.024, 0.28);
+  B.ell(0, 0.73, 0.33, 0.145, 0.18, 0.15, 520, 0, (x, y, z) => z > 0.36 || y < 0.64 ? wht : fur(), 0.024, 0.28);
+  B.seg([0, 0.8, 0.4], [0, 0.94, 0.56], 0.105, 0.085, 360, 1, (x, y, z) => z > 0.4 + (y - 0.8) * 1.14 + 0.03 ? wht : fur(), 0.022, 0.3);
+  const eyeS = (x, y, z) => d3(x, y, z, [0.05, 1.01, 0.665]) < 0.018 || d3(x, y, z, [-0.05, 1.01, 0.665]) < 0.018;
+  B.ell(0, 0.99, 0.6, 0.11, 0.095, 0.11, 720, 1, (x, y) => y < 0.955 && Math.abs(x) > 0.035 ? wht : fur(), 0.021, 0.3, eyeS);
+  B.ell(0, 0.95, 0.74, 0.048, 0.042, 0.095, 280, 1, (x, y) => y < 0.94 ? wht : fur(), 0.018, 0.32);
+  for (let k = 0; k < 14; k++) B.add(gauss() * 0.006, 0.958 + gauss() * 0.005, 0.836, blk, 1, 0.016, 0.7);
+  B.add(0.004, 0.966, 0.842, C('#ffffff'), 1, 0.008, 0.7);
+  for (const sx of [0.05, -0.05]) { for (let k = 0; k < 10; k++) { const an = rnd() * TAU; B.add(sx + Math.cos(an) * 0.012, 1.01 + Math.sin(an) * 0.008, 0.67, C('#ffb83a'), 6, 0.01, 0.85); } B.add(sx, 1.012, 0.676, C('#ffffff'), 6, 0.009, 1); }
+  for (const sd of [1, -1]) for (let k = 0; k < 170; k++) { // tall pointed ears, black at the back
+    let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    const A = [sd * 0.03, 1.06, 0.57], Bp = [sd * 0.12, 1.05, 0.54], Ap = [sd * 0.088, 1.23, 0.535], front = rnd() < 0.5;
+    const x = A[0] + (Bp[0] - A[0]) * u + (Ap[0] - A[0]) * v, y = A[1] + (Bp[1] - A[1]) * u + (Ap[1] - A[1]) * v, z = A[2] + (Bp[2] - A[2]) * u + (Ap[2] - A[2]) * v;
+    B.add(x, y, z + (front ? 0.008 : -0.008), front ? (v > 0.75 ? blk : earIn) : (v > 0.35 ? blk : fur()), 4, 0.016, front ? 0.4 : 0.34);
+  }
+  for (const sd of [1, -1]) { // legs: red above, black "stockings" below
+    const x = sd * 0.075, xh = sd * 0.085;
+    B.seg([x, 0.68, 0.36], [x, 0.04, 0.38], 0.05, 0.03, 300, legPart(1, sd), (xx, y) => y < 0.36 || (y < 0.42 && rnd() < 0.5) ? blk : fur(), 0.019, 0.3);
+    B.ell(x, 0.03, 0.4, 0.035, 0.022, 0.05, 50, legPart(1, sd), blk, 0.016, 0.4);
+    B.ell(xh, 0.62, -0.42, 0.07, 0.15, 0.12, 320, legPart(0, sd), fur, 0.022, 0.28);
+    B.seg([xh, 0.5, -0.46], [xh, 0.33, -0.52], 0.045, 0.035, 110, legPart(0, sd), (xx, y) => y < 0.4 ? blk : fur(), 0.018, 0.3);
+    B.seg([xh, 0.33, -0.52], [xh, 0.04, -0.45], 0.032, 0.028, 130, legPart(0, sd), blk, 0.017, 0.32);
+    B.ell(xh, 0.03, -0.42, 0.035, 0.022, 0.05, 50, legPart(0, sd), blk, 0.016, 0.4);
+  }
+  for (let k = 0; k < 1200; k++) { // the bushy brush with its white tip
+    const t = Math.pow(rnd(), 0.9), z = -0.52 - 0.8 * t, y = 0.66 - 0.36 * t + 0.08 * Math.sin(Math.PI * t), r = 0.06 + 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 - 0.2 * t), [dx, dy, dz] = randDir(), u = rnd() < 0.75 ? 0.8 + 0.2 * rnd() : Math.sqrt(rnd());
+    B.add(dx * r * u, Math.max(0.02, y + dy * r * u), z + dz * r * 0.6 * u, t > 0.84 ? wht : (dy > 0.3 && rnd() < 0.3 ? blk : fur()), 11, 0.022, 0.28);
+  }
+  return B.geo();
+}
+// a small white deer, a young buck ≈ 66 cm at the shoulder
+function deerGeo() {
+  const B = new CB(), WC = [C('#f6f7fc'), C('#eceff8'), C('#ffffff'), C('#fbf2e6')], wf = () => pick(WC), pinkIn = C('#ffd0d6'), hoof = C('#6c5c58'), ant = C('#d2ae84'), antD = C('#b08a60'), dk = C('#3e3438');
+  B.ell(0, 1.3, -0.04, 0.24, 0.27, 0.72, 2300, 0, wf, 0.03, 0.24);
+  B.ell(0, 1.27, 0.5, 0.22, 0.28, 0.26, 620, 0, wf, 0.03, 0.24);
+  B.ell(0, 1.33, -0.62, 0.24, 0.26, 0.24, 520, 0, wf, 0.03, 0.24);
+  B.seg([0, 1.42, 0.62], [0, 1.98, 0.92], 0.15, 0.095, 700, 1, wf, 0.027, 0.26);
+  const eyeS = (x, y, z) => d3(x, y, z, [0.092, 2.07, 1.08]) < 0.024 || d3(x, y, z, [-0.092, 2.07, 1.08]) < 0.024;
+  B.ell(0, 2.04, 1.02, 0.105, 0.11, 0.14, 520, 1, wf, 0.025, 0.27, eyeS);
+  B.ell(0, 1.95, 1.2, 0.064, 0.064, 0.12, 300, 1, wf, 0.022, 0.28);
+  for (let k = 0; k < 16; k++) B.add(gauss() * 0.01, 1.955 + gauss() * 0.008, 1.322, dk, 1, 0.02, 0.6);
+  for (const sx of [0.092, -0.092]) { for (let k = 0; k < 10; k++) { const an = rnd() * TAU; B.add(sx + Math.cos(an) * 0.016, 2.07 + Math.sin(an) * 0.012, 1.085, dk, 6, 0.012, 0.6); } B.add(sx * 1.02, 2.078, 1.095, C('#ffffff'), 6, 0.011, 1); }
+  for (const sd of [1, -1]) for (let k = 0; k < 160; k++) { // big leaf-shaped ears, pink inside
+    const u = rnd(), v = (rnd() * 2 - 1) * Math.sin(Math.PI * Math.min(1, u * 1.1)), front = rnd() < 0.5;
+    B.add(sd * (0.07 + u * 0.19), 2.13 + u * 0.1 + v * 0.05, 0.98 - u * 0.03 + (front ? 0.01 : -0.01), front && Math.abs(v) < 0.6 && u > 0.15 ? pinkIn : wf(), 4, 0.02, 0.32);
+  }
+  const branch = (a, b, n) => { for (let k = 0; k < n; k++) { const t = rnd(); B.add(lerp(a[0], b[0], t) + gauss() * 0.008, lerp(a[1], b[1], t) + gauss() * 0.008, lerp(a[2], b[2], t) + gauss() * 0.008, t < 0.25 ? antD : ant, 1, 0.018, 0.55); } };
+  for (const sd of [1, -1]) { // young antlers with a forward tine
+    branch([sd * 0.05, 2.15, 1.0], [sd * 0.085, 2.34, 0.96], 50); branch([sd * 0.085, 2.34, 0.96], [sd * 0.12, 2.52, 0.88], 45);
+    branch([sd * 0.085, 2.33, 0.96], [sd * 0.07, 2.43, 1.06], 26); branch([sd * 0.12, 2.52, 0.88], [sd * 0.16, 2.6, 0.84], 16); branch([sd * 0.12, 2.52, 0.88], [sd * 0.1, 2.62, 0.93], 14);
+  }
+  for (const sd of [1, -1]) {
+    const x = sd * 0.11, xh = sd * 0.12;
+    B.seg([x, 1.14, 0.6], [x, 0.58, 0.62], 0.075, 0.045, 300, legPart(1, sd), wf, 0.022, 0.28);
+    B.seg([x, 0.58, 0.62], [x, 0.06, 0.62], 0.04, 0.032, 230, legPart(1, sd), wf, 0.02, 0.3);
+    B.ell(x, 0.035, 0.63, 0.035, 0.035, 0.045, 40, legPart(1, sd), hoof, 0.018, 0.5);
+    B.ell(xh, 1.06, -0.66, 0.1, 0.24, 0.17, 520, legPart(0, sd), wf, 0.026, 0.26);
+    B.seg([xh, 0.85, -0.66], [xh, 0.64, -0.8], 0.06, 0.042, 140, legPart(0, sd), wf, 0.021, 0.3);
+    B.seg([xh, 0.64, -0.8], [xh, 0.06, -0.72], 0.04, 0.032, 230, legPart(0, sd), wf, 0.02, 0.3);
+    B.ell(xh, 0.035, -0.71, 0.035, 0.035, 0.045, 40, legPart(0, sd), hoof, 0.018, 0.5);
+  }
+  B.seg([0, 1.4, -0.86], [0, 1.2, -0.96], 0.055, 0.04, 110, 11, wf, 0.022, 0.32);
   return B.geo();
 }
 const BFPAL = [['#9fd4ff', '#4a7aff'], ['#ffe36a', '#ff9a2a'], ['#ffb59a', '#ff5a7a'], ['#d6b0ff', '#8a5cf0'], ['#f4f0ff', '#9fb0ff']];
@@ -1217,7 +1356,7 @@ const STATES = {
   roll: { label: () => isWinter() ? 'rolling in the snow' : 'rolling in the flowers', enter() { pup.dur = 3.6; pup.rollSide = rnd() < 0.5 ? 1 : -1; }, des(d) { d.roll = pup.t < 3.05 ? 1 : 0; d.tail = 0.2; d.wag = 0.4; d.wagF = 4; } },
   shake: { label: () => isWinter() ? 'shaking off the snow' : 'shaking off the petals', enter() { pup.dur = 1.5; }, des(d) { d.tail = 0.4; d.wag = 0; } },
   stalk: { move: 1, noArrive: 1, label: 'stalking a glowing mote…', enter() { pup.ff = findFirefly(); pup.dur = 1.4; pup.spd = 0.16; }, des(d) { d.crouch = 1; d.tail = 0.1; d.wag = 0; } },
-  leap: { leap: 1, label: 'pounce!', enter() { pup.dur = 0.55; pup.leapH = 0.55; pup.leapV = 3.4; pounce(); }, des(d) { d.leap = 1; d.tail = 0.7; d.wag = 0.2; } },
+  leap: { leap: 1, label: 'pounce!', enter(o) { pup.dur = 0.55; pup.leapH = 0.55; pup.leapV = 3.4; if (o && o.at) { const A = o.at(); pup.ff = -1; pup.h = Math.atan2(A.x - pup.x, A.z - pup.z); pup.leapV = clamp(Math.hypot(A.x - pup.x, A.z - pup.z) / 0.55, 1.5, 3.6); } pounce(); }, des(d) { d.leap = 1; d.tail = 0.7; d.wag = 0.2; } },
   land: { label: 'pounce!', enter() { pup.dur = 0.5; }, des(d) { d.crouch = 0.5; d.tail = 0.6; d.wag = 0.5; d.wagF = 5; } },
   plunge: { label: 'diving into a snowdrift', enter() { pup.dur = 0.9; puff(pup.x + Math.sin(pup.h) * 0.4, pup.z + Math.cos(pup.h) * 0.4, 45, 0.45); }, des(d) { d.pd = -0.17; d.crouch = 0.6; d.tail = 0.8; d.wag = 0.6; d.wagF = 6; } },
   goto: { move: 1, label: 'coming to you', enter() { const d = Math.hypot(pup.tx - pup.x, pup.tz - pup.z); pup.spd = d > 5 ? 3 : d > 2 ? 1.35 : 0.6; pup.dur = 14; }, des(d) { d.tail = 0.6; d.wag = 0.35; d.wagF = 5; } },
@@ -1249,7 +1388,7 @@ const STATES = {
   fireRest: { label: 'warming up by the fire', enter() { pup.dur = rr(8, 13); }, des(d) { d.lie = 1; d.nx = pup.t > 4 ? 0.5 : 0; d.tail = -0.05; d.wag = 0.12; d.wagF = 1.6; } },
   // visitors
   alert: { label: 'spotted something!', enter(o) { pup.dur = o.dur || rr(0.9, 1.6); }, des(d) { d.point = 1; d.crouch = 0.12; d.tail = 0.85; d.wag = 0; d.hx = -0.05; } },
-  approach: { move: 1, label: 'going closer', enter(o) { pup.tx = o.x; pup.tz = o.z; pup.spd = o.spd || 0.8; pup.dur = 12; pup.apCrouch = o.crouch || 0; }, des(d) { d.crouch = 0.75 * pup.apCrouch; d.tail = pup.apCrouch ? 0.25 : 0.65; d.wag = pup.apCrouch ? 0 : 0.35; d.wagF = 5; } },
+  approach: { move: 1, label: 'going closer', enter(o) { pup.apTrack = o.track || null; pup.apValid = o.valid || null; pup.apStop = o.stop || 2.4; if (o.track) [o.x, o.z] = o.track(); pup.tx = o.x; pup.tz = o.z; pup.spd = o.spd || 0.8; pup.dur = 12; pup.apCrouch = o.crouch || 0; }, des(d) { d.crouch = 0.75 * pup.apCrouch; d.tail = pup.apCrouch ? 0.25 : 0.65; d.wag = pup.apCrouch ? 0 : 0.35; d.wagF = 5; } },
   chaseB: { move: 1, noArrive: 1, label: 'chasing the birds!', enter() { pup.spd = 3.1; pup.dur = 8; pup.barkT = 0.4; }, des(d) { d.tail = 0.75; d.wag = 0.35; d.wagF = 6; } },
   barkAt: { label: 'woof! woof!', enter(o) { pup.dur = o.dur || rr(2.6, 4); pup.barkT = 0.25; }, des(d) { d.bow = 0.25 + 0.3 * pup.barkPulse; d.tail = 0.9; d.wag = 0.55; d.wagF = 7; d.hx = -0.12 - 0.22 * pup.barkPulse; } },
   sniffRab: { label: 'saying hello to the bunny', enter() { pup.dur = rr(3.2, 4.6); }, des(d) { d.crouch = 0.4; d.nx = 0.25; d.tail = 0.55; d.wag = 0.5; d.wagF = 5; } },
@@ -1271,6 +1410,11 @@ Object.assign(STATES, {
   wiggle: { label: 'wiggling its whole body', enter() { pup.dur = 2.4; }, des(d) { d.tail = 0.6; d.wag = 1; d.wagF = 9; d.wig = 1; d.crouch = 0.15; } },
   lean: { label: 'leaning into the scratches', enter() { pup.dur = 3; }, des(d) { d.crouch = 0.15; d.tail = 0.5; d.wag = 0.8; d.wagF = 7; d.squint = 1; d.lean = 1; d.hx = 0.15; } },
   spin: { label: 'spinning in happy circles', enter() { pup.dur = 1.9; pup.spinDir = rnd() < 0.5 ? 1 : -1; }, des(d) { d.tail = 0.75; d.wag = 0.6; d.wagF = 7; } },
+});
+Object.assign(STATES, {
+  chaseG: { move: 1, noArrive: 1, label: 'chasing!', enter(o) { pup.gW = o.w; pup.spd = o.spd || 2.6; pup.dur = o.dur || 6; pup.gBark = !!o.bark; pup.barkT = 0.5; pup.gLost = o.lost || 'watching it go'; }, des(d) { d.tail = 0.7; d.wag = 0.45; d.wagF = 6; } },
+  fleeG: { move: 1, noArrive: 1, label: 'running off playfully', enter(o) { pup.gW = o.w; pup.spd = 2.1; pup.dur = o.dur || 4.5; pup.fleeA = rr(-0.7, 0.7); }, des(d) { d.tail = 0.5; d.wag = 0.7; d.wagF = 7; } },
+  sniffG: { label: 'saying hello', enter(o) { pup.dur = o.dur || rr(2.6, 3.6); pup.sniffUp = o.up || 0; }, des(d) { d.crouch = pup.sniffUp ? 0 : 0.35; d.nx = pup.sniffUp ? -0.3 : 0.25; d.hx = pup.sniffUp ? -0.35 : 0; d.tail = 0.55; d.wag = 0.55; d.wagF = 5; } },
 });
 const PET_STATES = new Set(['petHead', 'petChin', 'paw', 'kiss', 'belly', 'petLie', 'wiggle', 'lean', 'spin']);
 const TENT_STATES = new Set(['tentIn', 'tentRest', 'tentOut']);
@@ -1299,6 +1443,8 @@ function nextState() {
     case 'tentRest': return 'tentOut';
     case 'tentOut': return pick(['shake', 'trot', 'sniff']);
     case 'chaseB': case 'chaseRab': return pick(['bow', 'sniff', 'trot']);
+    case 'chaseG': case 'fleeG': return pick(['bow', 'sniff', 'trot', 'idle']);
+    case 'sniffG': return pick(['sit', 'wiggle', 'idle']);
     case 'carry': case 'keep': return 'drop';
     case 'carryChew': return 'chew';
     case 'nose': return rnd() < 0.5 ? 'shake' : 'sniff';
@@ -1340,6 +1486,7 @@ function bark() {
   if (OWL.active && OWL.phase === 'perch' && Math.hypot(OWL.pos.x - pup.x, OWL.pos.z - pup.z) < 5.5 && rnd() < 0.35) owlLeave();
   const nb = nearestBird(); if (nb && Math.hypot(nb.x - pup.x, nb.z - pup.z) < 6) flushBirds();
   if (RAB.active && !RAB.flee && Math.hypot(RAB.x - pup.x, RAB.z - pup.z) < 7) rabFlee();
+  for (const W of WALKERS) if (W.active && !W.hidden) W.def.onBark(W, pdist(W));
 }
 function puff(x, z, n, r) {
   const y = surfY(x, z);
@@ -1387,9 +1534,22 @@ function updatePuppy(dt, t) {
     if (!b) setState('watch', { focus: () => birdFocus(), label: 'watching the birds fly off', dur: 3, sit: false });
     else { pup.tx = b.x; pup.tz = b.z; if (pup.state === 'stalkB' && Math.hypot(b.x - pup.x, b.z - pup.z) < 2.5) { pup.ff = -1; pup.h = Math.atan2(b.x - pup.x, b.z - pup.z); setState('leap'); } }
   }
-  if (pup.state === 'approach' && pup.focusFn) { const F0 = pup.focusFn(); if (Math.hypot(F0.x - pup.x, F0.z - pup.z) < 2.4) done = true; }
+  if (pup.state === 'approach') {
+    if (pup.apValid && !pup.apValid()) { pup.after = null; setState('sniff', { label: 'lost track of it — sniffing around' }); }
+    else { if (pup.apTrack) [pup.tx, pup.tz] = pup.apTrack(); if (pup.focusFn) { const F0 = pup.focusFn(); if (Math.hypot(F0.x - pup.x, F0.z - pup.z) < pup.apStop) done = true; } }
+  }
+  if (pup.state === 'chaseG') {
+    const W = pup.gW;
+    if (!W || !W.active || W.hidden || W.alpha < 0.3) setState('watch', { focus: W ? W.focus : () => V3(pup.x + Math.sin(pup.h) * 3, 1, pup.z + Math.cos(pup.h) * 3), label: pup.gLost, dur: 3, sit: false });
+    else { pup.tx = W.x; pup.tz = W.z; if (!inside(pup.x, pup.z, 0.9) || (!inside(W.x, W.z, 0.6) && pdist(W) > 1.5)) setState('watch', { focus: W.focus, label: pup.gLost, dur: 3.5, sit: false }); }
+  }
+  if (pup.state === 'fleeG') {
+    const W = pup.gW;
+    if (!W || !W.active) done = true;
+    else { let a = Math.atan2(pup.x - W.x, pup.z - W.z) + pup.fleeA; for (let k = 0; k < 8 && !inside(pup.x + Math.sin(a) * 2.5, pup.z + Math.cos(a) * 2.5, 1.6); k++) { a += 0.6; pup.fleeA += 0.6; } pup.tx = pup.x + Math.sin(a) * 2.5; pup.tz = pup.z + Math.cos(a) * 2.5; }
+  }
   pup.barkPulse = Math.max(0, pup.barkPulse - dt * 5);
-  if (pup.state === 'barkAt' || pup.state === 'chaseB' || pup.state === 'chaseRab') { pup.barkT -= dt; if (pup.barkT < 0) { bark(); pup.barkT = pup.state === 'barkAt' ? rr(0.45, 0.8) : rr(0.9, 1.8); } }
+  if (pup.state === 'barkAt' || pup.state === 'chaseB' || pup.state === 'chaseRab' || (pup.state === 'chaseG' && pup.gBark)) { pup.barkT -= dt; if (pup.barkT < 0) { bark(); pup.barkT = pup.state === 'barkAt' ? rr(0.45, 0.8) : rr(0.9, 1.8); } }
   if (pup.state === 'circle') { pup.circA += dt * 0.4; pup.tx = SNOWMAN.x + Math.cos(pup.circA + 0.5) * 1.45; pup.tz = SNOWMAN.z + Math.sin(pup.circA + 0.5) * 1.45; }
   // locomotion & steering
   let vt = 0, turnRate = 0;
@@ -1835,7 +1995,7 @@ function updateOwl(dt, t) {
     u.uFold.value = Math.max(0, u.uFold.value - dt * 4); u.uWing.value.w = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(OWL.t * TAU * 2.3)); u.uHead.value.w *= 0.9;
     owlC.pts.rotation.set(-0.15, OWL.yaw, 0); owlC.pts.scale.setScalar(OWL_S);
     OWL.alpha = 1 - smooth(0.7, 1, s);
-    if (s >= 1) { OWL.active = false; owlC.pts.visible = false; VIS.next = T + rr(30, 70); }
+    if (s >= 1) { OWL.active = false; owlC.pts.visible = false; guestLeft(); }
   }
   u.uAlpha.value = OWL.alpha * Math.max(winterVis.value, OWL.phase === 'out' ? 0.3 : 0);
   owlC.pts.position.copy(OWL.pos);
@@ -1871,7 +2031,8 @@ function birdSpots() {
 const spotPos = (sp, out) => sp.head ? headPos(sp.head, out).add(V3(0, 0.02, 0)) : out.copy(sp.p);
 function spawnBirds() {
   const winter = world === 'winter', n = 2 + (rnd() * 3 | 0), spots = birdSpots();
-  const kinds = winter ? ['cardinal', 'chickadee', 'sparrow'] : ['bluebird', 'sparrow', 'cardinal'];
+  const kinds = winter ? ['cardinal', 'chickadee', 'sparrow', 'junco', 'finch', 'jay', 'goldfinch'] : ['bluebird', 'sparrow', 'cardinal', 'oriole', 'goldfinch', 'tanager', 'budgie', 'canary', 'finch', 'wren', 'parrotlet'];
+  VIS.birdsOn = true;
   const kind = pick(kinds), a0 = rnd() * TAU;
   for (let i = 0; i < n; i++) {
     const b = BIRDC[i], sp = spots.splice((rnd() * spots.length) | 0, 1)[0]; if (!sp) break;
@@ -1923,7 +2084,7 @@ function updateBirds(dt, t) {
       } else if (!b.spot.perch) b.y = surfY(b.x, b.z);
       // nervous birds watch the puppy instead of feeding
       if (pdist < 6) { b.hyT = clamp(wrapA(Math.atan2(pup.x - b.x, pup.z - b.z) - b.h), -1.5, 1.5); b.peckT = Math.max(b.peckT, 0.3); }
-      else if (b.peckT < 0) { b.peck = 0.14; b.peckT = rr(0.4, 1.3); b.hyT = rr(-1.2, 1.2); }
+      else if (b.peckT < 0) { b.peck = 0.14; b.peckT = rr(0.4, 1.3); b.hyT = rr(-1.2, 1.2); if (rnd() < 0.12) chirp(); }
       b.peck -= dt; b.headYaw += (b.hyT - b.headYaw) * Math.min(1, dt * 12);
       u.uHeadPitch.value = b.peck > 0 ? 0.9 : 0; u.uHead.value.w = b.headYaw;
       b.c.pts.rotation.set(0, b.h, 0);
@@ -1945,7 +2106,7 @@ function updateBirds(dt, t) {
     b.c.pts.position.set(b.x, b.y, b.z);
   }
   if (landedAny && !BIRDC.some(b => b.notified)) { BIRDC.forEach(b => b.notified = true); notifyVisitor(); }
-  if (!any && BIRDC.some(b => b.notified)) { BIRDC.forEach(b => b.notified = false); VIS.next = T + rr(30, 70); }
+  if (!any && VIS.birdsOn) { VIS.birdsOn = false; BIRDC.forEach(b => b.notified = false); guestLeft(); }
 }
 const rabC = { white: creature(rabbitGeo(true), RAB_S), brown: creature(rabbitGeo(false), RAB_S) };
 for (const c of Object.values(rabC)) { c.u.uHead.value.set(0, 0.18, 0.08, 0); c.u.uEar.value.set(0, 0.27, 0.09, 0); c.u.uLeg.value.set(0, 0.13, -0.06, 0); }
@@ -1991,7 +2152,7 @@ function updateRabbit(dt, t) {
     if (RAB.wait < 0) { RAB.mode = 'hop'; RAB.hops = 2 + (rnd() * 4 | 0); RAB.hopS = 0; RAB.fx = RAB.x; RAB.fz = RAB.z; RAB.nib = false; RAB.met = 0; }
   } else {
     const dur = RAB.flee ? 0.24 : 0.34, dist = RAB.flee ? 1.15 : 0.6;
-    if (RAB.out) { RAB.hopS += dt / 0.45; RAB.x += Math.sin(RAB.h) * dt * 3; RAB.z += Math.cos(RAB.h) * dt * 3; RAB.y -= dt * (RAB.hopS * 8); RAB.alpha = Math.max(0, 1 - RAB.hopS); if (RAB.hopS >= 1) { RAB.active = false; RAB.c.pts.visible = false; VIS.next = T + rr(30, 70); return; } }
+    if (RAB.out) { RAB.hopS += dt / 0.45; RAB.x += Math.sin(RAB.h) * dt * 3; RAB.z += Math.cos(RAB.h) * dt * 3; RAB.y -= dt * (RAB.hopS * 8); RAB.alpha = Math.max(0, 1 - RAB.hopS); if (RAB.hopS >= 1) { RAB.active = false; RAB.c.pts.visible = false; guestLeft(); return; } }
     else {
       RAB.hopS += dt / dur; const s = Math.min(1, RAB.hopS);
       RAB.x = RAB.fx + Math.sin(RAB.h) * dist * s; RAB.z = RAB.fz + Math.cos(RAB.h) * dist * s;
@@ -2030,6 +2191,456 @@ function meetBunny() {
   pup.afterBow = 'chaseRab';
   setState('sniffRab', { focus: rabFocus, after: { s: 'bow', o: { focus: rabFocus, label: 'inviting the bunny to play!' } } });
 }
+// ───────────────────────── four-legged guests: mouse, ferret, fox, deer
+const WGAIT = { walk: [0.25, 0.75, 0, 0.5], trot: [0, 0.5, 0.5, 0], bound: [0, 0.07, 0.52, 0.6] };
+const _gw = V3(), pupHeadP = V3();
+const pupHead = () => pupHeadP.set(pup.x, pupY(pup.x, pup.z) + 0.75, pup.z);
+const pdist = W => Math.hypot(W.x - pup.x, W.z - pup.z);
+const wdist = (A, B) => Math.hypot(A.x - B.x, A.z - B.z);
+const guestOk = W => W.active && !W.hidden && !W.leaving && W.alpha > 0.3;
+// a point on the guest's body in world space (head points follow the head turn, as in the shader)
+function rigPoint(W, p, head, out) {
+  out.set(p[0], p[1], p[2]);
+  if (head) {
+    const hp = W.def.rig.head, x = out.x - hp[0], y = out.y - hp[1], z = out.z - hp[2];
+    const c = Math.cos(W.hp), s = Math.sin(W.hp), y2 = c * y - s * z, z2 = s * y + c * z, cb = Math.cos(W.hy), sb = Math.sin(W.hy);
+    out.set(hp[0] + cb * x + sb * z2, hp[1] + y2, hp[2] - sb * x + cb * z2);
+  }
+  return W.c.pts.localToWorld(out);
+}
+function makeWalker(kind, def) {
+  const c = creature(def.geos[0], 1), u = c.u, r = def.rig;
+  u.uHead.value.set(r.head[0], r.head[1], r.head[2], 0); u.uEar.value.set(r.ear[0], r.ear[1], r.ear[2], 0);
+  u.uHip.value.set(r.hip[0], r.hip[1], r.hip[2], r.hip[3]); u.uKneeY.value.set(r.knee[0], r.knee[1]); u.uTail.value.set(r.tail[0], r.tail[1], r.tail[2], 0);
+  const W = { kind, def, c, active: false, x: 0, y: 0, z: 0, h: 0, v: 0, ph: 0, off: WGAIT.walk.slice(), lastC: [0, 0, 0, 0], legX: [0, 0, 0, 0], kneeX: [0, 0, 0, 0], hy: 0, hp: 0, ear: 0, tailP: 0, pitch: 0, lift: 0, roll: 0, blinkT: 2, fv: V3(), hideA: 1, alpha: 0, pivot: null };
+  W.focus = () => rigPoint(W, def.headPt, true, W.fv);
+  return W;
+}
+function goTo(W, x, z, spd, run = false) { W.goal = { x, z }; W.spd = spd; W.goalRun = run; }
+function pickNear(W, a, b, m, far = 0, rmin = 0) {
+  for (let k = 0; k < 50; k++) { const an = rnd() * TAU, d = rr(a, b), x = W.x + Math.sin(an) * d, z = W.z + Math.cos(an) * d; if (okSpot(x, z, m) && Math.hypot(x - pup.x, z - pup.z) > far && Math.hypot(x, z) > rmin) return [x, z]; }
+  for (let k = 0; k < 50; k++) { const [x, z] = randIn(m + 0.5); if (okSpot(x, z, m) && Math.hypot(x, z) > rmin * 0.8) return [x, z]; }
+  return [W.x * 0.9, W.z * 0.9];
+}
+function leaveWalker(W, spd) {
+  let a = Math.atan2(W.z - pup.z, W.x - pup.x) + rr(-0.5, 0.5);
+  if (pdist(W) > 6) a = Math.atan2(W.z, W.x) + rr(-0.6, 0.6); // far from the puppy: just head for the nearest edge
+  const r = edgeR(a) + 2.5; goTo(W, Math.cos(a) * r, Math.sin(a) * r, spd, true);
+  W.leaving = true; W.noAvoid = false; W.hidden = false;
+}
+function spawnWalker(W) {
+  const D = W.def, a = rnd() * TAU, r = edgeR(a) + 0.4;
+  W.world = world; W.c.pts.geometry = D.geos[world === 'winter' && D.geos[1] ? 1 : 0];
+  Object.assign(W, { active: true, x: Math.cos(a) * r, z: Math.sin(a) * r, v: 0, spd: 0, goal: null, ph: 0, alpha: 0, hideA: 1, fadeOut: 0, leaving: false, hidden: false, noAvoid: false, t: 0, mt: 0, mode: 'enter', pivot: null, pitch: 0, lift: 0, roll: 0, hy: 0, hp: D.hp0, ear: 0, tailP: 0,
+    leaveAt: T + rr(D.stay[0], D.stay[1]), breathT: rr(1, 3), prey: null, visited: false, invited: false, bowed: false, met: false, trust: false, froze: false, playful: rnd() < 0.3, gentle: rnd() < 0.5, calmT: 0, stomps: 0, hopN: -1, side: 1, home: null });
+  W.h = Math.atan2(-W.x, -W.z);
+  let gx = W.x * 0.6, gz = W.z * 0.6;
+  for (let k = 0; k < 30; k++) { const b = a + rr(-0.5, 0.5), r2 = edgeR(b) - rr(D.inward[0], D.inward[1]), x = Math.cos(b) * r2, z = Math.sin(b) * r2; if (okSpot(x, z, D.rad + 0.6)) { gx = x; gz = z; break; } }
+  goTo(W, gx, gz, D.enterSpd);
+  W.y = surfY(W.x * 0.92, W.z * 0.92);
+  W.c.pts.visible = true; W.c.u.uAlpha.value = 0;
+}
+function endWalker(W) {
+  W.active = false; W.c.pts.visible = false; W.c.u.uAlpha.value = 0;
+  if (W.def.push !== undefined && (W.def.push !== 4 || !RAB.active)) pushers[W.def.push].k = 0;
+  if (pup.gW === W) pup.gW = null;
+  guestLeft();
+}
+function moveWalker(W, dt) {
+  const D = W.def, winter = W.world === 'winter' && world === 'winter';
+  let vt = 0;
+  if (W.goal) {
+    const dx = W.goal.x - W.x, dz = W.goal.z - W.z, dist = Math.hypot(dx, dz);
+    let ux = dx / (dist || 1), uz = dz / (dist || 1);
+    if (winter && !W.noAvoid) for (const o of OBST) { const ox = W.x - o.x, oz = W.z - o.z, d = Math.hypot(ox, oz) || 1, w = Math.max(0, o.cr + D.rad + 0.35 - d) * 2.5; ux += ox / d * w; uz += oz / d * w; }
+    const near = dist < 2.2 * W.v / D.turn, diff = wrapA(Math.atan2(ux, uz) - W.h), mt = D.turn * dt * (W.v < 0.3 ? 1.6 : 1) * (near ? 3 : 1);
+    W.h += clamp(diff, -mt, mt);
+    vt = W.spd * clamp(1 - Math.abs(diff) / 2.2, 0.2, 1) * (W.goalRun ? 1 : clamp(dist / D.arrive, 0.3, 1));
+    if (dist < Math.max(D.arriveR, W.v * 0.08)) { W.goal = null; vt = 0; }
+  }
+  W.v += clamp(vt - W.v, -D.dec * dt, D.acc * dt);
+  if (!W.goal && W.v < 0.01) W.v = 0;
+  W.x += Math.sin(W.h) * W.v * dt; W.z += Math.cos(W.h) * W.v * dt;
+  if (winter) for (const o of OBST) { const ox = W.x - o.x, oz = W.z - o.z, d = Math.hypot(ox, oz), m = o.cr + (W.noAvoid ? 0 : D.rad * 0.7); if (d < m) { W.x = o.x + ox / (d || 1) * m; W.z = o.z + oz / (d || 1) * m; } }
+  const pd = pdist(W), pm = D.rad + 0.3; if (pd < pm && pd > 1e-3 && !W.hidden) { W.x = pup.x + (W.x - pup.x) / pd * pm; W.z = pup.z + (W.z - pup.z) / pd * pm; }
+  if (W.leaving) { if (!inside(W.x, W.z, -0.15)) W.fadeOut = W.fadeOut || 0.9; }
+  else if (W.mode !== 'enter' && !inside(W.x, W.z, D.rad + 0.2)) { const r = Math.hypot(W.x, W.z); W.x *= (r - 0.05) / r; W.z *= (r - 0.05) / r; }
+  if (inside(W.x, W.z)) W.y = surfY(W.x, W.z); else if (W.mode === 'enter') W.y = surfY(W.x * 0.92, W.z * 0.92);
+}
+function footDown(W, i) {
+  const D = W.def; if (!inside(W.x, W.z) || W.world !== 'winter' || world !== 'winter') return;
+  const fr = i < 2, lx = (i % 2 === 0 ? 1 : -1) * D.footX, lz = fr ? D.rig.hip[1] : D.rig.hip[3], c = Math.cos(W.h), s = Math.sin(W.h);
+  const fx = W.x + lx * c + lz * s, fz = W.z - lx * s + lz * c;
+  stamp(fx, fz, D.printR, D.printA, false);
+  if (W.v > D.boundV && rnd() < 0.6) for (let k = 0; k < 3; k++) emit(fx, surfY(fx, fz) + 0.03, fz, gauss() * 0.3, rr(0.3, 0.9), gauss() * 0.3, pick(SNOWC), 0.03, rr(0.5, 0.9), 4, 0.6);
+}
+function animWalker(W, dt) {
+  const D = W.def, u = W.c.u, v = W.v;
+  const g = v > D.boundV ? WGAIT.bound : v > D.trotV ? WGAIT.trot : WGAIT.walk;
+  for (let i = 0; i < 4; i++) W.off[i] += (g[i] - W.off[i]) * Math.min(1, dt * 5);
+  const bw = smooth(D.boundV * 0.85, D.boundV * 1.1, v), tw = smooth(D.trotV * 0.85, D.trotV * 1.1, v);
+  W.ph = (W.ph + v / (D.stride * (1 + 0.5 * tw + 0.9 * bw)) * dt) % 1;
+  const mw = smooth(0.02, 0.2, v), A = D.legA * mw * (1 + 0.35 * bw), K = D.kneeA * mw, L = [0, 0, 0, 0], Kn = [0, 0, 0, 0];
+  for (let i = 0; i < 4; i++) {
+    const th = TAU * (W.ph + W.off[i]), c = Math.cos(th);
+    L[i] = -A * Math.sin(th) + W.legX[i]; Kn[i] = K * Math.max(0, c) + W.kneeX[i];
+    if (mw > 0.3 && W.lastC[i] > 0 && c <= 0) footDown(W, i);
+    W.lastC[i] = c;
+  }
+  if (W.plantH) { L[2] -= W.pitch; L[3] -= W.pitch; }
+  if (W.plantF) { L[0] -= W.pitch; L[1] -= W.pitch; }
+  u.uLegs.value.set(L[0], L[1], L[2], L[3]); u.uKnee.value.set(Kn[0], Kn[1], Kn[2], Kn[3]);
+  const bob = mw * (D.bobA * (1 - bw) * (0.5 + 0.5 * Math.cos(TAU * W.ph * 2)) + D.boundLift * bw * Math.max(0, Math.sin(TAU * W.ph)));
+  const pt = W.pitch + bw * D.boundPitch * Math.sin(TAU * W.ph + 0.6) * mw;
+  let ox = 0, oy = 0, oz = 0;
+  if (W.pivot) { // rear up or bow around the hips instead of the body's middle
+    const [py, pz] = W.pivot, c = Math.cos(pt), s = Math.sin(pt), dz = pz - (s * py + c * pz);
+    oy = py - (c * py - s * pz); ox = Math.sin(W.h) * dz; oz = Math.cos(W.h) * dz;
+  }
+  u.uTail.value.w = W.tailYaw + Math.sin(W.t * W.tailF) * W.tailSway + 0.12 * mw * Math.sin(TAU * W.ph);
+  u.uTailP.value = W.tailP; u.uHead.value.w = W.hy; u.uHeadPitch.value = W.hp; u.uEar.value.w = W.ear; u.uClip.value = W.clip;
+  W.blinkT -= dt; if (W.blinkT < 0) W.blinkT = rr(2.5, 6); u.uBlink.value = W.blinkT < 0.14 ? 0 : 1;
+  W.c.pts.position.set(W.x + ox, W.y + bob + W.lift + oy, W.z + oz); W.c.pts.rotation.set(pt, W.h, W.roll);
+  W.c.pts.updateMatrixWorld();
+}
+function updateWalker(W, dt, t) {
+  if (!W.active) return;
+  const D = W.def; W.t += dt; W.mt += dt;
+  W.legX.fill(0); W.kneeX.fill(0); W.plantH = W.plantF = false; W.look = null; W.pivotSet = false;
+  W.hyT = 0; W.hpT = D.hp0; W.earT = 0; W.tailPT = D.tail0; W.pitchT = 0; W.liftT = 0; W.rollT = 0; W.tailSway = D.tailSway; W.tailF = D.tailF; W.tailYaw = 0; W.clip = -1000;
+  D.think(W, dt, t);
+  if (!W.active) return;
+  moveWalker(W, dt);
+  if (W.look) { const L = W.look(); W.hyT = clamp(wrapA(Math.atan2(L.x - W.x, L.z - W.z) - W.h), -D.yawMax, D.yawMax); }
+  const k1 = 1 - Math.exp(-dt * D.headRate), k2 = 1 - Math.exp(-dt * 7);
+  W.hy += (W.hyT - W.hy) * k1; W.hp += (W.hpT - W.hp) * k1 * 0.8; W.ear += (W.earT - W.ear) * (1 - Math.exp(-dt * 10)); W.tailP += (W.tailPT - W.tailP) * (1 - Math.exp(-dt * 6));
+  W.pitch += (W.pitchT - W.pitch) * k2; W.lift += (W.liftT - W.lift) * k2; W.roll += (W.rollT - W.roll) * (1 - Math.exp(-dt * 12));
+  if (!W.pivotSet && Math.abs(W.pitch) < 0.02) W.pivot = null;
+  W.hideA += ((W.hidden ? 0 : 1) - W.hideA) * Math.min(1, dt * (W.hidden ? 6 : 3));
+  if (W.fadeOut) { W.alpha -= dt / W.fadeOut; if (W.alpha <= 0) return endWalker(W); } else W.alpha = Math.min(1, W.alpha + dt / 1.2);
+  animWalker(W, dt);
+  W.c.u.uAlpha.value = Math.max(0, W.alpha) * W.hideA * (W.world === 'winter' ? winterVis.value : springVis.value);
+  if (D.breath && W.world === 'winter' && W.clip < -100 && (W.breathT -= dt) < 0) { // misty breath in the cold
+    W.breathT = rr(2.2, 3.8); const n = rigPoint(W, D.nosePt, true, _gw), fx = Math.sin(W.h + W.hy), fz = Math.cos(W.h + W.hy);
+    for (let k = 0; k < 5; k++) emit(n.x, n.y, n.z, fx * rr(0.15, 0.35) + gauss() * 0.05, rr(0.02, 0.12), fz * rr(0.15, 0.35) + gauss() * 0.05, VAPOR, D.breath, rr(0.9, 1.5), 1, 0.16);
+  }
+  if (D.push !== undefined && W.world === 'spring' && (D.push !== 4 || !RAB.active)) { const P = pushers[D.push]; P.x = W.x; P.z = W.z; P.r = D.pushR; P.k = 0.5 * W.alpha * W.hideA; }
+}
+function guestMeet(W, s, o) { if (isFree() || ['watch', 'approach', 'sit', 'sniffG'].includes(pup.state)) setState(s, o); }
+
+// ── mouse: scurries in short dashes, sits up to wash, freezes, then darts for cover
+function mouseHideSpot(W) {
+  const S = [];
+  if (W.world === 'winter') {
+    for (const o of OBST) if (!o.fire && !o.tent) { const a = Math.atan2(W.x - o.x, W.z - o.z); S.push([o.x + Math.sin(a) * (o.cr + 0.03), o.z + Math.cos(a) * (o.cr + 0.03)]); }
+    S.push([FIRE.x + 1.45, FIRE.z - 0.95]);
+    for (const sd of [-1, 1]) S.push(tentWorld(sd * (TENT.w - 0.05), -0.4));
+  }
+  let best = null, bs = 1e9;
+  for (const sp of S) { const dm = Math.hypot(sp[0] - W.x, sp[1] - W.z), dp = Math.hypot(sp[0] - pup.x, sp[1] - pup.z); if (dm > 5 || dp < 1.2) continue; const sc = dm - 0.5 * dp; if (sc < bs) { bs = sc; best = sp; } }
+  if (!best) { // in the meadow it simply vanishes into the flowers
+    const a = Math.atan2(W.x - pup.x, W.z - pup.z) + rr(-0.7, 0.7), d = rr(1.4, 2.6); let x = W.x + Math.sin(a) * d, z = W.z + Math.cos(a) * d;
+    if (!inside(x, z, 0.6)) { x = W.x - Math.sin(a) * d * 0.3; z = W.z - Math.cos(a) * d * 0.3; }
+    best = [x, z];
+  }
+  return best;
+}
+function mouseDart(W) {
+  if (!W.active || W.hidden || W.mode === 'dart' || W.leaving) return;
+  squeak(); W.hideSpot = mouseHideSpot(W); goTo(W, W.hideSpot[0], W.hideSpot[1], 4.2, true); W.noAvoid = true; W.mode = 'dart'; W.mt = 0;
+}
+function mouseNext(W) {
+  W.noAvoid = false;
+  if (W.home && Math.hypot(W.x - W.home[0], W.z - W.home[1]) > 2.2) goTo(W, W.home[0] + rr(-0.6, 0.6), W.home[1] + rr(-0.6, 0.6), rr(1.1, 1.7));
+  else { const an = rnd() * TAU, d = rr(0.35, 1.4); let x = W.x + Math.sin(an) * d, z = W.z + Math.cos(an) * d; if (!inside(x, z, 0.8)) { x = W.x * 0.9; z = W.z * 0.9; } goTo(W, x, z, rr(0.9, 1.7)); }
+  W.mode = 'scurry'; W.mt = 0;
+}
+function mouseVanished(W) {
+  const [hx, hz] = W.hideSpot, spot = V3(hx, surfY(hx, hz), hz), F = () => spot;
+  if (Math.hypot(hx - pup.x, hz - pup.z) > 6) return;
+  const o = { track: () => approachPoint(spot, 0.55), stop: 0.75, spd: 0.8, focus: F, label: 'where did that mouse go?', after: { s: W.world === 'winter' ? 'dig' : 'sniffG', o: { focus: F, label: W.world === 'winter' ? 'digging after the mouse' : 'sniffing where the mouse vanished' } } };
+  if (isFree() || pup.state === 'watch') setState('approach', o);
+  else if (['land', 'plunge', 'shake'].includes(pup.state)) pup.after = { s: 'approach', o };
+}
+function mouseThink(W, dt, t) {
+  const d = pdist(W), foxNear = FOX_W.active && wdist(W, FOX_W) < 2.4;
+  const threat = (STATES[pup.state].leap && d < 3.2) || (pup.v > 1.8 && d < 3.6) || d < 0.95 || foxNear;
+  if (!W.hidden && !W.leaving && threat && W.mode !== 'dart' && W.mode !== 'enter') mouseDart(W);
+  switch (W.mode) {
+    case 'enter': if (!W.goal) { W.home = [W.x, W.z]; mouseNext(W); } break;
+    case 'scurry': if (!W.goal) { W.mode = rnd() < 0.3 ? 'rear' : 'pause'; W.mt = 0; W.dur = rr(0.9, 2.6); } break;
+    case 'pause': // sniffing the air, whiskers going
+      W.hpT = 0.28 + 0.14 * Math.sin(t * 19); W.hyT = 0.5 * Math.sin(t * 2.1); W.earT = 0.08 * Math.sin(t * 9);
+      if (d < 2.9 && !W.froze) { W.mode = 'freeze'; W.mt = 0; W.froze = true; W.dur = rr(1.2, 2.4); }
+      else if (W.mt > W.dur) mouseNext(W);
+      break;
+    case 'rear': // up on its haunches, washing its whiskers
+      W.pivot = [0.033, -0.06]; W.pivotSet = true; W.pitchT = -1.0; W.plantH = true;
+      W.legX[0] = W.legX[1] = -0.35 + 0.35 * Math.sin(t * 14); W.kneeX[0] = W.kneeX[1] = 1.0; W.hpT = 0.35 + 0.15 * Math.sin(t * 14);
+      if (d < 2.9) { W.look = pupHead; W.hpT = -0.2; }
+      if (W.mt > W.dur) mouseNext(W);
+      break;
+    case 'freeze': W.look = pupHead; W.earT = -0.25; W.hpT = -0.05; W.tailSway = 0;
+      if (d < 1.7) mouseDart(W); else if (W.mt > W.dur) mouseNext(W);
+      break;
+    case 'dart': if (!W.goal) { W.hidden = true; W.mode = 'hidden'; W.mt = 0; W.dur = rr(5, 10); mouseVanished(W); } break;
+    case 'hidden': W.v = 0;
+      if (W.mt > W.dur) { if (T > W.leaveAt || rnd() < 0.3) return endWalker(W); W.hidden = false; W.froze = false; W.noAvoid = false; W.mode = 'rear'; W.mt = 0; W.dur = rr(1.6, 2.8); }
+      break;
+  }
+  if (!W.leaving && !W.hidden && T > W.leaveAt && (W.mode === 'scurry' || W.mode === 'pause')) { leaveWalker(W, 1.5); W.mode = 'go'; }
+}
+function mouseReact(W, r) {
+  const F = W.focus;
+  if (r < 0.6) return setState('alert', { focus: F, label: 'ears up — a tiny mouse!', after: { s: 'approach', o: { track: () => approachPoint(F(), 1.7), valid: () => guestOk(W), stop: 1.95, spd: 0.28, crouch: 1, focus: F, label: 'stalking the mouse…', after: { s: 'leap', o: { at: F, label: 'mouse pounce!' } } } } });
+  if (r < 0.85) { pup.tiltT = 1.6; return setState('watch', { focus: F, label: 'head tilted, watching the little mouse', dur: rr(5, 8), sit: true, kind: 'mouse' }); }
+  return setState('approach', { track: () => approachPoint(F(), 0.9), valid: () => guestOk(W), stop: 1.0, spd: 0.6, focus: F, label: 'sniffing after the mouse', after: { s: 'sniffG', o: { focus: F, label: 'sniff sniff… where is it?' } } });
+}
+
+// ── ferret: curious and playful, stands up to look around, war-dances and plays chase
+const ferretChase = W => ({ w: W, spd: 2.5, dur: 7, label: 'playing chase with the ferret!', lost: 'watching the ferret scamper off' });
+function ferretNext(W) {
+  if (!W.visited && pdist(W) < 8 && rnd() < 0.45 && guestOk(W)) { W.mode = 'visit'; W.mt = 0; return; }
+  const [x, z] = pickNear(W, 1, 3.2, 0.9);
+  goTo(W, x, z, rnd() < 0.5 ? rr(1.1, 1.8) : rr(0.4, 0.7)); W.mode = 'explore'; W.mt = 0;
+}
+function ferretThink(W, dt, t) {
+  const d = pdist(W), chased = pup.state === 'chaseG' && pup.gW === W;
+  if (chased && !['playFlee', 'tumble'].includes(W.mode) && !W.leaving) { W.mode = 'playFlee'; W.mt = 0; dook(); }
+  switch (W.mode) {
+    case 'enter': if (!W.goal) ferretNext(W); break;
+    case 'explore': W.hpT = 0.3;
+      if (!W.goal) { const r = rnd(); W.mode = r < 0.4 ? 'sniff' : r < 0.65 ? 'stand' : r < 0.75 ? 'flop' : ''; W.mt = 0; W.dur = rr(1.3, 2.8); if (!W.mode) ferretNext(W); }
+      break;
+    case 'sniff': W.hpT = 0.6 + 0.1 * Math.sin(t * 15); W.hyT = 0.6 * Math.sin(t * 2.7);
+      if (W.world === 'winter' && rnd() < dt * 4) { const n = rigPoint(W, W.def.nosePt, true, _gw); emit(n.x, n.y, n.z, gauss() * 0.3, rr(0.3, 0.7), gauss() * 0.3, pick(SNOWC), 0.02, rr(0.4, 0.8), 4, 0.6); }
+      if (W.mt > W.dur) ferretNext(W);
+      break;
+    case 'stand': // up on its hind legs like a meerkat, looking around
+      W.pivot = [0.14, -0.3]; W.pivotSet = true; W.pitchT = -1.0; W.plantH = true; W.legX[0] = W.legX[1] = 0.55; W.kneeX[0] = W.kneeX[1] = 0.9;
+      if (d < 8) W.look = pupHead; else W.hyT = 0.9 * Math.sin(t * 1.3);
+      if (W.mt > W.dur) ferretNext(W);
+      break;
+    case 'flop': // the ferret flop: flat out on its belly, legs splayed
+      W.liftT = -0.075; W.legX[0] = W.legX[1] = -1.35; W.legX[2] = W.legX[3] = 1.35; W.hpT = 0.25; W.tailSway = 0.3;
+      if (W.mt > W.dur + 1) ferretNext(W);
+      break;
+    case 'visit': { // bounces over to check out the puppy
+      const [x, z] = approachPoint(pupHead(), 0.75); goTo(W, x, z, 1.5); W.look = pupHead;
+      if (d < 1.0) {
+        W.goal = null; W.mode = 'greet'; W.mt = 0; W.dur = rr(2.4, 3.2); W.visited = true;
+        guestMeet(W, 'sniffG', { focus: W.focus, label: 'sniffing noses with the ferret', after: { s: 'bow', o: { focus: W.focus, label: 'play bow — wanna play?', after: { s: 'chaseG', o: ferretChase(W) } } } });
+      } else if (W.mt > 9) { W.visited = true; ferretNext(W); }
+      break; }
+    case 'greet': W.look = pupHead; W.hpT = 0.15; W.tailSway = 0.25;
+      if (W.mt > W.dur) { W.mode = 'dance'; W.mt = 0; W.dur = rr(2.6, 3.6); W.side = 1; dook(); }
+      break;
+    case 'dance': { // the weasel war dance: sideways hops, back arched, mouth open
+      const k = (W.mt % 0.36) / 0.36, hop = Math.floor(W.mt / 0.36);
+      if (hop !== W.hopN) { W.hopN = hop; W.side = rnd() < 0.7 ? -W.side : W.side; W.h += rr(-0.5, 0.5); }
+      W.liftT = W.lift = 0.09 * Math.sin(Math.PI * k); W.rollT = 0.3 * W.side * Math.sin(Math.PI * k); W.pitchT = -0.1; W.hpT = -0.1;
+      const lx = Math.cos(W.h) * W.side * 0.85 * dt, lz = -Math.sin(W.h) * W.side * 0.85 * dt; if (inside(W.x + lx, W.z + lz, 0.8)) { W.x += lx; W.z += lz; }
+      W.legX[0] = W.legX[1] = -0.3 * Math.sin(Math.PI * k); W.legX[2] = W.legX[3] = 0.3 * Math.sin(Math.PI * k);
+      if (d < 6) W.look = pupHead;
+      if (!W.invited && d < 4.5 && (isFree() || pup.state === 'watch' || pup.state === 'sniffG')) { W.invited = true; pup.after = null; setState('bow', { focus: W.focus, label: 'the ferret is doing a war dance!', after: { s: 'chaseG', o: ferretChase(W) } }); }
+      if (W.mt > W.dur) ferretNext(W);
+      break; }
+    case 'playFlee': { // stays just ahead of the puppy, zig-zagging
+      if (!chased) { ferretNext(W); break; }
+      let a = Math.atan2(W.x - pup.x, W.z - pup.z) + 0.9 * Math.sin(W.mt * 1.8);
+      for (let k = 0; k < 8 && !inside(W.x + Math.sin(a) * 1.6, W.z + Math.cos(a) * 1.6, 2.0); k++) a += 0.7;
+      goTo(W, W.x + Math.sin(a) * 1.6, W.z + Math.cos(a) * 1.6, clamp(pup.v * 0.92, 1.4, 2.5), true); W.tailPT = 0.3;
+      if (d < 0.85 && W.mt > 2.2) { W.goal = null; W.mode = 'tumble'; W.mt = 0; dook(); }
+      break; }
+    case 'tumble': // a happy roll, then it's the ferret's turn to chase
+      W.roll = W.rollT = Math.min(1, W.mt / 0.7) * TAU; W.lift = W.liftT = 0.15 * (1 - Math.cos(W.roll));
+      if (W.mt > 0.75) { W.roll = W.rollT = 0; if (pup.state === 'chaseG' || isFree()) { setState('fleeG', { w: W, label: 'tag! now the ferret chases the puppy' }); W.mode = 'playChase'; W.mt = 0; } else ferretNext(W); }
+      break;
+    case 'playChase': goTo(W, pup.x, pup.z, 2.0, true); W.look = pupHead;
+      if (pup.state !== 'fleeG' || W.mt > 6) { W.mode = 'flop'; W.mt = 0; W.dur = rr(2, 3); W.goal = null; }
+      break;
+  }
+  if (!W.leaving && T > W.leaveAt && ['explore', 'sniff', 'stand', 'flop'].includes(W.mode)) { leaveWalker(W, 1.6); W.mode = 'go'; }
+}
+function ferretReact(W, r) {
+  if (r < 0.45) return setState('approach', { track: () => approachPoint(W.focus(), 1.0), valid: () => guestOk(W), stop: 1.15, spd: 0.7, focus: W.focus, label: 'going to meet the ferret', after: { s: 'sniffG', o: { focus: W.focus, label: 'sniffing noses with the ferret', after: { s: 'bow', o: { focus: W.focus, label: 'play bow — wanna play?', after: { s: 'chaseG', o: ferretChase(W) } } } } } });
+  if (r < 0.75) return setState('watch', { focus: W.focus, label: 'a ferret! watching it bounce around', dur: rr(5, 7), kind: 'ferret' });
+  return setState('bow', { focus: W.focus, label: 'inviting the ferret to play!', after: { s: 'chaseG', o: ferretChase(W) } });
+}
+
+// ── fox: trots a wary loop, listens for voles and dives nose-first into the snow
+function foxNext(W) {
+  const M = MOUSE_W;
+  if (M.active && !M.hidden && !M.leaving && wdist(W, M) < 9 && rnd() < 0.7) { // it has heard the mouse
+    const a = Math.atan2(W.x - M.x, W.z - M.z), x = M.x + Math.sin(a) * 1.5, z = M.z + Math.cos(a) * 1.5;
+    if (okSpot(x, z, 0.8)) { goTo(W, x, z, rr(0.9, 1.2)); W.prey = M; W.mode = 'trot'; W.mt = 0; return; }
+  }
+  W.prey = null; const [x, z] = pickNear(W, 2.2, 5, 1.4, 3.5); goTo(W, x, z, rr(0.9, 1.4)); W.mode = 'trot'; W.mt = 0;
+}
+function foxFlee(W, calm) {
+  if (W.leaving) return;
+  W.mode = 'flee'; W.mt = 0; leaveWalker(W, calm ? 1.5 : 5.2); if (!calm) foxYip();
+  if (!calm && pdist(W) < 8 && (isFree() || (pup.state === 'watch' && pup.focusFn === W.focus) || pup.state === 'barkAt') && rnd() < 0.6)
+    setState('chaseG', { w: W, spd: 2.9, dur: 3.2, bark: 1, label: 'chasing after the fox!', lost: 'the fox was much too fast' });
+}
+function foxThink(W, dt, t) {
+  const d = pdist(W), chased = pup.state === 'chaseG' && pup.gW === W;
+  if (!W.leaving && !['playRun', 'bow', 'pounce', 'dive'].includes(W.mode)) {
+    if (chased || (pup.v > 1.7 && d < 4) || d < 2.0) return foxFlee(W);
+    if (d < 4.2 && pup.v > 0.4 && W.mode !== 'wary') { W.mode = 'wary'; W.mt = 0; W.goal = null; }
+  }
+  switch (W.mode) {
+    case 'enter': if (!W.goal) foxNext(W); break;
+    case 'trot': W.hpT = 0.18; W.tailPT = 0.05;
+      if (!W.goal) { const r = rnd(); if (W.prey || r < 0.5) { W.mode = 'listen'; W.mt = 0; W.dur = rr(1.4, 2.8); } else if (r < 0.75 && d < 10) { W.mode = 'sit'; W.mt = 0; W.dur = rr(4, 7); } else foxNext(W); }
+      break;
+    case 'listen': // ears forward, head cocked, pinpointing a vole under the snow
+      W.hpT = 0.8; W.hyT = 0.28 * Math.sin(W.mt * 1.9); W.earT = -0.25; W.liftT = -0.03; W.tailPT = 0.1;
+      if (W.prey && W.prey.active) W.h += clamp(wrapA(Math.atan2(W.prey.x - W.x, W.prey.z - W.z) - W.h), -dt * 2, dt * 2);
+      if (pup.focusFn === W.focus) pup.tiltT = Math.min(pup.tiltT, 1.6);
+      if (W.mt > W.dur) { W.mode = 'crouch'; W.mt = 0; }
+      break;
+    case 'crouch': W.liftT = -0.13; W.hpT = 0.55; W.earT = -0.25; for (let i = 0; i < 4; i++) W.kneeX[i] = 0.6; W.legX[2] = W.legX[3] = -0.25;
+      if (W.mt > 0.55) { W.mode = 'pounce'; W.mt = 0; W.p0 = [W.x, W.z]; W.pd = W.prey && W.prey.active ? clamp(wdist(W, W.prey) - 0.6, 0.8, 1.6) : rr(1.0, 1.4); if (W.prey && W.prey.active) mouseDart(W.prey); }
+      break;
+    case 'pounce': { // springs up in a high arc and dives nose-first
+      const k = Math.min(1, W.mt / 0.8); W.pivot = null; W.pivotSet = true;
+      W.lift = W.liftT = 1.1 * Math.sin(Math.PI * k) - 0.2 * k * k; W.pitch = W.pitchT = lerp(-0.75, 1.35, ease(k));
+      W.x = W.p0[0] + Math.sin(W.h) * W.pd * k; W.z = W.p0[1] + Math.cos(W.h) * W.pd * k; W.v = 0;
+      W.legX[0] = W.legX[1] = -1.1; W.legX[2] = W.legX[3] = 0.9; W.tailPT = 0.5; W.hpT = 0.2;
+      if (k >= 1) {
+        W.mode = 'dive'; W.mt = 0; const n = rigPoint(W, W.def.nosePt, true, _gw);
+        if (W.world === 'winter') puff(n.x, n.z, 26, 0.4); else for (let q = 0; q < 16; q++) emit(n.x, n.y, n.z, gauss() * 0.8, rr(0.5, 1.5), gauss() * 0.8, pick(SPRAYC()), 0.04, rr(0.8, 1.4), 0, 0.8);
+      }
+      break; }
+    case 'dive': // buried to the shoulders, brush and hind legs in the air
+      W.pivot = null; W.pivotSet = true; W.pitch = W.pitchT = 1.35; W.lift = W.liftT = -0.2; W.tailPT = 0.9; W.clip = surfY(W.x, W.z) - 0.02;
+      W.legX[2] = 0.3 * Math.sin(t * 20); W.legX[3] = -0.3 * Math.sin(t * 20); W.hpT = 0.2;
+      if (W.mt > 1.1) { W.mode = 'emerge'; W.mt = 0; }
+      break;
+    case 'emerge': W.pivot = null; W.pivotSet = true; W.hpT = 0.1; if (W.mt < 0.45) W.clip = surfY(W.x, W.z) - 0.02;
+      if (W.mt > 0.45) { const s = Math.max(0, 1 - (W.mt - 0.45) / 0.8); W.rollT = W.roll = 0.32 * Math.sin(W.mt * 30) * s; if (W.world === 'winter' && rnd() < dt * 30 * s) emit(W.x + gauss() * 0.3, W.y + 0.7, W.z + gauss() * 0.3, gauss() * 1.2, rr(0.2, 1), gauss() * 1.2, pick(SNOWC), 0.03, rr(0.5, 1), 4, 0.7); }
+      if (W.mt > 1.35) { W.prey = null; foxNext(W); }
+      break;
+    case 'sit': // sits watching the puppy, brush curled round its paws
+      W.pivot = [0.7, -0.42]; W.pivotSet = true; W.pitchT = -0.36; W.liftT = -0.27; W.plantF = true; W.legX[2] = W.legX[3] = -0.95; W.kneeX[2] = W.kneeX[3] = 1.7;
+      W.tailPT = -0.35; W.tailSway = 0.02; W.tailYaw = 0.9; W.hpT = 0.05; if (d < 11) W.look = pupHead;
+      if (W.playful && !W.bowed && d < 6.5 && pup.v < 0.5 && W.mt > 1.5) { W.mode = 'bow'; W.mt = 0; }
+      else if (W.mt > W.dur) foxNext(W);
+      break;
+    case 'wary': // ears back, head low, slinking off a little
+      W.look = pupHead; W.earT = 0.35; W.hpT = 0.35; W.liftT = -0.06; W.tailPT = -0.2;
+      if (W.mt > 0.8 && !W.goal) { const a = Math.atan2(W.x - pup.x, W.z - pup.z), x = W.x + Math.sin(a) * 2, z = W.z + Math.cos(a) * 2; if (okSpot(x, z, 1)) goTo(W, x, z, 1.1); }
+      if (W.mt > 3.5 && d > 4.5) { W.mode = 'sit'; W.mt = 0; W.dur = rr(3, 6); W.goal = null; } else if (W.mt > 7) foxFlee(W, true);
+      break;
+    case 'bow': // a play bow to the puppy, brush wagging
+      W.pivot = [0.7, -0.42]; W.pivotSet = true; W.pitchT = 0.38; W.plantH = true; W.legX[0] = W.legX[1] = -0.85; W.tailPT = 0.55; W.tailSway = 0.35; W.tailF = 9; W.look = pupHead; W.hpT = -0.1;
+      if (!W.invited) { W.invited = true; if (isFree() || pup.state === 'watch') setState('bow', { focus: W.focus, label: 'the fox play-bowed — game on!', after: { s: 'chaseG', o: { w: W, spd: 2.6, dur: 7, label: 'chasing the fox in circles!', lost: 'watching the fox trot away' } } }); }
+      if (W.mt > 1.7) { W.mode = 'playRun'; W.mt = 0; W.bowed = true; W.cc = [pup.x * 0.5 + W.x * 0.5, pup.z * 0.5 + W.z * 0.5]; W.ca = Math.atan2(W.x - W.cc[0], W.z - W.cc[1]); }
+      break;
+    case 'playRun': { // loops round and round, always just out of reach
+      W.ca += dt * 1.05; if (!inside(W.cc[0], W.cc[1], 3.4)) { W.cc[0] *= 0.9; W.cc[1] *= 0.9; }
+      goTo(W, W.cc[0] + Math.sin(W.ca) * 2.3, W.cc[1] + Math.cos(W.ca) * 2.3, 2.4, true); W.tailPT = 0.35;
+      if (W.mt > 8 || (!chased && W.mt > 3)) foxFlee(W, true);
+      break; }
+    case 'flee': W.tailPT = 0.12; W.earT = 0.25; if (W.mt % 2.2 < 0.5) W.hyT = 0.9; break; // glances back over its shoulder
+  }
+  if (!W.leaving && T > W.leaveAt && ['trot', 'sit', 'listen'].includes(W.mode)) foxFlee(W, true);
+}
+function foxReact(W, r) {
+  if (r < 0.4) return setState('alert', { focus: W.focus, label: 'a fox! frozen stiff, tail up', dur: 1.6, after: { s: 'watch', o: { focus: W.focus, label: 'keeping an eye on the fox', dur: rr(4, 6), sit: false, kind: 'fox' } } });
+  if (r < 0.7) return setState('approach', { track: () => approachPoint(W.focus(), 3.1), valid: () => guestOk(W), stop: 3.3, spd: 0.55, focus: W.focus, label: 'creeping toward the fox', after: { s: 'barkAt', o: { focus: W.focus, label: 'woof! woof! at the fox' } } });
+  return setState('watch', { focus: W.focus, label: 'watching the fox hunt in the snow', dur: rr(8, 12), sit: true, kind: 'fox' });
+}
+
+// ── deer: grazes near the trees, stamps and flags its tail when wary, bounds off if pushed
+function deerNext(W) { const [x, z] = pickNear(W, 2.2, 5, 1.7, 4, 4.8); goTo(W, x, z, rr(0.45, 0.6)); W.mode = 'walk'; W.mt = 0; }
+function snort(W) {
+  snortSound();
+  if (W.world !== 'winter') return;
+  const n = rigPoint(W, W.def.nosePt, true, _gw), fx = Math.sin(W.h + W.hy), fz = Math.cos(W.h + W.hy);
+  for (let k = 0; k < 10; k++) emit(n.x, n.y, n.z, fx * rr(0.4, 0.9) + gauss() * 0.2, rr(-0.1, 0.2), fz * rr(0.4, 0.9) + gauss() * 0.2, VAPOR, 0.06, rr(0.8, 1.4), 1, 0.25);
+}
+function deerFlee(W) {
+  if (W.leaving) return;
+  W.mode = 'flee'; W.mt = 0; snort(W); leaveWalker(W, 6.0);
+  if (pdist(W) < 10 && (isFree() || ['watch', 'approach', 'barkAt'].includes(pup.state))) {
+    if (rnd() < 0.45) setState('chaseG', { w: W, spd: 3.0, dur: 2.8, bark: 1, label: 'chasing after the deer!', lost: 'watching the deer bound away into the dark' });
+    else setState('watch', { focus: W.focus, label: 'watching the deer bound away', dur: 3.5, sit: false });
+  }
+}
+function deerThink(W, dt, t) {
+  const d = pdist(W), calm = pup.v < 0.35 && !['barkAt', 'chaseG', 'alert', 'run'].includes(pup.state);
+  if (!W.leaving) {
+    const scare = (pup.state === 'barkAt' && d < 9) || (pup.state === 'chaseG' && pup.gW === W) || (pup.v > 1.5 && d < 5.5) || d < (W.trust ? 1.1 : 2.6);
+    if (scare) return deerFlee(W);
+    if (!['alert', 'curious', 'nuzzle'].includes(W.mode) && d < 6.5 && pup.v > 0.45 && !W.trust) { W.mode = 'alert'; W.mt = 0; W.calmT = 0; W.goal = null; W.stomps = 0; }
+  }
+  switch (W.mode) {
+    case 'enter': W.hpT = 0.15; if (!W.goal) deerNext(W); break;
+    case 'walk': W.hpT = 0.22;
+      if (!W.goal) { const g = rnd() < 0.7; W.mode = g ? 'graze' : 'look'; W.mt = 0; W.dur = g ? rr(6, 11) : rr(2.5, 4.5); W.paw = g && W.world === 'winter' ? rr(1.2, 2.2) : 0; }
+      break;
+    case 'graze': // scrapes the snow away with a hoof, then nibbles, checking around now and then
+      if (W.mt < W.paw) {
+        W.hpT = 1.3; const s = Math.sin(W.mt * 8); W.legX[0] = -0.45 + 0.5 * s; W.kneeX[0] = 0.8 + 0.6 * s;
+        if (s < -0.9 && rnd() < 0.5) { const f = rigPoint(W, [0.11, 0.05, 0.75], false, _gw); for (let q = 0; q < 3; q++) emit(f.x, f.y, f.z, gauss() * 0.4 - Math.sin(W.h) * 0.6, rr(0.4, 1.1), gauss() * 0.4 - Math.cos(W.h) * 0.6, pick(SNOWC), 0.035, rr(0.6, 1.1), 4, 0.7); stamp(f.x, f.z, 0.12, 0.3, false); }
+      } else { const up = (W.mt % 5) > 4; W.hpT = up ? 0.15 : 1.95 + 0.04 * Math.sin(t * 9); W.hyT = up ? 0.5 * Math.sin(W.mt) : 0; if (up && d < 9) W.look = pupHead; }
+      W.earT = Math.sin(t * 0.7 + 1) > 0.95 ? 0.4 : 0; W.tailSway = 0.12;
+      if (W.mt > W.dur) deerNext(W);
+      break;
+    case 'look': W.hpT = 0.05; W.hyT = 0.9 * Math.sin(W.mt * 0.8); W.earT = Math.sin(W.mt * 5) > 0.85 ? 0.45 : 0; if (d < 9) W.look = pupHead; if (W.mt > W.dur) deerNext(W); break;
+    case 'alert': { // head up, ears forward, stamping a forefoot and snorting
+      W.look = pupHead; W.hpT = -0.25; W.earT = -0.25; W.tailPT = 1.0;
+      const s = W.mt % 1.7, st = Math.floor(W.mt / 1.7);
+      if (s < 0.38) { const k = Math.sin(Math.PI * s / 0.38); W.legX[0] = -0.55 * k; W.kneeX[0] = 1.1 * k; }
+      if (W.mt > 0.4 && st !== W.stomps) { W.stomps = st; const f = rigPoint(W, [0.11, 0.05, 0.63], false, _gw); if (W.world === 'winter') puff(f.x, f.z, 8, 0.18); if (rnd() < 0.5) snort(W); }
+      W.calmT = Math.max(0, W.calmT + (calm ? dt : -dt * 2));
+      if (W.calmT > 4) { W.tailPT = 0; if (W.gentle && !W.met && d < 9) { W.mode = 'curious'; W.mt = 0; } else { W.mode = 'graze'; W.mt = 0; W.dur = rr(5, 8); W.paw = 0; } }
+      else if (W.mt > 15) { W.mode = 'walk'; leaveWalker(W, 0.7); }
+      break; }
+    case 'curious': { // steps slowly toward a still puppy, neck stretched out
+      W.look = pupHead; W.hpT = 0.55; W.earT = -0.15;
+      const [x, z] = approachPoint(pupHead(), 1.6); goTo(W, x, z, 0.35);
+      if (!calm) { W.mode = 'alert'; W.mt = 0; W.calmT = 1; W.goal = null; }
+      else if (d < 1.8) { W.goal = null; W.mode = 'nuzzle'; W.mt = 0; W.met = W.trust = true; guestMeet(W, 'sniffG', { focus: W.focus, up: 1, dur: 3.2, label: 'touching noses with the deer', after: { s: 'wiggle', o: { focus: W.focus, label: 'so excited about the deer!' } } }); }
+      else if (W.mt > 16) deerNext(W);
+      break; }
+    case 'nuzzle': W.look = pupHead; W.hpT = 1.3; W.earT = -0.1; W.tailSway = 0.15; if (W.mt > 3.4) { W.mode = 'walk'; leaveWalker(W, 0.55); } break;
+    case 'flee': W.tailPT = 1.0; W.earT = 0.25; W.hpT = -0.15; break; // white flag up, bounding away
+  }
+  if (!W.leaving && T > W.leaveAt && ['walk', 'graze', 'look'].includes(W.mode)) { W.mode = 'walk'; leaveWalker(W, 0.6); }
+}
+function deerReact(W, r) {
+  if (r < 0.55) return setState('watch', { focus: W.focus, label: 'frozen in awe — a white deer!', dur: rr(10, 15), sit: true, kind: 'deer' });
+  if (r < 0.8) return setState('approach', { track: () => approachPoint(W.focus(), 3.6), valid: () => guestOk(W), stop: 3.8, spd: 0.4, focus: W.focus, label: 'tiptoeing toward the deer', after: { s: 'watch', o: { focus: W.focus, label: 'sitting very still for the deer', dur: rr(9, 13), sit: true, kind: 'deer' } } });
+  return setState('alert', { focus: W.focus, label: 'a deer!', after: { s: 'barkAt', o: { focus: W.focus, label: 'woof! — barking at the deer' } } });
+}
+
+const MOUSE_W = makeWalker('mouse', { geos: [mouseGeo(false), mouseGeo(true)], rig: { head: [0, 0.05, 0.045], ear: [0, 0.078, 0.058], hip: [0.032, 0.034, 0.034, -0.06], knee: [0.013, 0.013], tail: [0, 0.03, -0.086] }, headPt: [0, 0.053, 0.07], nosePt: [0, 0.047, 0.122],
+  stride: 0.075, legA: 0.75, kneeA: 0.6, bobA: 0.003, trotV: 0.35, boundV: 0.8, boundLift: 0.014, boundPitch: 0.16, turn: 10, acc: 16, dec: 22, rad: 0.04, arrive: 0.12, arriveR: 0.05, footX: 0.024, printR: 0.025, printA: 0.1,
+  yawMax: 0.9, headRate: 16, tailF: 3, tailSway: 0.18, hp0: 0.1, tail0: 0, stay: [45, 70], noticeD: 5.5, inward: [2.5, 4.5], enterSpd: 1.3, push: 4, pushR: 0.14,
+  think: mouseThink, react: mouseReact, onBark: (W, d) => { if (d < 6) mouseDart(W); } });
+const FERRET_W = makeWalker('ferret', { geos: [ferretGeo(false), ferretGeo(true)], rig: { head: [0, 0.165, 0.23], ear: [0, 0.226, 0.32], hip: [0.13, 0.17, 0.14, -0.3], knee: [0.06, 0.06], tail: [0, 0.14, -0.39] }, headPt: [0, 0.186, 0.34], nosePt: [0, 0.174, 0.43],
+  stride: 0.2, legA: 0.8, kneeA: 0.7, bobA: 0.008, trotV: 0.55, boundV: 0.95, boundLift: 0.07, boundPitch: 0.24, turn: 5.5, acc: 7, dec: 9, rad: 0.15, arrive: 0.35, arriveR: 0.12, footX: 0.044, printR: 0.04, printA: 0.18,
+  yawMax: 1.1, headRate: 11, tailF: 2, tailSway: 0.1, hp0: 0.15, tail0: 0, stay: [50, 75], noticeD: 7.5, inward: [2.5, 4], enterSpd: 1.2, push: 5, pushR: 0.35,
+  think: ferretThink, react: ferretReact, onBark: (W, d) => { if (d < 6 && !['playFlee', 'tumble', 'playChase', 'dance'].includes(W.mode) && !W.leaving) { W.mode = 'stand'; W.mt = 0; W.dur = rr(1.2, 2); W.goal = null; dook(); } } });
+const FOX_W = makeWalker('fox', { geos: [foxGeo()], rig: { head: [0, 0.82, 0.42], ear: [0, 1.06, 0.55], hip: [0.66, 0.37, 0.7, -0.42], knee: [0.3, 0.34], tail: [0, 0.66, -0.52] }, headPt: [0, 0.99, 0.62], nosePt: [0, 0.958, 0.84],
+  stride: 0.55, legA: 0.55, kneeA: 0.8, bobA: 0.014, trotV: 0.75, boundV: 2.8, boundLift: 0.12, boundPitch: 0.12, turn: 3.4, acc: 4.5, dec: 5.5, rad: 0.45, arrive: 0.7, arriveR: 0.25, footX: 0.08, printR: 0.065, printA: 0.3,
+  yawMax: 1.2, headRate: 7, tailF: 1.1, tailSway: 0.07, hp0: 0.15, tail0: 0.05, stay: [45, 70], noticeD: 10, inward: [2, 3.5], enterSpd: 1.1, breath: 0.045,
+  think: foxThink, react: foxReact, onBark: (W, d) => { if (d < 9 && !['playRun', 'bow'].includes(W.mode)) foxFlee(W); } });
+const DEER_W = makeWalker('deer', { geos: [deerGeo()], rig: { head: [0, 1.4, 0.6], ear: [0, 2.14, 0.98], hip: [1.12, 0.6, 1.2, -0.7], knee: [0.58, 0.64], tail: [0, 1.4, -0.86] }, headPt: [0, 2.0, 1.05], nosePt: [0, 1.955, 1.32],
+  stride: 0.95, legA: 0.42, kneeA: 0.9, bobA: 0.02, trotV: 1.3, boundV: 2.4, boundLift: 0.42, boundPitch: 0.16, turn: 1.9, acc: 3.2, dec: 4, rad: 0.8, arrive: 1.1, arriveR: 0.35, footX: 0.11, printR: 0.07, printA: 0.35,
+  yawMax: 1.0, headRate: 4, tailF: 0.9, tailSway: 0.05, hp0: 0.2, tail0: 0, stay: [50, 80], noticeD: 13, inward: [1.8, 3], enterSpd: 0.5, breath: 0.06,
+  think: deerThink, react: deerReact, onBark: (W, d) => { if (d < 10) deerFlee(W); } });
+const WALKERS = [MOUSE_W, FERRET_W, FOX_W, DEER_W], WK = { mouse: MOUSE_W, ferret: FERRET_W, fox: FOX_W, deer: DEER_W };
+// every guest the world allows gets an equal chance; at most two at a time
+const GUEST_KINDS = { spring: ['birds', 'rabbit', 'mouse', 'ferret'], winter: ['owl', 'birds', 'rabbit', 'mouse', 'ferret', 'deer', 'fox'] };
+const guestOn = k => k === 'owl' ? OWL.active : k === 'birds' ? birdsActive() : k === 'rabbit' ? RAB.active : WK[k].active;
+const guestCount = () => GUEST_KINDS.winter.filter(guestOn).length;
+function guestLeft() { if (guestCount() === 0) VIS.next = Math.min(VIS.next, T + rr(12, 26)); }
+function spawnGuest(k) { if (k === 'owl') spawnOwl(); else if (k === 'birds') spawnBirds(); else if (k === 'rabbit') spawnRabbit(); else spawnWalker(WK[k]); }
+
 // the puppy notices visitors on its own and decides how to react
 function notifyVisitor() { pup.noticeT = Math.min(pup.noticeT, 0.4); }
 function approachPoint(F, d) { const a = Math.atan2(pup.x - F.x, pup.z - F.z); let x = F.x + Math.sin(a) * d, z = F.z + Math.cos(a) * d; for (let k = 0; k < 12 && !okSpot(x, z, 0.8); k++) { const b = a + (k + 1) * 0.5 * (k % 2 ? 1 : -1); x = F.x + Math.sin(b) * d; z = F.z + Math.cos(b) * d; } return [x, z]; }
@@ -2045,9 +2656,11 @@ function noticeVisitors(dt) {
   if (RAB.active && !RAB.out && !RAB.flee) { const d = Math.hypot(RAB.x - pup.x, RAB.z - pup.z); if (d < 9) cands.push(['rabbit', d]); }
   const nb = nearestBird(); if (nb) { const d = Math.hypot(nb.x - pup.x, nb.z - pup.z); if (d < 10) cands.push(['birds', d]); }
   if (OWL.active && OWL.phase === 'perch') { const d = Math.hypot(OWL.pos.x - pup.x, OWL.pos.z - pup.z); if (d < 11) cands.push(['owl', d]); }
+  for (const W of WALKERS) if (W.active && W.alpha > 0.6 && !W.hidden && !W.leaving && W.mode !== 'enter') { const d = pdist(W); if (d < W.def.noticeD) cands.push([W, d]); }
   if (!cands.length || rnd() > 0.55) return;
   cands.sort((a, b) => a[1] - b[1]);
   const [kind] = cands[0], r = rnd(); pup.reactCD = T + rr(7, 12);
+  if (typeof kind === 'object') return kind.def.react(kind, r);
   if (kind === 'rabbit') {
     pup.chasedRab = false;
     if (RAB.curious && pup.v < 0.6) return setState('watch', { focus: rabFocus, label: 'a bunny is creeping closer…', dur: 14, sit: true, kind: 'rabbit' });
@@ -2064,12 +2677,13 @@ function noticeVisitors(dt) {
   return setState('watch', { focus: owlFocus, label: 'watching the snowy owl', dur: rr(6, 10), kind: 'owl' });
 }
 function updateVisitors(dt, t) {
-  updateOwl(dt, t); updateBirds(dt, t); updateRabbit(dt, t); noticeVisitors(dt);
-  if (!OWL.active && !RAB.active && !birdsActive() && T > VIS.next && !trans) {
-    const r = rnd();
-    if (world === 'winter') { if (r < 0.4) spawnOwl(); else if (r < 0.72) spawnBirds(); else spawnRabbit(); }
-    else { if (r < 0.5) spawnBirds(); else spawnRabbit(); }
-    VIS.next = T + 999;
+  updateOwl(dt, t); updateBirds(dt, t); updateRabbit(dt, t);
+  for (const W of WALKERS) updateWalker(W, dt, t);
+  noticeVisitors(dt);
+  if (T > VIS.next && !trans) {
+    const n = guestCount();
+    if (n < 2 && (n === 0 || rnd() < 0.45)) { const pool = GUEST_KINDS[world].filter(k => !guestOn(k)); if (pool.length) spawnGuest(pick(pool)); VIS.next = T + rr(28, 50); }
+    else VIS.next = T + rr(12, 22);
   }
 }
 
@@ -2198,6 +2812,7 @@ function setWorld(w) {
   paintFireflies(w === 'winter');
   if (OWL.active) owlLeave(); flushBirds();
   if (RAB.active) { RAB.out = 1; RAB.hopS = 0; RAB.mode = 'hop'; }
+  for (const W of WALKERS) if (W.active) { W.leaving = true; W.fadeOut = 0.8; }
   if (pup.held) releaseToy();
   pup.toy = null;
   if (w === 'winter') for (const o of OBST) { const ox = pup.x - o.x, oz = pup.z - o.z, d = Math.hypot(ox, oz); if (d < o.r + 0.3) { pup.x = o.x + ox / (d || 1) * (o.r + 0.3); pup.z = o.z + oz / (d || 1) * (o.r + 0.3); } }
@@ -2281,6 +2896,27 @@ function yip() {
   o.type = 'triangle'; o.frequency.setValueAtTime(rr(680, 760), now); o.frequency.exponentialRampToValueAtTime(rr(1100, 1250), now + 0.08); o.frequency.exponentialRampToValueAtTime(880, now + 0.17);
   g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.06, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
   o.connect(g).connect(master); o.start(now); o.stop(now + 0.22);
+}
+function squeak() {
+  if (!soundOn || !AC) return;
+  const now = AC.currentTime;
+  for (let k = 0; k < 2; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.07; o.type = 'sine'; o.frequency.setValueAtTime(5200, t0); o.frequency.exponentialRampToValueAtTime(6800, t0 + 0.04); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.05); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.06); }
+}
+function dook() { // a ferret's happy clucking
+  if (!soundOn || !AC) return;
+  const now = AC.currentTime;
+  for (let k = 0; k < 5; k++) { const t0 = now + k * 0.075, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(rr(380, 460), t0); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 2; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.04); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.05); }
+}
+let snortBuf = null;
+function snortSound() {
+  if (!soundOn || !AC) return;
+  if (!snortBuf) snortBuf = noiseBuf(0.4, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.5); });
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); src.buffer = snortBuf; f.type = 'lowpass'; f.frequency.value = 800; g.gain.value = 0.12; src.connect(f).connect(g).connect(master); src.start();
+}
+function foxYip() {
+  if (!soundOn || !AC) return;
+  const now = AC.currentTime;
+  for (let k = 0; k < 2; k++) { const t0 = now + k * 0.16, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(480, t0 + 0.12); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.5; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.16); }
 }
 function chirp() {
   if (!soundOn || !AC) return;
@@ -2573,7 +3209,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__onEnter = enterWorld; if (window.__entered) enterWorld();
 document.body.classList.add('ready');
-window.__meadow = { pup, setState, pet, hitPuppy, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4 } };
+window.__meadow = { pup, setState, pet, hitPuppy, spawnGuest, WK, mouseDart, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4 } };
 }
 </script>
 </body>
