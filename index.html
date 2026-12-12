@@ -917,10 +917,11 @@ let xmasOn = false, xmasK = 0;
 // points whose alpha is > 1 are light bulbs: they blink on their own rhythm
 const XMAS_VS = PLANT_VS
   .replace('float tw = 0.78 + 0.22*sin(uTime*(1.3+r*4.0) + r*60.0);', 'float tw = 0.78 + 0.22*sin(uTime*(1.3+r*4.0) + r*60.0); float aw = aMisc.w; if(aw > 1.0){ aw -= 1.0; float bl = 0.5 + 0.5*sin(uTime*(0.7 + fract(r*13.0)*1.8) + r*80.0); tw = 0.22 + 1.15*bl*bl; }')
-  .replace('vAlpha = dof*uAlpha*aMisc.w*', 'vAlpha = dof*uAlpha*aw*');
-if (XMAS_VS === PLANT_VS || !XMAS_VS.includes('uAlpha*aw*')) throw new Error('xmas shader patch failed');
+  .replace('vAlpha = dof*uAlpha*aMisc.w*', 'vAlpha = dof*uAlpha*aw*')
+  .replace('dof = mix(1.0, 0.16,', 'dof = mix(1.0, 0.62,');
+if (XMAS_VS === PLANT_VS || !XMAS_VS.includes('uAlpha*aw*') || !XMAS_VS.includes('mix(1.0, 0.62,')) throw new Error('xmas shader patch failed');
 const XP = new PB(1 << 15), GF = new PB(1 << 13);
-const XT = { x: -2.9, z: -4.2, H: 4.6, R: 1.45, y: 0 }, GIFTS = [];
+const XT = { x: 4.5, z: -2.7, H: 6.4, R: 2.05, y: 0 }, GIFTS = [];
 const XRED = [C('#ff2a3a'), C('#e8182c'), C('#ff5060')], XGRN = [C('#1f8a4a'), C('#2aa85a'), C('#176a3a')], XGOLD = [C('#ffd36a'), C('#ffbf3a'), C('#fff0b0')], XSILV = [C('#eef4ff'), C('#c8d4ec')], XBLUE = [C('#4a7aff'), C('#6a9aff')];
 const BULB = [C('#ff3a3a'), C('#3aff6a'), C('#ffd23a'), C('#4a8aff'), C('#ff7ad0'), C('#fff2c8')];
 const WARM = [C('#fff2c8'), C('#ffd88a')];
@@ -929,73 +930,87 @@ const XQ = isMobile ? 0.55 : 1;
 const bulb = (P, x, y, z, c, s = 0.075) => P.add(x, y, z, c, s, 1.95);
 {
   const s0 = seed; seed = 1225; // its own random stream, so the rest of the world stays exactly as it was
-  // an open spot behind the fire (as seen from the start view), clear of pines, bushes and the camp
-  let best = null, bd = 1e9;
-  for (let i = 0; i < 500; i++) {
-    const x = -2.9 + rr(-2.4, 2.4), z = -4.2 + rr(-1.8, 1.8);
-    if (!inside(x, z, 2.4) || PINES.some(p => Math.hypot(x - p.x, z - p.z) < 2.7) || SHRUBS.some(s => Math.hypot(x - s.x, z - s.z) < 2.1) || OBST.some(o => Math.hypot(x - o.x, z - o.z) < o.r + 2.2)) continue;
-    const d = Math.hypot(x + 2.9, z + 4.2); if (d < bd) { bd = d; best = [x, z]; }
+  // an open spot to the right of the camp (as seen from the start view), clear of pines, bushes and the camp;
+  // if that side is crowded, fall back to the space behind the fire
+  let best = null;
+  for (const [cx, cz, sx, sz, pm, sm, om] of [[4.5, -2.7, 1.8, 1.6, 3.5, 2.8, 2.1], [-2.9, -4.2, 2.4, 1.8, 3.2, 2.5, 1.9], [-2.9, -4.2, 2.4, 1.8, 2.7, 2.1, 1.6]]) {
+    let bd = 1e9;
+    for (let i = 0; i < 600; i++) {
+      const x = cx + rr(-sx, sx), z = cz + rr(-sz, sz);
+      if (!inside(x, z, 2.6) || PINES.some(p => Math.hypot(x - p.x, z - p.z) < pm) || SHRUBS.some(s => Math.hypot(x - s.x, z - s.z) < sm) || OBST.some(o => Math.hypot(x - o.x, z - o.z) < o.r + om)) continue;
+      const d = Math.hypot(x - cx, z - cz); if (d < bd) { bd = d; best = [x, z]; }
+    }
+    if (best) break;
   }
   if (best) { XT.x = best[0]; XT.z = best[1]; }
   const tx = XT.x, tz = XT.z, ty = baseY(tx, tz), H = XT.H; XT.y = ty;
-  const toFire = Math.atan2(FIRE.x - tx, FIRE.z - tz); XT.face = toFire;
+  // the presents and the star face the start view of the camera
+  const toFire = Math.atan2(camera.position.x - tx, camera.position.z - tz); XT.face = toFire;
   const P = ctx(XP, tx, tz, H, 0.05, ty);
   const env = h => Math.max(0.05, XT.R * (1 - (h - 0.3) / (H - 0.25)));   // outer radius of the tree at height h
   // trunk and a red velvet skirt with a white trim
-  for (let i = 0; i < 180 * XQ; i++) { const a = rnd() * TAU; P.add(tx + Math.cos(a) * 0.12, ty + rnd() * 0.6, tz + Math.sin(a) * 0.12, C('#6a4028'), 0.03, 0.5); }
-  for (let i = 0; i < 900 * XQ; i++) { const a = rnd() * TAU, r = 1.05 * Math.sqrt(rnd()), rim = r > 0.95; P.add(tx + Math.cos(a) * r, ty + 0.03 + (rim ? 0.03 : 0), tz + Math.sin(a) * r, rim ? XSILV[0] : pick(XRED), 0.03, rim ? 0.4 : 0.26, 0); }
+  for (let i = 0; i < 240 * XQ; i++) { const a = rnd() * TAU; P.add(tx + Math.cos(a) * 0.17, ty + rnd() * 0.8, tz + Math.sin(a) * 0.17, C('#6a4028'), 0.034, 0.5); }
+  for (let i = 0; i < 1500 * XQ; i++) { const a = rnd() * TAU, r = 1.5 * Math.sqrt(rnd()), rim = r > 1.37; P.add(tx + Math.cos(a) * r, ty + 0.03 + (rim ? 0.03 : 0), tz + Math.sin(a) * r, rim ? XSILV[0] : pick(XRED), 0.034, rim ? 0.5 : 0.32, 0); }
   // nine full tiers of needles, drooping at the tips, dusted with a little snow
   const NEED = [C('#1d6a44'), C('#24804e'), C('#165a3c'), C('#2e8a58')], nL = 9;
   for (let L = 0; L < nL; L++) {
-    const t0 = 0.07 + L * 0.098, rmax = env(t0 * H) * 1.02, per = Math.round(1000 * XQ * (1 - L / nL * 0.6));
+    const t0 = 0.07 + L * 0.098, rmax = env(t0 * H) * 1.02, per = Math.round(1650 * XQ * (1 - L / nL * 0.6));
     for (let k = 0; k < per; k++) {
       const u = rnd(), yy = (t0 + u * 0.17) * H, shell = rnd() < 0.72, rad = rmax * (1 - u * 0.8) * (shell ? 0.82 + 0.18 * rnd() : Math.sqrt(rnd()) * 0.85), an = rnd() * TAU, top = shell && rnd() < 0.12;
-      P.add(tx + Math.cos(an) * rad, ty + yy - rad * 0.28 + (top ? 0.03 : 0), tz + Math.sin(an) * rad, top ? pick(SNOWC) : pick(NEED), 0.034, shell ? 0.42 : 0.24);
+      P.add(tx + Math.cos(an) * rad, ty + yy - rad * 0.28 + (top ? 0.03 : 0), tz + Math.sin(an) * rad, top ? pick(SNOWC) : pick(NEED), 0.04, shell ? 0.5 : 0.28);
     }
   }
   const surf = (h, a, out = 0) => { const r = env(h) * 0.86 + out; return [tx + Math.cos(a) * r, ty + h - r * 0.2, tz + Math.sin(a) * r]; };
   // tinsel garland: a gold spiral that sags between turns
-  for (let i = 0; i < 1100 * XQ; i++) { const s = rnd(), h = 0.55 + s * (H * 0.82 - 0.55), a = s * TAU * 5.5 + 0.6, sag = 0.12 * Math.abs(Math.sin(s * TAU * 11)); const [x, y, z] = surf(h - sag, a, 0.06); P.add(x + gauss() * 0.012, y + gauss() * 0.012, z + gauss() * 0.012, rnd() < 0.7 ? pick(XGOLD) : XSILV[0], 0.02, 0.5); }
+  for (let i = 0; i < 1900 * XQ; i++) { const s = rnd(), h = 0.7 + s * (H * 0.82 - 0.7), a = s * TAU * 5.5 + 0.6, sag = 0.16 * Math.abs(Math.sin(s * TAU * 11)); const [x, y, z] = surf(h - sag, a, 0.08); P.add(x + gauss() * 0.015, y + gauss() * 0.015, z + gauss() * 0.015, rnd() < 0.7 ? pick(XGOLD) : XSILV[0], 0.025, 0.62); }
   // a string of coloured lights spiralling the other way
-  const nb = Math.round(150 * (isMobile ? 0.7 : 1));
-  for (let i = 0; i < nb; i++) { const s = i / nb, h = 0.45 + s * (H * 0.86 - 0.45), a = -s * TAU * 6.5; const [x, y, z] = surf(h, a, 0.1); bulb(P, x, y, z, BULB[i % BULB.length]); }
+  const nb = Math.round(240 * (isMobile ? 0.75 : 1));
+  for (let i = 0; i < nb; i++) { const s = i / nb, h = 0.55 + s * (H * 0.88 - 0.55), a = -s * TAU * 7.5; const [x, y, z] = surf(h, a, 0.12); bulb(P, x, y, z, BULB[i % BULB.length], 0.11); }
   // glass baubles with a bright highlight and a little gold cap
   const BALL = [XRED, XGOLD, XSILV, XBLUE, XRED, XGOLD];
-  for (let i = 0; i < 46; i++) {
-    const f = i / 46, h = 0.6 + (H * 0.8 - 0.6) * (1 - Math.sqrt(1 - f)), a = i * 2.39996, rb = rr(0.07, 0.1) * (1.1 - f * 0.4), [cx, cy, cz] = surf(h, a, 0.12 + rb), pal = BALL[i % BALL.length];
-    for (let k = 0; k < 44 * XQ; k++) { const [dx, dy, dz] = randDir(); P.add(cx + dx * rb, cy + dy * rb, cz + dz * rb, pick(pal), 0.022, 0.62); }
-    P.add(cx + Math.cos(a) * rb * 0.5 - 0.02, cy + rb * 0.45, cz + Math.sin(a) * rb * 0.5, C('#ffffff'), 0.03, 1);
+  for (let i = 0; i < 66; i++) {
+    const f = i / 66, h = 0.7 + (H * 0.8 - 0.7) * (1 - Math.sqrt(1 - f)), a = i * 2.39996, rb = rr(0.1, 0.14) * (1.1 - f * 0.4), [cx, cy, cz] = surf(h, a, 0.12 + rb), pal = BALL[i % BALL.length];
+    for (let k = 0; k < 54 * XQ; k++) { const [dx, dy, dz] = randDir(); P.add(cx + dx * rb, cy + dy * rb, cz + dz * rb, pick(pal), 0.027, 0.78); }
+    P.add(cx + Math.cos(a) * rb * 0.5 - 0.02, cy + rb * 0.45, cz + Math.sin(a) * rb * 0.5, C('#ffffff'), 0.04, 1);
     for (let k = 0; k < 5; k++) P.add(cx + gauss() * 0.01, cy + rb + 0.012, cz + gauss() * 0.01, XGOLD[0], 0.016, 0.8);
   }
   // little candy canes hanging from the branches
-  for (let i = 0; i < 10; i++) {
-    const h = rr(0.9, H * 0.7), a = i * 2.1 + 0.4, [cx, cy, cz] = surf(h, a, 0.14), dx = Math.cos(a + 1.57) * 0.05, dz = Math.sin(a + 1.57) * 0.05;
-    for (let k = 0; k < 40 * XQ; k++) { const s = rnd(), hook = s > 0.7, q = (s - 0.7) / 0.3 * Math.PI; P.add(cx + (hook ? dx * (1 - Math.cos(q)) : 0), cy - (hook ? -Math.sin(q) * 0.05 : (0.7 - s) * 0.32), cz + (hook ? dz * (1 - Math.cos(q)) : 0), Math.sin(s * 48) > 0 ? XRED[0] : C('#ffffff'), 0.016, 0.7); }
+  for (let i = 0; i < 16; i++) {
+    const h = rr(1.0, H * 0.72), a = i * 2.1 + 0.4, [cx, cy, cz] = surf(h, a, 0.16), dx = Math.cos(a + 1.57) * 0.068, dz = Math.sin(a + 1.57) * 0.068;
+    for (let k = 0; k < 52 * XQ; k++) { const s = rnd(), hook = s > 0.7, q = (s - 0.7) / 0.3 * Math.PI; P.add(cx + (hook ? dx * (1 - Math.cos(q)) : 0), cy - (hook ? -Math.sin(q) * 0.068 : (0.7 - s) * 0.44), cz + (hook ? dz * (1 - Math.cos(q)) : 0), Math.sin(s * 48) > 0 ? XRED[0] : C('#ffffff'), 0.02, 0.8); }
   }
   // the star on top: a glowing gold outline facing the camp
-  { const sy = ty + H + 0.12, fx = Math.cos(toFire), fz = -Math.sin(toFire), R0 = 0.27, R1 = 0.115; XT.star = V3(tx, sy, tz);
+  { const sy = ty + H + 0.2, R0 = 0.42, R1 = 0.18; XT.star = V3(tx, sy, tz);
     const pt = k => { const r = k % 2 ? R1 : R0, an = Math.PI / 2 + k * Math.PI / 5; return [Math.cos(an) * r, Math.sin(an) * r]; };
-    for (let k = 0; k < 10; k++) { const [ax, ay] = pt(k), [bx, by] = pt(k + 1); for (let i = 0; i < 34 * XQ + 8; i++) { const t = rnd(); P.add(tx + fx * lerp(ax, bx, t), sy + lerp(ay, by, t), tz + fz * lerp(ax, bx, t), pick(XGOLD), 0.026, 0.9); } }
-    for (let i = 0; i < 160 * XQ; i++) { const k = rnd() * 10 | 0, [ax, ay] = pt(k), w = rnd(), [bx, by] = pt(k + 1); const qx = lerp(ax, bx, w) * rnd(), qy = lerp(ay, by, w) * rnd(); P.add(tx + fx * qx, sy + qy, tz + fz * qx, XGOLD[2], 0.022, 0.6); }
-    P.add(tx, sy, tz, C('#fff2c0'), 1.25, 0.1); P.add(tx, sy, tz, C('#ffe9a0'), 0.4, 0.5);
+    for (const [rot, k0] of [[0, 1], [Math.PI / 2, 0.7]]) {
+      const fx = Math.cos(toFire + rot), fz = -Math.sin(toFire + rot);
+      for (let k = 0; k < 10; k++) { const [ax, ay] = pt(k), [bx, by] = pt(k + 1); for (let i = 0; i < (44 * XQ + 10) * k0; i++) { const t = rnd(); P.add(tx + fx * lerp(ax, bx, t), sy + lerp(ay, by, t), tz + fz * lerp(ax, bx, t), pick(XGOLD), 0.034, 0.95); } }
+      for (let i = 0; i < 220 * XQ * k0; i++) { const k = rnd() * 10 | 0, [ax, ay] = pt(k), w = rnd(), [bx, by] = pt(k + 1); const qx = lerp(ax, bx, w) * rnd(), qy = lerp(ay, by, w) * rnd(); P.add(tx + fx * qx, sy + qy, tz + fz * qx, XGOLD[2], 0.028, 0.65); }
+    }
+    for (let i = 0; i < 26; i++) { const [dx, dy, dz] = randDir(), r = rr(0.45, 0.85); bulb(P, tx + dx * r, sy + dy * r, tz + dz * r, pick(WARM), 0.05); }
+    P.add(tx, sy, tz, C('#fff2c0'), 2.4, 0.11); P.add(tx, sy, tz, C('#ffe9a0'), 0.7, 0.5);
   }
+  // a soft warm glow around the whole tree, so it reads from across the island
+  for (const [f, sz] of [[0.18, 3.6], [0.4, 3.0], [0.62, 2.3], [0.82, 1.5]]) P.add(tx, ty + f * H, tz, C('#ffcf90'), sz, 0.035);
   // presents under the tree, on the side facing the fire
   const GSPEC = [['#d8283a', '#ffd36a'], ['#1f9a52', '#ff3a4a'], ['#3a6ae8', '#eef4ff'], ['#f4f0ff', '#e8182c'], ['#e8b030', '#c8182c'], ['#9a4ae0', '#ffd36a'], ['#c8182c', '#f4f0ff'], ['#2aa85a', '#ffd36a']];
+  const GS = 1.3;
   const placeG = (ga, gr, w, d, h, onTop) => {
+    gr *= GS; w *= GS; d *= GS; h *= GS;
     const x = tx + Math.sin(toFire + ga) * gr, z = tz + Math.cos(toFire + ga) * gr, y = onTop ? onTop.y + onTop.h : baseY(x, z) - 0.02, a = rr(-0.6, 0.6) + toFire + ga;
     const [cb, cr] = GSPEC[GIFTS.length % GSPEC.length], box = C(cb), rib = C(cr), i0 = GF.n;
     const put = (lx, ly, lz, c, s, al) => { const [wx, wz] = rotXZ(lx, lz, a); GF.add(x + wx, y + ly, z + wz, x, y, z, 1, c, s, 0, al); };
-    const area = 2 * (w * h + d * h) + w * d, n = Math.round(area * 1500 * XQ);
+    const area = 2 * (w * h + d * h) + w * d, n = Math.round(area * 1900 * XQ);
     for (let i = 0; i < n; i++) {
       let lx, ly, lz; const r = rnd() * area;
       if (r < w * d) { lx = rr(-w / 2, w / 2); lz = rr(-d / 2, d / 2); ly = h; }
       else if (r < w * d + 2 * w * h) { lx = rr(-w / 2, w / 2); ly = rnd() * h; lz = rnd() < 0.5 ? -d / 2 : d / 2; }
       else { lz = rr(-d / 2, d / 2); ly = rnd() * h; lx = rnd() < 0.5 ? -w / 2 : w / 2; }
-      const onRib = Math.abs(lx) < 0.035 || Math.abs(lz) < 0.035;
-      put(lx, ly, lz, onRib ? rib : box, 0.028, onRib ? 0.62 : 0.34);
+      const onRib = Math.abs(lx) < 0.045 || Math.abs(lz) < 0.045;
+      put(lx, ly, lz, onRib ? rib : box, 0.032, onRib ? 0.8 : 0.47);
     }
-    for (let i = 0; i < 160 * XQ; i++) { const sd = rnd() < 0.5 ? 1 : -1, q = rnd() * TAU, lr = 0.07; put(sd * (lr + Math.cos(q) * lr), h + 0.04 + Math.abs(Math.sin(q)) * 0.06, Math.sin(q) * 0.025, rib, 0.022, 0.75); } // the bow
-    for (let i = 0; i < 12; i++) put(gauss() * 0.01, h + 0.03, gauss() * 0.01, rib, 0.03, 0.9);
+    for (let i = 0; i < 220 * XQ; i++) { const sd = rnd() < 0.5 ? 1 : -1, q = rnd() * TAU, lr = 0.09; put(sd * (lr + Math.cos(q) * lr), h + 0.05 + Math.abs(Math.sin(q)) * 0.08, Math.sin(q) * 0.03, rib, 0.026, 0.88); } // the bow
+    for (let i = 0; i < 14; i++) put(gauss() * 0.012, h + 0.04, gauss() * 0.012, rib, 0.036, 0.95);
     const g = { x, z, y, w, d, h, a, i0, i1: GF.n, open: false, t: 0, fa: 1 }; GIFTS.push(g); return g;
   };
   const big = placeG(-0.15, 1.0, 0.75, 0.65, 0.55);
@@ -1053,12 +1068,12 @@ const bulb = (P, x, y, z, c, s = 0.075) => P.add(x, y, z, c, s, 1.95);
   }
   seed = s0;
 }
-const xmasMat = mat(XMAS_VS, { uMax: { value: 64 }, uAlpha: { value: 0.55 } }, xmasVis);
+const xmasMat = mat(XMAS_VS, { uMax: { value: 64 }, uAlpha: { value: 0.6 } }, xmasVis);
 const xmasPts = XP.points(xmasMat), giftPts = GF.points(xmasMat);
 const giftBase = GF.misc.slice(0, GF.n * 4);
 const XMAS_GROUP = [xmasPts, giftPts];
 XMAS_GROUP.forEach(p => p.visible = false);
-const XOB = { x: XT.x, z: XT.z, r: 2.0, cr: 1.25, h: 4.8, tree: 1 };
+const XOB = { x: XT.x, z: XT.z, r: XT.R + 0.3, cr: XT.R * 0.85, h: XT.H + 0.3, tree: 1 };
 function giftAlpha(g, k) { const m = giftPts.geometry.attributes.aMisc; for (let i = g.i0; i < g.i1; i++) m.array[i * 4 + 3] = giftBase[i * 4 + 3] * k; m.needsUpdate = true; g.fa = k; }
 const knitPts = KH.points(mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.5 } }, knitVis)); knitPts.visible = false;
 
@@ -1608,10 +1623,10 @@ Object.assign(STATES, {
   sniffG: { label: 'saying hello', enter(o) { pup.dur = o.dur || rr(2.6, 3.6); pup.sniffUp = o.up || 0; }, des(d) { d.crouch = pup.sniffUp ? 0 : 0.35; d.nx = pup.sniffUp ? -0.3 : 0.25; d.hx = pup.sniffUp ? -0.35 : 0; d.tail = 0.55; d.wag = 0.55; d.wagF = 5; } },
 });
 Object.assign(STATES, {
-  giftGo: { move: 1, label: 'off to investigate the presents', enter() { const g = pup.gift = pickGift(); if (!g) { pup.dur = 0; return; } const dx = g.x - XT.x, dz = g.z - XT.z, l = Math.hypot(dx, dz) || 1; pup.tx = XT.x + dx / l * 2.15; pup.tz = XT.z + dz / l * 2.15; pup.spd = 1.1; pup.dur = 14; }, des(d) { d.tail = 0.7; d.wag = 0.45; d.wagF = 5; } },
+  giftGo: { move: 1, label: 'off to investigate the presents', enter() { const g = pup.gift = pickGift(); if (!g) { pup.dur = 0; return; } const dx = g.x - XT.x, dz = g.z - XT.z, l = Math.hypot(dx, dz) || 1; pup.tx = XT.x + dx / l * (XOB.r + 0.15); pup.tz = XT.z + dz / l * (XOB.r + 0.15); pup.spd = 1.1; pup.dur = 14; }, des(d) { d.tail = 0.7; d.wag = 0.45; d.wagF = 5; } },
   giftSniff: { label: () => pick(['sniffing the presents', 'nosing a shiny present', 'is that one for me?']), enter() { pup.dur = rr(2.6, 3.6); const g = pup.gift; if (g) pup.focusFn = () => V3(g.x, g.y + g.h * 0.5, g.z); }, des(d) { d.sniff = 0.9; d.nx = 0.35; d.tail = 0.8; d.wag = 0.6; d.wagF = 6; } },
   giftTug: { label: 'tugging at the ribbon…', enter() { pup.dur = 1.7; const g = pup.gift; if (g) pup.focusFn = () => V3(g.x, g.y + g.h, g.z); }, des(d) { d.nx = 0.45; d.crouch = 0.35; d.bow = 0.3; d.tail = 0.9; d.wag = 0.7; d.wagF = 7; } },
-  treeGo: { move: 1, label: 'trotting over to the Christmas tree', enter() { const a = XT.face + rr(-0.9, 0.9); pup.tx = XT.x + Math.sin(a) * 2.9; pup.tz = XT.z + Math.cos(a) * 2.9; pup.spd = 1.2; pup.dur = 14; }, des(d) { d.tail = 0.6; d.wag = 0.4; d.wagF = 4.5; } },
+  treeGo: { move: 1, label: 'trotting over to the Christmas tree', enter() { for (let i = 0; i < 16; i++) { const a = XT.face + rr(-0.9, 0.9) * (1 + i / 6); pup.tx = XT.x + Math.sin(a) * (XT.R + 1.5); pup.tz = XT.z + Math.cos(a) * (XT.R + 1.5); if (okSpot(pup.tx, pup.tz, 1.6)) break; } pup.spd = 1.2; pup.dur = 14; }, des(d) { d.tail = 0.6; d.wag = 0.4; d.wagF = 4.5; } },
   treeGaze: { label: () => pick(['gazing up at the twinkling lights', 'staring at the shiny star', 'mesmerised by the Christmas lights']), enter() { pup.dur = rr(4.5, 6.5); pup.tiltT = 1.6; pup.focusFn = () => XT.star; }, des(d) { d.sit = 1; d.tail = 0.3; d.wag = 0.35; d.wagF = 3; } },
 });
 const pickGift = () => { const L = GIFTS.filter(g => !g.open); return L.length ? pick(L) : null; };
@@ -3548,7 +3563,8 @@ function hitXmas(cx, cy, touch) {
   let best = null, bd = 1e9;
   const test = (x, y, z, r, what) => { _hs.set(_hc.set(x, y, z), r); if (ray.ray.intersectSphere(_hs, _hv)) { const d = _hv.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = what; } } };
   for (const g of GIFTS) if (!g.open) test(g.x, g.y + g.h / 2, g.z, Math.max(g.w, g.d, g.h) * 0.62 * (touch ? 1.3 : 1), g);
-  for (const [h, r] of [[1.0, 1.2], [2.1, 0.9], [3.2, 0.58], [4.3, 0.36]]) test(XT.x, XT.y + h, XT.z, r, 'tree');
+  if (best) return best; // presents sit under the branches: a tap on one opens it rather than hitting the tree
+  for (const [h, r] of [[0.22, 0.83], [0.46, 0.62], [0.7, 0.4], [0.93, 0.25]]) test(XT.x, XT.y + h * XT.H, XT.z, r * XT.R, 'tree');
   return best;
 }
 function openGift(g, byPup) {
@@ -3557,7 +3573,7 @@ function openGift(g, byPup) {
   const cy = g.y + g.h * 0.6;
   for (let k = 0; k < 70; k++) emit(g.x + gauss() * 0.1, cy, g.z + gauss() * 0.1, gauss() * 1.3, rr(1.2, 3.2), gauss() * 1.3, pick(CONF), rr(0.03, 0.05), rr(0.9, 1.6), 3, 0.95);
   giftSnd();
-  const dx = g.x - XT.x, dz = g.z - XT.z, l = Math.hypot(dx, dz) || 1, rO = Math.max(l, 1.55), type = pick(['ball', 'ball', 'treat', 'stick']), sp = rr(1.6, 2.6);
+  const dx = g.x - XT.x, dz = g.z - XT.z, l = Math.hypot(dx, dz) || 1, rO = Math.max(l, XT.R * 0.8), type = pick(['ball', 'ball', 'treat', 'stick']), sp = rr(1.6, 2.6);
   const O = V3(XT.x + dx / l * rO, g.y + g.h + 0.15, XT.z + dz / l * rO);
   if (pup.held) releaseToy();
   throwToy(type, O, V3(dx / l * sp + gauss() * 0.4, rr(3.2, 4.2), dz / l * sp + gauss() * 0.4));
@@ -3565,7 +3581,7 @@ function openGift(g, byPup) {
 }
 function treeSparkle() {
   sparkleSnd(); lastInteract = T; hintEl.classList.add('dim');
-  for (let k = 0; k < 90; k++) { const h = rnd() * XT.H, a = rnd() * TAU, r = XT.R * (1 - h / XT.H) * rr(0.6, 1.1); emit(XT.x + Math.cos(a) * r, XT.y + h, XT.z + Math.sin(a) * r, gauss() * 0.2, rr(0.2, 0.8), gauss() * 0.2, pick(BULB), rr(0.035, 0.06), rr(0.8, 1.6), 3, 0.95); }
+  for (let k = 0; k < 130; k++) { const h = rnd() * XT.H, a = rnd() * TAU, r = XT.R * (1 - h / XT.H) * rr(0.6, 1.1); emit(XT.x + Math.cos(a) * r, XT.y + h, XT.z + Math.sin(a) * r, gauss() * 0.2, rr(0.2, 0.8), gauss() * 0.2, pick(BULB), rr(0.035, 0.06), rr(0.8, 1.6), 3, 0.95); }
   if (isFree() || pup.state === 'watch' || pup.state === 'treeGaze') setState('treeGaze', { label: 'wow — the tree is sparkling!' });
 }
 function updateXmas(dt) {
