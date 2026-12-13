@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dream meadow</title>
-<meta name="claude:search" content="A 3D world made of glowing firefly-like particles where a golden retriever puppy plays. Switch between four seasons: a spring wildflower meadow with sunflowers and butterflies, a summer pond with koi, lily pads, frogs, ducks, dragonflies, an axolotl and a visiting red-crowned crane, an autumn wood with falling leaves, leaf piles, berries and a squirrel, and a winter camp with a campfire, tent, snowman and falling snow. Rain showers come and go. Throw a ball or stick, toss treats, and watch owls, birds and bunnies visit. Drag to orbit, a dreamcore particle art toy like an interactive light installation.">
+<meta name="claude:search" content="A 3D world made of glowing firefly-like particles where a golden retriever puppy plays. Switch between four seasons: a spring wildflower meadow with sunflowers and butterflies, a summer night by a lily pond with a weeping willow, lotus, a big moon, fireflies over the water, koi, frogs, ducks, dragonflies, moths, an axolotl and a visiting red-crowned crane, an autumn wood with falling leaves, leaf piles, berries and a squirrel, and a winter camp with a campfire, tent, snowman and falling snow. Rain showers come and go. Throw a ball or stick, toss treats, and watch owls, birds and bunnies visit. Drag to orbit, a dreamcore particle art toy like an interactive light installation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Josefin+Sans:ital,wght@0,200;0,300;0,400;1,200;1,300&display=swap" rel="stylesheet">
@@ -48,7 +48,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffc46b;outline-offse
 #wxCtl{display:none}
 .seg button{min-height:36px}
 .summer #wxCtl,.fall #wxCtl{display:flex;flex-direction:column}
-.summer .title h1{color:rgba(226,255,244,.88);text-shadow:0 0 22px rgba(110,230,190,.45)}
+.summer .title h1{color:rgba(255,236,180,.94);text-shadow:0 0 22px rgba(80,220,200,.55),0 0 6px rgba(255,200,110,.35)}
+.summer .title p{color:rgba(150,235,220,.7)}
+.summer .seg button[aria-pressed=true]{color:#ffe6a8}
 .fall .title h1{color:rgba(255,236,214,.9);text-shadow:0 0 22px rgba(255,150,70,.5)}
 .summer #panel input[type=range]{accent-color:#7ee0c0}
 .fall #panel input[type=range]{accent-color:#ffb060}
@@ -244,8 +246,8 @@ const inTentFoot = (x, z, m = 0) => { const [lx, lz] = tentLocal(x, z); return M
 const snowD = (x, z) => { const [lx, lz] = tentLocal(x, z), k = Math.max(smooth(TENT.w - 0.15, TENT.w + 0.15, Math.abs(lx)), smooth(TENT.L - 0.1, TENT.L + 0.2, Math.abs(lz))); return (0.07 + 0.16 * fbm(x * 0.21 + 31, z * 0.21 + 17)) * (0.15 + 0.85 * k); };
 let wMix = 0; // 0 … 1 winter (snow depth)
 let sMix = 0; // 0 … 1 summer (the pond holds water)
-// summer pond: a small spring-fed pool in the middle of the island (≈ 2.5 m × 1.9 m, ≈ 50 cm deep in the middle)
-const POND = { x: 0.4, z: -0.25, a: 3.0, b: 2.3, rot: 0.42, depth: 1.25 };
+// summer pond: a spring-fed pool in the middle of the island (≈ 2.8 m × 2.1 m, ≈ 50 cm deep in the middle)
+const POND = { x: 0.4, z: -0.25, a: 3.4, b: 2.6, rot: 0.42, depth: 1.3 };
 POND.c = Math.cos(POND.rot); POND.s = Math.sin(POND.rot);
 const pondShape = th => 1 + 0.09 * Math.sin(3 * th + 1.1) + 0.05 * Math.sin(5 * th + 2.3);
 // 0 at the centre, 1 on the waterline, > 1 outside
@@ -286,7 +288,7 @@ let world = 'spring';
 const isWinter = () => world === 'winter';
 // obstacles per world: the camp in winter, rocks (and the pond, for anyone who does not swim) in summer, tree trunks in fall
 const SOBST = [], FOBST = [], NOOB = [];
-for (const [lx, r] of [[-1.75, 1.55], [0, 2.3], [1.75, 1.55]]) SOBST.push({ x: POND.x + lx * POND.c, z: POND.z + lx * POND.s, r, cr: r * 0.9, h: -1, pond: 1 });
+for (const [lx, r] of [[-1.98, 1.75], [0, 2.6], [1.98, 1.75]]) SOBST.push({ x: POND.x + lx * POND.c, z: POND.z + lx * POND.s, r, cr: r * 0.9, h: -1, pond: 1 });
 const OB = (w = world) => w === 'winter' ? OBST : w === 'fall' ? FOBST : w === 'summer' ? SOBST : NOOB;
 const okSpot = (x, z, m = 1.2) => inside(x, z, m) && OB().every(o => o.pond || Math.hypot(x - o.x, z - o.z) > o.r + 0.5) && (world !== 'summer' || pondQ(x, z) > 1.12);
 // shaders tint and dim whatever is below the summer waterline inside the pond
@@ -766,7 +768,8 @@ const springMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.46 } }
 const sharedMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.46 } }, ONE);
 const flowerPts = FB.points(springMat), grassPts = GR.points(springMat), springGround = GS.points(springMat);
 GB.points(sharedMat);
-SB.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: { value: 1 } }, ONE));
+const SKYK = { value: 1 }; // the shared sky dims a little under the summer moon
+SB.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: SKYK }, ONE));
 const SPRING_GROUP = [flowerPts, grassPts, springGround];
 {
   const n = Math.round(4500 * Q), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), misc = new Float32Array(n * 4);
@@ -1190,7 +1193,7 @@ const PILE_VS = PLANT_VS
   .replace('vAlpha = dof*uAlpha*aMisc.w*', 'vAlpha = dof*uAlpha*aMisc.w*smoothstep(0.02, 0.12, pk)*');
 if ([LILY_VS, BERRY_VS, PILE_VS].some(s => s === PLANT_VS || !s.includes('uniform float uTime'))) throw new Error('season shader patch failed');
 const WATER_VS = `
-uniform float uTime, uScale, uIntro, uFocus, uRain; uniform vec4 uRip[${RIPN}];
+uniform float uTime, uScale, uIntro, uFocus, uRain; uniform vec4 uRip[${RIPN}]; uniform vec3 uMoon;
 attribute vec3 aColor; attribute vec4 aMisc;
 varying vec3 vColor; varying float vAlpha;
 ${INTRO}
@@ -1217,6 +1220,12 @@ void main(){
   vec3 col = aColor;
   if(kind > 0.5){ a = aMisc.w*pow(max(0.0, sin(uTime*(0.5 + r*1.4) + r*90.0)), 7.0)*(1.0 - 0.7*uRain); }
   float rr = min(rip, 1.5);
+  { // the moon's reflection: a wavering path of light that breaks up wherever the water is disturbed
+    vec3 v = normalize(p - cameraPosition); vec3 rf = vec3(v.x, -v.y, v.z);
+    rf.xz += 0.05*vec2(sin(uTime*1.7 + p.x*7.0 + p.z*3.0), cos(uTime*1.3 + p.z*6.0 - p.x*2.5)) + rr*0.25*vec2(sin(p.x*40.0), cos(p.z*40.0)) + uRain*0.08*vec2(sin(r*90.0), cos(r*70.0));
+    float m = pow(max(dot(normalize(rf), uMoon), 0.0), 70.0);
+    col += vec3(1.0, 0.92, 0.72)*m*1.1; a += m*0.55;
+  }
   col += vec3(0.55, 0.85, 0.9)*rr*0.9; a += rr*0.32;
   vAlpha = a*dof*uVis*clamp(sz/1.6, 0.15, 1.0)*(0.2 + 0.8*e);
   gl_PointSize = clamp(sz, 1.0, 26.0);
@@ -1267,9 +1276,9 @@ void main(){
   gl_Position = projectionMatrix*mv;
 }`;
 
-// ───────────────────────── summer world: a pond with koi, lily pads, irises, reeds and mossy stones
-const SUMB = new PB(1 << 18), SLB = new PB(1 << 14), SUM_HEADS = [], SHELTERS = [], SROCKS = [], REEDS = [], PADS = [], STONES = [];
-const SGRASS = [C('#3f9a4a'), C('#4fae52'), C('#2f8a4a'), C('#5aa848'), C('#3a8a5a'), C('#6ab04a')];
+// ───────────────────────── summer world: a warm summer night by a lily pond
+const SUMB = new PB(1 << 18), SLB = new PB(1 << 14), SUM_HEADS = [], SHELTERS = [], SROCKS = [], REEDS = [], PADS = [], STONES = [], LOTUS = [];
+const SGRASS = [C('#2f9a5a'), C('#3aae62'), C('#22885a'), C('#48b864'), C('#2a8a6a'), C('#58c070'), C('#1f7a52')];
 const IRL = [C('#3f8f5a'), C('#4a9a5a'), C('#2f7a50')], IRP = [C('#8a5cf0'), C('#a77bff'), C('#7a4ae0')], IRP2 = [C('#b89aff'), C('#cdb2ff'), C('#9a7aff')];
 const RDC = [C('#7a9a4a'), C('#8aa858'), C('#6a8a40'), C('#a0b060')], CATT = [C('#a0603a'), C('#8a5030'), C('#b8784a')];
 const MOSS = [C('#5ab04a'), C('#4a9a40'), C('#6ac05a'), C('#3a8a3a')], STONE2 = [C('#6a7480'), C('#5a6470'), C('#7a8290'), C('#58605a')];
@@ -1289,50 +1298,74 @@ function bigLeaves(B, x, z, y, n, pal, out) {
       const cup = 0.1 * L * (v / W) * (v / W) * 4 - 0.05 * L * s * s, vein = Math.abs(v) < 0.008 || Math.abs(Math.sin((s * 6 - Math.abs(v) / W * 3) * Math.PI)) < 0.06;
       P.add(tx + fu[0] * s * L + fv[0] * v + fn[0] * cup, ty + fu[1] * s * L + fv[1] * v + fn[1] * cup, tz + fu[2] * s * L + fv[2] * v + fn[2] * cup, vein ? pal.vein : pick(pal.leaf), 0.03, vein ? 0.5 : 0.36);
     }
+    (out.tips || (out.tips = [])).push([tx + fu[0] * L * 0.95, ty + fu[1] * L * 0.95, tz + fu[2] * L * 0.95]);
   }
   out.push({ x, z, r: 0.95 });
 }
 const ELEPH = { stem: [C('#4a8a4a'), C('#5a9a50')], leaf: [C('#2f8a4a'), C('#3a9a52'), C('#2a7a46'), C('#47a85a')], vein: C('#9ae08a') };
+// the weeping willow on the far bank: a leaning trunk, arching limbs and long trailing strands that brush the water
+const WILLOW = { x: 0, z: 0, th: 0, r: 2.5, cx: 0, cz: 0, top: 0, tips: [], shade: null };
 {
   const s0 = seed; seed = 7707;
-  // the ground: meadow greens, a mossy bank and a dark teal pond bed with pebbles
-  const SGC = [C('#1f4a30'), C('#2a5a34'), C('#244a3a'), C('#30402a')], BANK = [C('#3a6a2e'), C('#4a7a34'), C('#2f5a30')], BED = [C('#163838'), C('#1c4440'), C('#20403a'), C('#2a4a3a')], PEB = [C('#5a6a62'), C('#6a7268'), C('#4a5a58')];
+  { let best = -1e9; for (let i = 0; i < 72; i++) { const th = i / 72 * TAU, [x, z] = pondPt(th, 1.5), d = -0.94 * x - 0.33 * z; if (d > best && inside(x, z, 2.2)) { best = d; WILLOW.th = th; } } [WILLOW.x, WILLOW.z] = pondPt(WILLOW.th, 1.5); }
+  // the ground: deep greens, a mossy bank and a teal pond bed with pebbles you can see through the water
+  const SGC = [C('#1f5a3a'), C('#2a6a40'), C('#245a48'), C('#2f5a34'), C('#1a4a3a')], BANK = [C('#3a7a3e'), C('#4a8a44'), C('#2f6a40'), C('#5a9a4a')];
+  const BED = [C('#1a5a5a'), C('#1f6a62'), C('#24605a'), C('#2a6a5a'), C('#2f7a6a')], PEB = [C('#7a8a82'), C('#8a9288'), C('#6a7a78'), C('#a09a80')];
   for (let i = 0; i < Math.round(46000 * Q); i++) {
     const [x, z] = randIn(0), q = pondQ(x, z), y = sumY(x, z), e = Math.hypot(x, z) / edgeR(Math.atan2(z, x)), rim = smooth(0.88, 1, e);
-    let c, a = 0.2 + 0.25 * rim;
-    if (q < 1) { c = rnd() < 0.08 ? pick(PEB) : pick(BED); a = 0.15 + 0.12 * q; }
-    else if (q < 1.3) { c = pick(BANK); a = 0.3; }
+    let c, a = 0.24 + 0.25 * rim;
+    if (q < 1) { c = rnd() < 0.1 ? pick(PEB) : pick(BED); a = 0.22 + 0.12 * q; }
+    else if (q < 1.3) { c = pick(BANK); a = 0.34; }
     else c = rim > 0.3 && rnd() < rim ? pick(RIM) : pick(SGC);
     SUMB.add(x, y + rnd() * 0.02, z, x, y, z, 1, c, 0.04, 0, a);
   }
-  for (let i = 0; i < Math.round(6000 * Q); i++) { const [x, z] = pondPt(rnd() * TAU, Math.sqrt(rnd()) * 0.99), y = sumY(x, z); SUMB.add(x, y + 0.01, z, x, y, z, 1, rnd() < 0.1 ? pick(PEB) : pick(BED), 0.04, 0, 0.22); }
-  // lush grass, longer by the water
-  for (let i = 0; i < Math.round(18000 * Q); i++) {
-    const [x, z] = randIn(0.1), q = pondQ(x, z); if (q < 1.04) continue;
-    const y = sumY(x, z), H = rr(0.16, 0.55) * (q < 1.5 ? 1.5 : 1), p = ctx(SUMB, x, z, H, 1.25, y), a = rnd() * TAU, lean = rr(0.1, 0.45), lx = Math.cos(a) * lean, lz = Math.sin(a) * lean, c = pick(SGRASS);
-    for (let k = 0; k < 6; k++) { const t = (k + rnd() * 0.5) / 6; p.add(x + lx * t * t * H, y + t * H, z + lz * t * t * H, c, 0.024, 0.3); }
+  for (let i = 0; i < Math.round(7000 * Q); i++) { const [x, z] = pondPt(rnd() * TAU, Math.sqrt(rnd()) * 0.99), y = sumY(x, z); SUMB.add(x, y + 0.01, z, x, y, z, 1, rnd() < 0.12 ? pick(PEB) : pick(BED), 0.045, 0, 0.3); }
+  // a pebbly, sandy shallow rim just under the waterline
+  for (let i = 0; i < Math.round(3000 * Q); i++) { const [x, z] = pondPt(rnd() * TAU, rr(0.88, 1.0)), y = sumY(x, z); SUMB.add(x, y + 0.01, z, x, y, z, 1, rnd() < 0.55 ? pick(PEB) : C('#c8b888'), 0.035, 0, 0.36); }
+  // tall, lush grass, shoulder-high to the puppy near the water
+  for (let i = 0; i < Math.round(18000 * Q * (isMobile ? 0.7 : 1)); i++) {
+    const [x, z] = randIn(0.1), q = pondQ(x, z); if (q < 1.04 || Math.hypot(x - WILLOW.x, z - WILLOW.z) < 0.5) continue;
+    const y = sumY(x, z), H = rr(0.24, 0.7) * (q < 1.7 ? 1.45 : 1), p = ctx(SUMB, x, z, H, 1.05, y), a = rnd() * TAU, lean = rr(0.1, 0.42), lx = Math.cos(a) * lean, lz = Math.sin(a) * lean, c = pick(SGRASS);
+    for (let k = 0; k < 6; k++) { const t = (k + rnd() * 0.5) / 6; p.add(x + lx * t * t * H, y + t * H, z + lz * t * t * H, c, 0.025, 0.34); }
   }
-  for (let i = 0; i < Math.round(3500 * Q); i++) { const [x, z] = randIn(0.2); if (pondQ(x, z) < 1.05) continue; const y = sumY(x, z), h = rr(0.05, 0.5); SUMB.add(x, y + h, z, x, y, z, 0.6, rnd() < 0.7 ? C('#fff2b0') : C('#c8ffd8'), 0.02, Math.pow(h / 0.6, 1.4), 0.7); }
-  // clover patches on the bank
+  // dew and pollen glinting in the grass
+  for (let i = 0; i < Math.round(3000 * Q); i++) { const [x, z] = randIn(0.2); if (pondQ(x, z) < 1.05) continue; const y = sumY(x, z), h = rr(0.05, 0.6); SUMB.add(x, y + h, z, x, y, z, 0.7, rnd() < 0.6 ? C('#fff2b0') : C('#c8ffe8'), 0.02, Math.pow(h / 0.7, 1.4), 0.7); }
+  // clover patches with tiny white flowers on the bank
   for (let c = 0; c < Math.round(70 * Q + 12); c++) {
     const [cx, cz] = rnd() < 0.5 ? pondPt(rnd() * TAU, rr(1.08, 1.6)) : randIn(1); if (pondQ(cx, cz) < 1.05) continue;
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < (isMobile ? 9 : 14); k++) {
       const x = cx + gauss() * 0.22, z = cz + gauss() * 0.22; if (pondQ(x, z) < 1.04) continue;
       const y = sumY(x, z), h = rr(0.05, 0.12), p = ctx(SUMB, x, z, h, 1, y), r0 = rnd() * TAU;
       for (let l = 0; l < 3; l++) { const a = r0 + l / 3 * TAU; for (let j = 0; j < 7; j++) { const rr2 = 0.025 * Math.sqrt(rnd()), aa = a + rr(-0.6, 0.6); p.add(x + Math.cos(a) * 0.03 + Math.cos(aa) * rr2, y + h, z + Math.sin(a) * 0.03 + Math.sin(aa) * rr2, pick(MOSS), 0.022, 0.38); } }
-      if (rnd() < 0.12) for (let j = 0; j < 10; j++) { const [dx, dy, dz] = randDir(); p.add(x + dx * 0.025, y + h + 0.05 + dy * 0.025, z + dz * 0.025, rnd() < 0.5 ? C('#fff4f8') : C('#ffc8e0'), 0.02, 0.7); }
+      if (rnd() < 0.14) for (let j = 0; j < 10; j++) { const [dx, dy, dz] = randDir(); p.add(x + dx * 0.025, y + h + 0.05 + dy * 0.025, z + dz * 0.025, rnd() < 0.8 ? C('#ffffff') : C('#f4fff0'), 0.02, 0.75); }
     }
   }
-  // flowers of high summer, kept back from the water
-  const h0 = HEADS.length;
-  for (let g = 0; g < 3; g++) { const a = g / 3 * TAU + rr(-0.5, 0.5) + 2.2, r = rr(5.2, 7); for (let i = 0; i < 4 + (rnd() * 3 | 0); i++) { const x = Math.cos(a) * r + gauss() * 0.6, z = Math.sin(a) * r + gauss() * 0.6; if (inside(x, z, 0.8) && pondQ(x, z) > 1.8) sunflower(SUMB, x, z); } }
-  const SSPEC = ['susan', 'susan', 'cosmos', 'daisy', 'cosmos', 'violet', 'magenta'];
-  for (let c = 0; c < Math.round(70 * Q); c++) {
-    const s = pick(SSPEC), [cx, cz] = randIn(0.6), rad = rr(0.5, 1.3);
-    if (pondQ(cx, cz) < 1.8) continue;
-    for (let i = 0; i < 3 + (rnd() * 3 | 0); i++) { const x = cx + gauss() * rad * 0.5, z = cz + gauss() * rad * 0.5; if (inside(x, z, 0.3) && pondQ(x, z) > 1.6) (s === 'violet' || s === 'magenta') ? spike(SUMB, x, z, s) : daisy(SUMB, x, z, s); }
+  // Queen Anne's lace: flat white umbrellas of tiny flowers on thin stems, scattered through the long grass
+  const LACE = [C('#ffffff'), C('#f6fff4'), C('#fffbe8')];
+  const lace = (x, z) => {
+    const y = sumY(x, z), H = rr(0.8, 1.25), p = ctx(SUMB, x, z, H, 0.9, y), lean = rr(-0.08, 0.08), la = rnd() * TAU, hx = x + Math.cos(la) * lean, hz = z + Math.sin(la) * lean, hy = y + H, R0 = rr(0.07, 0.11);
+    for (let k = 0; k < 22; k++) { const t = k / 21; p.add(lerp(x, hx, t * t), y + t * H, lerp(z, hz, t * t), pick(PAL.stem), 0.02, 0.38); }
+    for (let l = 0; l < 3; l++) { const a = rnd() * TAU, h = rr(0.15, 0.4) * H; for (let k = 0; k < 10; k++) { const s = k / 9; p.add(x + Math.cos(a) * s * 0.09, y + h + s * 0.04 - s * s * 0.05, z + Math.sin(a) * s * 0.09, pick(MOSS), 0.022, 0.36); } }
+    const nu = 9 + (rnd() * 6 | 0);
+    for (let u = 0; u < nu; u++) {
+      const a = u / nu * TAU + rnd() * 0.3, r = R0 * Math.sqrt(rr(0.2, 1)), ux = hx + Math.cos(a) * r, uz = hz + Math.sin(a) * r, uy = hy - r * r * 1.2;
+      for (let k = 0; k < (isMobile ? 7 : 11); k++) { const b = rnd() * TAU, rd = 0.022 * Math.sqrt(rnd()); p.add(ux + Math.cos(b) * rd, uy + rnd() * 0.008, uz + Math.sin(b) * rd, pick(LACE), 0.018, 0.78); }
+    }
+    if (rnd() < 0.4) p.add(hx, hy + 0.01, hz, C('#6a2a5a'), 0.02, 0.9); // the tiny dark flower in the middle
+    p.add(hx, hy, hz, C('#f4fff8'), 0.16, 0.07);
+    SUM_HEADS.push({ x: hx, y: hy + 0.02, z: hz, rx: x, rz: z, H, fl: 0.9, c: LACE });
+  };
+  for (let i = 0; i < Math.round(46 * Q + 12); i++) { const [cx, cz] = randIn(0.8); if (pondQ(cx, cz) < 1.7) continue; for (let k = 0; k < 1 + (rnd() * 3 | 0); k++) { const x = cx + gauss() * 0.35, z = cz + gauss() * 0.35; if (inside(x, z, 0.3) && pondQ(x, z) > 1.6) lace(x, z); } }
+  // wild mint by the water: small square stems, paired leaves and whorls of lilac flowers
+  const MINTL = [C('#4ab070'), C('#5ac080'), C('#3a9a62')], MINTF = [C('#c8a8ff'), C('#d8c0ff'), C('#b898f0')];
+  for (let c = 0; c < Math.round(18 * Q + 8); c++) {
+    const [cx, cz] = pondPt(rnd() * TAU, rr(1.12, 1.55)); if (!inside(cx, cz, 0.5)) continue;
+    for (let s = 0; s < (isMobile ? 4 : 6) + (rnd() * 5 | 0); s++) {
+      const x = cx + gauss() * 0.16, z = cz + gauss() * 0.16, y = sumY(x, z), H = rr(0.22, 0.42), p = ctx(SUMB, x, z, H, 0.9, y);
+      for (let k = 0; k < 9; k++) { const t = k / 8; p.add(x, y + t * H, z, pick(MINTL), 0.018, 0.36); if (k % 2) for (const sd of [1, -1]) { const a = k * 1.57; for (let j = 0; j < 5; j++) { const r = 0.012 + j * 0.008; p.add(x + Math.cos(a) * r * sd, y + t * H, z + Math.sin(a) * r * sd, pick(MINTL), 0.02, 0.4); } } }
+      for (let w = 0; w < 3; w++) for (let k = 0; k < 9; k++) { const a = rnd() * TAU; p.add(x + Math.cos(a) * 0.016, y + H - w * 0.035, z + Math.sin(a) * 0.016, pick(MINTF), 0.017, 0.8); }
+    }
   }
-  SUM_HEADS.push(...HEADS.splice(h0));
   // purple irises along the bank (≈ 45 cm tall)
   const iris = (x, z) => {
     const y = sumY(x, z), n = 5 + (rnd() * 4 | 0);
@@ -1351,7 +1384,7 @@ const ELEPH = { stem: [C('#4a8a4a'), C('#5a9a50')], leaf: [C('#2f8a4a'), C('#3a9
       SUM_HEADS.push({ x: fx, y: hy + 0.05, z: fz, rx: fx, rz: fz, H, fl: 1, c: IRP });
     }
   };
-  for (let i = 0; i < 14; i++) { const [x, z] = pondPt(i / 14 * TAU + rr(-0.15, 0.15), rr(1.07, 1.25)); if (inside(x, z, 0.5)) iris(x, z); }
+  for (let i = 0; i < 16; i++) { const [x, z] = pondPt(i / 16 * TAU + rr(-0.15, 0.15), rr(1.07, 1.25)); if (inside(x, z, 0.5) && Math.hypot(x - WILLOW.x, z - WILLOW.z) > 0.8) iris(x, z); }
   // reeds and cattails, some standing in the shallows (≈ 60–90 cm)
   const reeds = (x, z, n) => {
     for (let i = 0; i < n; i++) {
@@ -1364,92 +1397,222 @@ const ELEPH = { stem: [C('#4a8a4a'), C('#5a9a50')], leaf: [C('#2f8a4a'), C('#3a9
       for (let l = 0; l < 2; l++) { const Hl = H * rr(0.5, 0.8), a = rnd() * TAU; for (let k = 0; k < 18; k++) { const t = k / 17, yy = sy + t * Hl - 0.06 * t * t * Hl; p.add(sx + Math.cos(a) * 0.25 * t * t * Hl, yy, sz + Math.sin(a) * 0.25 * t * t * Hl, yy < WL ? C('#2a5a4a') : pick(RDC), 0.022, yy < WL ? 0.15 : 0.35); } }
     }
   };
-  for (let i = 0; i < 7; i++) { const [x, z] = pondPt(i / 7 * TAU + 0.6 + rr(-0.2, 0.2), rr(0.9, 1.08)); if (inside(x, z, 0.6)) reeds(x, z, 5 + (rnd() * 4 | 0)); }
+  for (let i = 0; i < 8; i++) { const [x, z] = pondPt(i / 8 * TAU + 0.6 + rr(-0.2, 0.2), rr(0.9, 1.08)); if (inside(x, z, 0.6)) reeds(x, z, 5 + (rnd() * 4 | 0)); }
+  // horsetail: clusters of slim jointed stems in the wet margin
+  for (let c = 0; c < 7; c++) {
+    const [cx, cz] = pondPt(c / 7 * TAU + 1.0 + rr(-0.25, 0.25), rr(0.96, 1.12));
+    for (let s = 0; s < 9 + (rnd() * 6 | 0); s++) {
+      const x = cx + gauss() * 0.12, z = cz + gauss() * 0.12, y = sumY(x, z), H = rr(0.4, 0.75) + Math.max(0, WL - y), p = ctx(SUMB, x, z, H, 0.6, y);
+      for (let k = 0; k < 24; k++) { const t = k / 23, yy = y + t * H, node = (k % 4) === 0; p.add(x, yy, z, yy < WL ? C('#2a5a4a') : node ? C('#2a4a30') : C('#6ab04a'), node ? 0.024 : 0.019, yy < WL ? 0.16 : 0.42); if (node && t > 0.2 && yy > WL) for (let j = 0; j < 6; j++) { const a = j / 6 * TAU; p.add(x + Math.cos(a) * 0.05, yy - 0.025, z + Math.sin(a) * 0.05, C('#5aa048'), 0.014, 0.32); } }
+      if (rnd() < 0.4) for (let k = 0; k < 8; k++) p.add(x, y + H + 0.01 + k * 0.006, z, C('#a8945a'), 0.02, 0.6);
+    }
+  }
   // mossy stones on the bank and a few stepping stones in the shallows
   const rock = (x, z, r, h, wet) => {
-    const y = sumY(x, z), top = wet ? WL + 0.06 : y + h * 0.6, cy = top - h, P = ctx(SUMB, x, z, 1, 0, y), n = Math.round(r * r * 2200 * LQ) + 60;
+    const y = sumY(x, z), top = wet ? WL + 0.06 : y + h * 0.6, cy = top - h, P = ctx(SUMB, x, z, 1, 0, y), n = Math.round(r * r * 2400 * LQ) + 60;
     for (let k = 0; k < n; k++) {
       const [dx, dy, dz] = randDir(), u = 0.9 + 0.1 * rnd(), px = x + dx * r * u, pz = z + dz * r * u * 0.85, py = cy + dy * h * u;
       if (py < y - 0.04 && !wet) continue;
       const mossy = dy > 0.35 + 0.25 * vnoise(px * 9, pz * 9), under = py < WL && wet;
-      P.add(px, py, pz, mossy ? pick(MOSS) : pick(STONE2), 0.03, under ? 0.16 : mossy ? 0.45 : 0.36, 0);
+      P.add(px, py, pz, mossy ? pick(MOSS) : pick(STONE2), 0.03, under ? 0.2 : mossy ? 0.5 : 0.4, 0);
     }
     const R0 = { x, z, r, top };
     if (wet) STONES.push(R0); else { SROCKS.push(R0); SOBST.push({ x, z, r: r + 0.12, cr: r * 0.9, h: top - y }); }
   };
-  for (let i = 0; i < 8; i++) { const [x, z] = pondPt(i / 8 * TAU + 0.25 + rr(-0.2, 0.2), rr(1.12, 1.4)); if (inside(x, z, 0.7)) rock(x, z, rr(0.28, 0.5), rr(0.25, 0.42), false); }
-  for (let i = 0; i < 3; i++) { const [x, z] = pondPt(i / 3 * TAU + 1.3 + rr(-0.3, 0.3), rr(0.74, 0.86)); rock(x, z, rr(0.2, 0.28), 0.3, true); }
+  for (let i = 0; i < 8; i++) { const [x, z] = pondPt(i / 8 * TAU + 0.25 + rr(-0.2, 0.2), rr(1.12, 1.4)); if (inside(x, z, 0.7) && Math.hypot(x - WILLOW.x, z - WILLOW.z) > 1.3) rock(x, z, rr(0.28, 0.5), rr(0.25, 0.42), false); }
+  for (let i = 0; i < 4; i++) { const [x, z] = pondPt(i / 4 * TAU + 1.3 + rr(-0.3, 0.3), rr(0.72, 0.86)); rock(x, z, rr(0.2, 0.28), 0.3, true); }
   // ferns tucked between the stones
   const fern = (x, z) => {
     const y = sumY(x, z), n = 6 + (rnd() * 4 | 0), P = ctx(SUMB, x, z, 0.7, 0.9, y);
     for (let f = 0; f < n; f++) {
       const a = f / n * TAU + rr(-0.3, 0.3), L = rr(0.45, 0.8), el = rr(0.75, 1.1), ca = Math.cos(a), sa = Math.sin(a);
-      for (let k = 0; k < 70; k++) {
+      for (let k = 0; k < Math.round(70 * LQ + 8); k++) {
         const t = rnd(), hr = Math.cos(el) * t * L, hy = Math.sin(el) * t * L - t * t * L * 0.75, side = (rnd() < 0.5 ? -1 : 1) * rnd() * 0.09 * (1 - t);
-        P.add(x + ca * hr - sa * side, y + hy, z + sa * hr + ca * side, Math.abs(side) < 0.006 ? C('#7ac85a') : pick(MOSS), 0.022, 0.38);
+        P.add(x + ca * hr - sa * side, y + hy, z + sa * hr + ca * side, Math.abs(side) < 0.006 ? C('#7ac85a') : pick(MOSS), 0.022, 0.4);
       }
     }
   };
   for (const R0 of SROCKS) for (let k = 0; k < 2; k++) { const a = rnd() * TAU, x = R0.x + Math.cos(a) * (R0.r + 0.35), z = R0.z + Math.sin(a) * (R0.r + 0.35); if (pondQ(x, z) > 1.06 && inside(x, z, 0.5)) fern(x, z); }
+  for (let k = 0; k < 5; k++) { const a = WILLOW.th + rr(-0.9, 0.9), [x, z] = pondPt(a, rr(1.6, 2.0)); if (inside(x, z, 0.6) && Math.hypot(x - WILLOW.x, z - WILLOW.z) > 0.7) fern(x, z); }
+  // a soft cushion of moss beside the stones: the coolest spot on a warm night
+  { const R0 = SROCKS.length ? SROCKS.reduce((b, o) => (Math.hypot(o.x - 4, o.z - 4) < Math.hypot(b.x - 4, b.z - 4) ? o : b)) : { x: 3, z: 2, r: 0.3 }, a = Math.atan2(R0.z - POND.z, R0.x - POND.x) + 0.5;
+    const mx = R0.x + Math.cos(a) * (R0.r + 0.75), mz = R0.z + Math.sin(a) * (R0.r + 0.75); WILLOW.moss = { x: mx, z: mz };
+    for (let k = 0; k < Math.round(1400 * LQ); k++) { const r = 0.55 * Math.sqrt(rnd()), b = rnd() * TAU, x = mx + Math.cos(b) * r, z = mz + Math.sin(b) * r * 0.8, y = sumY(x, z); SUMB.add(x, y + rnd() * 0.03, z, x, y, z, 1, pick(MOSS), 0.03, 0, 0.3); } }
   // eelgrass swaying under the water
-  for (let i = 0; i < Math.round(70 * LQ); i++) {
+  for (let i = 0; i < Math.round(80 * LQ); i++) {
     const [x, z] = pondPt(rnd() * TAU, rr(0.15, 0.85)), y = sumY(x, z), H = Math.max(0.15, (WL - 0.08 - y) * rr(0.5, 0.95)), p = ctx(SUMB, x, z, H, 1.1, y), lean = rr(-0.1, 0.1);
-    for (let k = 0; k < 22; k++) { const t = k / 21; p.add(x + lean * t * t * H, y + t * H, z + lean * 0.6 * t * t * H, rnd() < 0.5 ? C('#3a8a5a') : C('#2a7a5a'), 0.022, 0.22); }
+    for (let k = 0; k < 22; k++) { const t = k / 21; p.add(x + lean * t * t * H, y + t * H, z + lean * 0.6 * t * t * H, rnd() < 0.5 ? C('#3a9a6a') : C('#2a8a6a'), 0.022, 0.26); }
   }
   // three clumps of giant elephant-ear leaves: a dry place to hide when it rains
-  for (const th of [0.9, 3.0, 4.9]) { let [x, z] = pondPt(th + rr(-0.2, 0.2), rr(1.75, 2.1)); for (let k = 0; k < 10 && !inside(x, z, 1.4); k++) [x, z] = pondPt(th + rr(-0.6, 0.6), rr(1.6, 2.0)); bigLeaves(SUMB, x, z, sumY(x, z), 7 + (rnd() * 3 | 0), ELEPH, SHELTERS); SOBST.push({ x, z, r: 0.2, cr: 0.15, h: 1.2, shelter: 1 }); }
-  // lily pads (5–13 cm) that unfold one by one through the summer, a few with pink and white water lilies
-  const PADC = [C('#4ac85a'), C('#5ad86a'), C('#3ab85a'), C('#6ae070')], RIMC = [C('#8ab04a'), C('#b0a050')], LILC = [[C('#ff9ac8'), C('#ffc8e0')], [C('#fff4f0'), C('#ffe8f2')], [C('#ffb0d0'), C('#fff0f6')]];
+  for (const th of [0.9, 3.0, 4.9]) { let [x, z] = pondPt(th + rr(-0.2, 0.2), rr(1.75, 2.1)); for (let k = 0; k < 12 && (!inside(x, z, 1.4) || Math.hypot(x - WILLOW.x, z - WILLOW.z) < 2.6); k++) [x, z] = pondPt(th + rr(-0.6, 0.6), rr(1.6, 2.0)); bigLeaves(SUMB, x, z, sumY(x, z), 7 + (rnd() * 3 | 0), ELEPH, SHELTERS); SOBST.push({ x, z, r: 0.2, cr: 0.15, h: 1.2, shelter: 1 }); }
+  // the willow itself
+  {
+    const W0 = WILLOW, y0 = sumY(W0.x, W0.z), toP = Math.atan2(POND.z - W0.z, POND.x - W0.x), lx = Math.cos(toP), lz = Math.sin(toP);
+    const BARK = [C('#6a5a4a'), C('#7a6a52'), C('#5a4a3e'), C('#8a7a60')], WL1 = [C('#9ae07a'), C('#b0e88a'), C('#7ad06a'), C('#c8ec90'), C('#8ad880'), C('#a8e0a0')];
+    const P = ctx(SUMB, W0.x, W0.z, 6, 0, y0), TH = 2.6, tx = W0.x + lx * 0.7, tz = W0.z + lz * 0.7, ty = y0 + TH;
+    for (let k = 0; k < Math.round(2600 * LQ) + 400; k++) { const t = rnd(), r = lerp(0.26, 0.16, t) * (t < 0.08 ? 1.5 - t * 6 : 1), a = rnd() * TAU, cx = lerp(W0.x, tx, t * t), cz = lerp(W0.z, tz, t * t); P.add(cx + Math.cos(a) * r, y0 + t * TH, cz + Math.sin(a) * r, pick(BARK), 0.032, 0.42); }
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.3; for (let j = 0; j < 30; j++) { const s = j / 29; P.add(W0.x + Math.cos(a) * (0.25 + s * 0.45), y0 + 0.12 - s * 0.1, W0.z + Math.sin(a) * (0.25 + s * 0.45), pick(BARK), 0.03, 0.36); } } // roots
+    W0.cx = tx + lx * 0.5; W0.cz = tz + lz * 0.5; W0.top = ty + 1.9;
+    const limbs = [];
+    for (let l = 0; l < 6; l++) {
+      const a = toP + (l / 6) * TAU + rr(-0.3, 0.3), out = rr(1.4, 2.3) * (Math.cos(a - toP) > 0 ? 1.15 : 0.8), ex = W0.cx + Math.cos(a) * out, ez = W0.cz + Math.sin(a) * out, ey = ty + rr(1.3, 2.1);
+      limbs.push([ex, ey, ez]);
+      for (let k = 0; k < Math.round(360 * LQ) + 60; k++) { const t = rnd(), r = lerp(0.12, 0.04, t), b = rnd() * TAU, cx = lerp(tx, ex, t), cz = lerp(tz, ez, t), cy = ty + (ey - ty) * Math.sin(t * Math.PI * 0.62) / Math.sin(Math.PI * 0.62); P.add(cx + Math.cos(b) * r, cy + Math.sin(b) * r, cz + Math.cos(b + 1) * r * 0.6, pick(BARK), 0.026, 0.38); }
+    }
+    // the crown: a loose dome of leaves over the limbs
+    for (let k = 0; k < Math.round(3200 * LQ); k++) {
+      const [dx, dy, dz] = randDir(), u = Math.pow(rnd(), 0.4), x = W0.cx + dx * W0.r * u, z = W0.cz + dz * W0.r * u, y = ty + 1.2 + Math.abs(dy) * 1.1 * u;
+      P.add(x, y, z, pick(WL1), 0.03, 0.42, 0.05 + 0.08 * u);
+    }
+    // the trailing strands: long curtains of narrow leaves, swinging in the wind and trailing in the water
+    const NS = Math.round(150 * LQ) + 40;
+    for (let s = 0; s < NS; s++) {
+      const a = rnd() * TAU, rd = W0.r * Math.sqrt(rr(0.35, 1)), ax = W0.cx + Math.cos(a) * rd, az = W0.cz + Math.sin(a) * rd, ay = ty + 1.0 + 1.0 * (1 - (rd / W0.r) ** 2);
+      const gy = topY0(ax, az), tipY = (pondQ(ax, az) < 1 ? WL + rr(-0.04, 0.1) : gy + rr(0.25, 0.9)), L = Math.max(0.6, ay - tipY), Pst = ctx(SUMB, ax, az, L, 0, ay), bow = rr(0.05, 0.18), n = Math.round(L * 30 * (0.6 + 0.4 * LQ));
+      for (let k = 0; k < n; k++) {
+        const t = k / (n - 1), x = ax + Math.cos(a) * bow * Math.sin(t * Math.PI), z = az + Math.sin(a) * bow * Math.sin(t * Math.PI), y = ay - t * L;
+        Pst.add(x + gauss() * 0.018, y, z + gauss() * 0.018, pick(WL1), 0.026, t > 0.92 ? 0.55 : 0.4, 0.03 + 0.17 * t);
+      }
+      W0.tips.push([ax + Math.cos(a) * bow * 0.1, tipY, az + Math.sin(a) * bow * 0.1]);
+    }
+    // where the puppy lies in the cool shade: between the trunk and the island side, inside the curtain
+    const sa = toP + Math.PI + rr(-0.5, 0.5); W0.shade = { x: W0.x + Math.cos(sa) * 1.25, z: W0.z + Math.sin(sa) * 1.25, h: Math.atan2(POND.x - W0.x, POND.z - W0.z) };
+    if (!inside(W0.shade.x, W0.shade.z, 0.8)) { W0.shade.x = W0.x + Math.cos(toP + 1.6) * 1.2; W0.shade.z = W0.z + Math.sin(toP + 1.6) * 1.2; }
+    SOBST.push({ x: W0.x, z: W0.z, r: 0.48, cr: 0.36, h: 6, willow: 1 });
+  }
+  // lotus: tall pink flowers and round leaves held up above the water
+  const LOTP = [C('#ff7ab0'), C('#ff9ac4'), C('#ffb8d6'), C('#ffd8ea'), C('#fff0f6')], LOTL = [C('#3aa880'), C('#48b890'), C('#2f9a78'), C('#58c098')];
+  for (let i = 0, tries = 0; i < 6 && tries < 200; tries++) {
+    const [x, z] = pondPt(rnd() * TAU, rr(0.32, 0.78));
+    if (LOTUS.some(o => Math.hypot(o.x - x, o.z - z) < 1.1) || STONES.some(o => Math.hypot(o.x - x, o.z - z) < o.r + 0.4)) continue;
+    i++;
+    const bed = sumY(x, z), P = ctx(SUMB, x, z, WL - bed + 0.8, 0.25, bed);
+    for (let l = 0; l < 2 + (rnd() * 2 | 0); l++) { // a leaf like a shallow bowl on its own stalk
+      const a = rnd() * TAU, o = rr(0.15, 0.35), lx = x + Math.cos(a) * o, lz = z + Math.sin(a) * o, ly = WL + rr(0.12, 0.42), R = rr(0.2, 0.3);
+      for (let k = 0; k < 20; k++) { const t = k / 19, yy = lerp(bed, ly, t); P.add(lerp(x, lx, t), yy, lerp(z, lz, t), yy < WL ? C('#2a6a5a') : C('#4a9a6a'), 0.02, yy < WL ? 0.15 : 0.36); }
+      for (let k = 0; k < Math.round(R * R * 3000 * LQ) + 40; k++) { const rd = R * Math.sqrt(rnd()), b = rnd() * TAU, rim = rd > R * 0.9, vein = Math.abs(Math.sin(b * 8)) < 0.07; P.add(lx + Math.cos(b) * rd, ly + 0.25 * rd * rd / R, lz + Math.sin(b) * rd, rim ? C('#8ad0a0') : vein ? C('#7ac89a') : pick(LOTL), 0.026, rim ? 0.55 : 0.42); }
+    }
+    const nf = rnd() < 0.5 ? 2 : 1;
+    for (let f = 0; f < nf; f++) { // the flower: three rings of cupped petals around a golden seed pod
+      const a = rnd() * TAU, o = f ? 0.25 : 0.05, fx = x + Math.cos(a) * o, fz = z + Math.sin(a) * o, fy = WL + rr(0.45, 0.72);
+      for (let k = 0; k < 26; k++) { const t = k / 25, yy = lerp(bed, fy, t); P.add(lerp(x, fx, t), yy, lerp(z, fz, t), yy < WL ? C('#2a6a5a') : C('#5aa070'), 0.02, yy < WL ? 0.15 : 0.4); }
+      for (const [ring, np, len, open] of [[0, 8, 0.13, 0.95], [1, 8, 0.11, 0.6], [2, 6, 0.085, 0.3]]) for (let pe = 0; pe < np; pe++) {
+        const a0 = pe / np * TAU + ring * 0.4;
+        for (let k = 0; k < Math.round(34 * (0.6 + 0.4 * LQ)); k++) { const s = rnd(), acr = (rnd() * 2 - 1) * Math.sin(Math.PI * Math.min(1, s * 1.05)) * 0.035, el = 0.25 + (1 - open) * 1.0, r = s * len * Math.cos(el), up = s * len * Math.sin(el) + s * s * 0.03; P.add(fx + Math.cos(a0) * r - Math.sin(a0) * acr, fy + up, fz + Math.sin(a0) * r + Math.cos(a0) * acr, LOTP[Math.min(4, (s * 2.2 + (1 - s) * ring * 1.2) | 0)] , 0.024, 0.82); }
+      }
+      for (let k = 0; k < 24; k++) { const b = rnd() * TAU, r = 0.03 * Math.sqrt(rnd()); P.add(fx + Math.cos(b) * r, fy + 0.035, fz + Math.sin(b) * r, rnd() < 0.7 ? C('#ffd04a') : C('#c8e060'), 0.02, 0.95); }
+      for (let k = 0; k < 4; k++) P.add(fx, fy + 0.05, fz, C('#ffc8e0'), 0.32, 0.07);
+      LOTUS.push({ x: fx, y: fy + 0.06, z: fz });
+    }
+    SOBST.push({ x, z, r: 0.25, cr: 0.2, h: 0.6, lotus: 1, pond: 1 });
+  }
+  // lily pads (5–13 cm) that unfold one by one through the summer, many with pink and white water lilies that open at night
+  const PADC = [C('#4ac85a'), C('#5ad86a'), C('#3ab85a'), C('#6ae070')], RIMC = [C('#8ab04a'), C('#b0a050')], LILC = [[C('#ff9ac8'), C('#ffc8e0')], [C('#fff4f0'), C('#ffe8f2')], [C('#ffb0d0'), C('#fff0f6')], [C('#ffffff'), C('#fff8e0')]];
   const tries = [];
-  for (let i = 0; i < 240 && tries.length < 28; i++) {
+  for (let i = 0; i < 300 && tries.length < 34; i++) {
     const [x, z] = pondPt(rnd() * TAU, rr(0.28, 0.9)), r = rr(0.12, 0.3);
-    if (tries.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r + 0.04) || STONES.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r)) continue;
+    if (tries.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r + 0.04) || STONES.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r) || LOTUS.some(o => Math.hypot(o.x - x, o.z - z) < r + 0.3)) continue;
     tries.push({ x, z, r });
   }
-  tries.forEach((o, i) => { o.birth = i < 5 ? i * 0.03 : 0.12 + (i - 5) / (tries.length - 5) * 0.78; });
+  tries.forEach((o, i) => { o.birth = i < 7 ? i * 0.03 : 0.12 + (i - 7) / (tries.length - 7) * 0.78; });
   for (const o of tries) {
     const n = Math.round(o.r * o.r * 2600 * LQ) + 30, notch = rnd() * TAU;
     for (let k = 0; k < n; k++) {
       const rd = o.r * Math.sqrt(rnd()), an = rnd() * TAU; if (Math.abs(wrapA(an - notch)) < 0.22 && rd > o.r * 0.12) continue;
       const rim = rd > o.r * 0.9, vein = !rim && Math.abs(Math.sin((an - notch) * 7)) < 0.08;
-      SLB.add(o.x + Math.cos(an) * rd, WL + 0.004, o.z + Math.sin(an) * rd, o.x, WL, o.z, o.birth, rim ? pick(RIMC) : vein ? C('#8ad06a') : pick(PADC), 0.026, 0, rim ? 0.55 : 0.42);
+      SLB.add(o.x + Math.cos(an) * rd, WL + 0.004, o.z + Math.sin(an) * rd, o.x, WL, o.z, o.birth, rim ? pick(RIMC) : vein ? C('#8ad06a') : pick(PADC), 0.026, 0, rim ? 0.6 : 0.48);
     }
-    if (rnd() < 0.45) { // a water lily opening in the middle of the pad
-      const lc = pick(LILC), fb = o.birth + (1 - o.birth) * 0.45, fx = o.x + rr(-0.03, 0.03), fz = o.z + rr(-0.03, 0.03);
-      for (const [ring, np, len, up] of [[0, 9, 0.075, 0.025], [1, 8, 0.055, 0.045]]) for (let pe = 0; pe < np; pe++) {
+    if (rnd() < 0.68) { // a water lily opening in the middle of the pad
+      const lc = pick(LILC), fb = o.birth + (1 - o.birth) * 0.35, fx = o.x + rr(-0.03, 0.03), fz = o.z + rr(-0.03, 0.03);
+      for (const [ring, np, len, up] of [[0, 9, 0.08, 0.025], [1, 8, 0.06, 0.05]]) for (let pe = 0; pe < np; pe++) {
         const a0 = pe / np * TAU + ring * 0.35;
-        for (let k = 0; k < 16; k++) { const s = rnd(), acr = (rnd() * 2 - 1) * Math.sin(Math.PI * Math.min(1, s * 1.1)) * 0.016; SLB.add(fx + Math.cos(a0) * s * len - Math.sin(a0) * acr, WL + 0.01 + s * up, fz + Math.sin(a0) * s * len + Math.cos(a0) * acr, fx, WL, fz, fb, s > 0.6 ? lc[1] : lc[0], 0.022, 0, 0.8); }
+        for (let k = 0; k < 16; k++) { const s = rnd(), acr = (rnd() * 2 - 1) * Math.sin(Math.PI * Math.min(1, s * 1.1)) * 0.016; SLB.add(fx + Math.cos(a0) * s * len - Math.sin(a0) * acr, WL + 0.01 + s * up, fz + Math.sin(a0) * s * len + Math.cos(a0) * acr, fx, WL, fz, fb, s > 0.6 ? lc[1] : lc[0], 0.023, 0, 0.85); }
       }
       for (let k = 0; k < 14; k++) SLB.add(fx + gauss() * 0.01, WL + 0.03, fz + gauss() * 0.01, fx, WL, fz, fb, PAL.yellow[0], 0.02, 0, 0.95);
-      for (let k = 0; k < 3; k++) SLB.add(fx, WL + 0.03, fz, fx, WL, fz, fb, C('#ffd8ec'), 0.12, 0, 0.12);
+      for (let k = 0; k < 3; k++) SLB.add(fx, WL + 0.03, fz, fx, WL, fz, fb, C('#ffd8ec'), 0.16, 0, 0.13);
       o.flower = fb;
     }
     PADS.push(o);
   }
   // four-leaf water clover floating near the edges (there from the start)
-  for (let i = 0; i < Math.round(36 * LQ + 8); i++) {
+  for (let i = 0; i < Math.round(40 * LQ + 8); i++) {
     const [x, z] = pondPt(rnd() * TAU, rr(0.82, 0.97)), r0 = rnd() * TAU;
-    for (let l = 0; l < 4; l++) { const a = r0 + l / 4 * TAU; for (let j = 0; j < 8; j++) { const rr2 = 0.022 * Math.sqrt(rnd()), aa = a + rr(-0.7, 0.7); SLB.add(x + Math.cos(a) * 0.026 + Math.cos(aa) * rr2, WL + 0.004, z + Math.sin(a) * 0.026 + Math.sin(aa) * rr2, x, WL, z, 0, pick(MOSS), 0.022, 0, 0.42); } }
+    for (let l = 0; l < 4; l++) { const a = r0 + l / 4 * TAU; for (let j = 0; j < 8; j++) { const rr2 = 0.022 * Math.sqrt(rnd()), aa = a + rr(-0.7, 0.7); SLB.add(x + Math.cos(a) * 0.026 + Math.cos(aa) * rr2, WL + 0.004, z + Math.sin(a) * 0.026 + Math.sin(aa) * rr2, x, WL, z, 0, pick(MOSS), 0.022, 0, 0.45); } }
     for (let j = 0; j < 3; j++) SLB.add(x, WL + 0.004, z, x, WL, z, 0, C('#5ab04a'), 0.02, 0, 0.3);
   }
   seed = s0;
 }
-const summerMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.46 } }, summerVis);
-const summerPts = SUMB.points(summerMat), lilyPts = SLB.points(mat(LILY_VS, { uMax: { value: 22 }, uAlpha: { value: 0.8 }, uLily: LILY }, summerVis));
-// the water surface: teal points with drifting gold glints; ripples and raindrop rings run in the shader
+function topY0(x, z) { return sumY(x, z); }
+const summerMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.64 } }, summerVis);
+const summerPts = SUMB.points(summerMat), lilyPts = SLB.points(mat(LILY_VS, { uMax: { value: 22 }, uAlpha: { value: 0.85 }, uLily: LILY }, summerVis));
+// the summer night sky: a deep blue-teal haze, the last gold of sunset low on one side, a big soft moon, and storm clouds that light up
+const MOON = V3(-0.25, 0.34, -0.9).normalize(), MOONU = { value: MOON }, FLASH = { value: 0 }, CLOUDA = { value: 0 }, RBOW = { value: 0 }, WETU = { value: 0 };
+let summerSkyPts, cloudPts, rainbowPts;
+{
+  const s0 = seed; seed = 2718;
+  const SK = new PB(1 << 12), CL = new PB(1 << 9), RB = new PB(1 << 12);
+  const sunAz = Math.atan2(SUN.z, SUN.x) + 0.25;
+  const HAZE = [C('#123a5a'), C('#1a4a6a'), C('#0f3048'), C('#1a5a6a'), C('#244a7a')];
+  for (let i = 0; i < (isMobile ? 220 : 520); i++) { const az = rnd() * TAU, el = Math.pow(rnd(), 1.6) * 0.7 + 0.01, rad = rr(110, 150); SK.add(Math.cos(az) * Math.cos(el) * rad, Math.sin(el) * rad - 6, Math.sin(az) * Math.cos(el) * rad, 0, 0, 0, 1, pick(HAZE), rr(10, 18), 0, (isMobile ? 0.007 : 0.0035) * (1.2 - el)); }
+  const GOLD = [C('#ffb050'), C('#ffd080'), C('#ff9a40'), C('#ffe0a0')];
+  for (let i = 0; i < 420; i++) { const az = sunAz + gauss() * 0.55, el = Math.abs(gauss()) * 0.05 - 0.01, rad = rr(100, 140), near = Math.exp(-((az - sunAz) ** 2) * 3); SK.add(Math.cos(az) * Math.cos(el) * rad, Math.sin(el) * rad - 6, Math.sin(az) * Math.cos(el) * rad, 0, 0, 0, 1, pick(GOLD), rr(6, 14), 0, 0.006 + 0.022 * near); }
+  const mp = MOON.clone().multiplyScalar(125), mr = 2.9, mu = V3(0, 1, 0).sub(MOON.clone().multiplyScalar(MOON.y)).normalize(), mv = MOON.clone().cross(mu).normalize();
+  for (let i = 0; i < 1100; i++) { // the full moon: a disc with faint grey seas
+    const r = mr * Math.sqrt(rnd()), b = rnd() * TAU, u = Math.cos(b) * r, v = Math.sin(b) * r, sea = vnoise(u * 0.9 + 3, v * 0.9 + 1) > 0.58;
+    SK.add(mp.x + mu.x * v + mv.x * u, mp.y + mu.y * v + mv.y * u, mp.z + mu.z * v + mv.z * u, 0, 0, 0, 1, sea ? C('#b8b8a8') : C('#fff6dc'), 0.9, 0, (sea ? 0.4 : 0.75) * (1 - 0.35 * (r / mr) ** 4));
+  }
+  for (let i = 0; i < 90; i++) { const o = V3(gauss(), gauss(), gauss()).multiplyScalar(mr * 1.5); SK.add(mp.x + o.x, mp.y + o.y, mp.z + o.z, 0, 0, 0, 1, C('#fff0c8'), rr(5, 9), 0, 0.012); }
+  SK.add(mp.x, mp.y, mp.z, 0, 0, 0, 1, C('#fff4d8'), 14, 0, 0.05);
+  summerSkyPts = SK.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: { value: 1 } }, summerVis));
+  // storm clouds, almost invisible until lightning lights them from inside
+  for (let c = 0; c < 9; c++) { const az = rnd() * TAU, el = rr(0.12, 0.42), rad = rr(90, 120); for (let i = 0; i < 26; i++) { const ca = az + gauss() * 0.12, ce = el + gauss() * 0.04; CL.add(Math.cos(ca) * Math.cos(ce) * rad, Math.sin(ce) * rad, Math.sin(ca) * Math.cos(ce) * rad, 0, 0, 0, 1, rnd() < 0.5 ? C('#b8c8f0') : C('#e0e8ff'), rr(14, 28), 0, 0.02); } }
+  cloudPts = CL.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: CLOUDA }, summerVis));
+  // a faint rainbow after the shower, opposite the last of the sunset
+  const rbAz = sunAz - 0.5, rc = V3(Math.cos(rbAz) * 80, -14, Math.sin(rbAz) * 80), side = V3(-Math.sin(rbAz), 0, Math.cos(rbAz));
+  const RBC = ['#ff4a4a', '#ff9a3a', '#ffe04a', '#5ae05a', '#4aa8ff', '#6a6aff', '#b05aff'].map(C);
+  for (let b = 0; b < 7; b++) for (let i = 0; i < 300; i++) { const a = rnd() * Math.PI, r = 44 - b * 1.1 + rr(-0.5, 0.5); RB.add(rc.x + side.x * Math.cos(a) * r, rc.y + Math.sin(a) * r, rc.z + side.z * Math.cos(a) * r, 0, 0, 0, 1, RBC[b], rr(1.6, 2.6), 0, 0.026 * Math.sin(a) ** 0.5); }
+  rainbowPts = RB.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: RBOW }, summerVis));
+  seed = s0;
+}
+// mist drifting low over the water
+const MIST = { k: 0.6, after: 0 }, MISTU = { value: 0 };
+let mistPts;
+{
+  const n = isMobile ? 50 : 170, pos = [], misc = [];
+  for (let i = 0; i < n; i++) { const [x, z] = pondPt(rnd() * TAU, Math.sqrt(rnd()) * 1.15); pos.push(x, WL + rr(0.04, 0.4), z); misc.push(rr(0.6, 1.2), rnd(), 0, rr(0.008, 0.018)); }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('aMisc', new THREE.Float32BufferAttribute(misc, 4));
+  mistPts = new THREE.Points(G, new THREE.ShaderMaterial({ uniforms: { uTime: U.uTime, uScale: U.uScale, uIntro: U.uIntro, uMist: MISTU }, vertexShader: `
+uniform float uTime, uScale, uIntro, uMist; attribute vec4 aMisc; varying vec3 vColor; varying float vAlpha;
+void main(){
+  float r = aMisc.y; vec3 p = position;
+  p.x += sin(uTime*0.05 + r*20.0)*0.6; p.z += cos(uTime*0.043 + r*13.0)*0.6; p.y += 0.06*sin(uTime*0.2 + r*9.0) + uMist*0.0;
+  vec4 mv = modelViewMatrix*vec4(p, 1.0);
+  float sz = aMisc.x*uScale/-mv.z;
+  vAlpha = aMisc.w*uMist*(0.6 + 0.4*sin(uTime*0.3 + r*30.0))*smoothstep(0.6, 1.0, uIntro)*smoothstep(1.5, 5.0, -mv.z);
+  gl_PointSize = clamp(sz, 1.0, ${isMobile ? 80 : 140}.0);
+  vColor = vec3(0.72, 0.92, 0.95);
+  gl_Position = projectionMatrix*mv;
+}`, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  mistPts.frustumCulled = false; mistPts.visible = false; scene.add(mistPts);
+}
+// the water surface: teal points with drifting gold glints and a moon path; ripples and raindrop rings run in the shader
 let waterPts;
 {
-  const sp = isMobile ? 0.1 : 0.072, pos = [], col = [], misc = [], WC = [C('#3ac8c8'), C('#4ad8c8'), C('#2ab0c0'), C('#5ae0d0'), C('#38b8d8')];
+  const sp = isMobile ? 0.095 : 0.068, pos = [], col = [], misc = [], WC = [C('#3ad0d0'), C('#4ae0d0'), C('#2ab8c8'), C('#5ae8d8'), C('#38c0e0')];
   const ext = POND.a * 1.2;
   for (let x = POND.x - ext; x < POND.x + ext; x += sp) for (let z = POND.z - ext; z < POND.z + ext; z += sp) {
     const px = x + rr(-0.4, 0.4) * sp, pz = z + rr(-0.4, 0.4) * sp, q = pondQ(px, pz); if (q > 0.995) continue;
-    const c = q > 0.93 && rnd() < 0.5 ? C('#8ad8c8') : pick(WC);
-    pos.push(px, WL, pz); col.push(c.r, c.g, c.b); misc.push(rr(0.05, 0.075), rnd(), 0, 0.17 + 0.1 * smooth(0.85, 1, q));
+    const c = q > 0.93 && rnd() < 0.5 ? C('#9ae8d8') : pick(WC);
+    pos.push(px, WL, pz); col.push(c.r, c.g, c.b); misc.push(rr(0.05, 0.075), rnd(), 0, 0.2 + 0.08 * smooth(0.85, 1, q));
   }
-  for (let i = 0; i < Math.round(520 * LQ); i++) { const [x, z] = pondPt(rnd() * TAU, Math.sqrt(rnd()) * 0.97), c = rnd() < 0.75 ? C('#ffe08a') : C('#ffffff'); pos.push(x, WL + 0.01, z); col.push(c.r, c.g, c.b); misc.push(rr(0.04, 0.08), rnd(), 1, rr(0.6, 1)); }
+  // a soft teal glow under the surface points, so the pond reads even from far away
+  for (let i = 0; i < Math.round(520 * LQ) + 120; i++) { const [x, z] = pondPt(rnd() * TAU, Math.sqrt(rnd()) * 0.95), c = rnd() < 0.6 ? C('#2ab8b8') : C('#3ac8c0'); pos.push(x, WL - 0.01, z); col.push(c.r, c.g, c.b); misc.push(rr(0.28, 0.4), rnd(), 0, 0.055); }
+  // a glowing shoreline so the edge of the pond reads from anywhere
+  for (let i = 0; i < Math.round(1400 * LQ); i++) { const [x, z] = pondPt(rnd() * TAU, rr(0.975, 1.0)), c = rnd() < 0.7 ? C('#a8f4e4') : C('#e0fff4'); pos.push(x, WL + 0.005, z); col.push(c.r, c.g, c.b); misc.push(rr(0.03, 0.045), rnd(), 0, 0.32); }
+  for (let i = 0; i < Math.round(640 * LQ); i++) { const [x, z] = pondPt(rnd() * TAU, Math.sqrt(rnd()) * 0.97), c = rnd() < 0.75 ? C('#ffe08a') : C('#ffffff'); pos.push(x, WL + 0.01, z); col.push(c.r, c.g, c.b); misc.push(rr(0.04, 0.08), rnd(), 1, rr(0.6, 1)); }
   const G = new THREE.BufferGeometry();
   G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3)); G.setAttribute('aMisc', new THREE.Float32BufferAttribute(misc, 4));
-  waterPts = new THREE.Points(G, mat(WATER_VS, { uRain: RAINU, uRip: { value: RIP } }, summerVis)); waterPts.frustumCulled = false; scene.add(waterPts);
+  waterPts = new THREE.Points(G, mat(WATER_VS, { uRain: RAINU, uRip: { value: RIP }, uMoon: MOONU }, summerVis)); waterPts.frustumCulled = false; scene.add(waterPts);
 }
 // koi and goldfish: orange, gold, red-orange and pale peach – all from the same warm family
 const FISH = [];
@@ -1807,12 +1970,12 @@ function splashAt(x, z, k = 1) {
 // which puppy states may happen in (or on the way through) the pond; anything else first paddles back to the bank
 const WATER_OK = new Set(['swimGo', 'swim', 'dive', 'swimOut', 'wade', 'fetch', 'catch', 'pickup', 'carry', 'keep', 'goto', 'chaseG', 'watch', 'alert', 'barkAt', 'approach', 'drinkGo', 'drink', 'watchFishGo', 'watchFish']);
 const pupInPond = () => world === 'summer' && sMix > 0.5 && pondQ(pup.x, pup.z) < 0.98;
-const SUMMER_GROUP = [summerPts, lilyPts, waterPts], FALL_GROUP = [fallStaticPts, berryPts, pilePts];
+const SUMMER_GROUP = [summerPts, lilyPts, waterPts, summerSkyPts], FALL_GROUP = [fallStaticPts, berryPts, pilePts];
 for (const p of [...SUMMER_GROUP, ...FALL_GROUP]) p.visible = false;
 seed = SEED_S;
 function updateSeasons(dt) {
   if (summerVis.value > 0.01 && world === 'summer') LILY.value = Math.min(1, LILY.value + dt / 1100);
-  updateFish(dt); updateTadpoles(dt); updateLeaves(dt); updateWeather(dt);
+  updateFish(dt); updateTadpoles(dt); updateLeaves(dt); updateWeather(dt); updateSummerLife(dt, T);
 }
 
 // ───────────────────────── the puppy
@@ -1922,9 +2085,9 @@ for (const [x, y, z, b, s2] of [[0, 0.44, 0.12, BI.chest, 0.55], [0, 0.44, -0.18
   seed = s0;
 }
 const pupMat = new THREE.ShaderMaterial({
-  uniforms: { ...U, uVis: ONE, uB: { value: bones.map(() => new THREE.Matrix4()) }, uPant: { value: 0 }, uXmas: xmasVis, uWLv: WLU },
+  uniforms: { ...U, uVis: ONE, uB: { value: bones.map(() => new THREE.Matrix4()) }, uPant: { value: 0 }, uXmas: xmasVis, uWLv: WLU, uWet: WETU },
   vertexShader: `
-uniform mat4 uB[${NB}]; uniform float uTime, uScale, uIntro, uPant, uXmas;
+uniform mat4 uB[${NB}]; uniform float uTime, uScale, uIntro, uPant, uXmas, uWet;
 ${UW_GLSL}
 attribute vec3 aLB; attribute vec4 aSk; attribute vec3 aColor; attribute vec2 aSz;
 varying vec3 vColor; varying float vAlpha;
@@ -1935,7 +2098,7 @@ void main(){
   vec3 p = mix(wb, wa, aSk.z);
   float r = aSk.w, alpha = aSz.y;
   if(alpha < -1.5){ alpha = (-alpha - 2.0)*uXmas; } else if(alpha < 0.0){ alpha = -alpha*uPant; p.y -= uPant*0.035; }
-  p += 0.006*vec3(sin(uTime*6.0+r*80.0), sin(uTime*5.3+r*60.0), cos(uTime*6.7+r*70.0));
+  p += 0.006*(1.0 - 0.7*uWet)*vec3(sin(uTime*6.0+r*80.0), sin(uTime*5.3+r*60.0), cos(uTime*6.7+r*70.0));
   float e = introE(r*0.5+0.5);
   p = mix(p + introScatter(r)*0.6, p, e);
   vec4 mv = viewMatrix*vec4(p,1.0);
@@ -1943,7 +2106,7 @@ void main(){
   float uw = underW(p);
   vAlpha = alpha*clamp(sz/1.6,0.45,1.0)*(1.0 + 0.9*smoothstep(4.0, 14.0, -mv.z))*(0.85+0.15*sin(uTime*3.0+r*40.0))*e*(1.0 - 0.45*uw);
   gl_PointSize = clamp(sz, 1.3, aSz.x > 0.1 ? 160.0 : 22.0);
-  vColor = mix(aColor, aColor*vec3(0.5, 0.85, 0.95), uw*0.7);
+  vColor = mix(aColor, aColor*vec3(0.5, 0.85, 0.95), uw*0.7)*mix(vec3(1.0), vec3(0.64, 0.56, 0.48), uWet);
   gl_Position = projectionMatrix*mv;
 }`, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
 });
@@ -2645,7 +2808,7 @@ function updatePuppy(dt, t) {
   hd.getWorldPosition(_w);
   const vy = (_w.y - pup.lastY) / Math.max(dt, 1e-3); pup.lastAy = clamp((vy - pup.lastVy) / Math.max(dt, 1e-3), -200, 200); pup.lastY = _w.y; pup.lastVy = vy;
   // tongue out only after a few seconds of hard running; it goes back in soon after resting
-  pup.pant = clamp(pup.pant + (v > 2.2 ? dt * 0.22 : -dt * (pup.state === 'fireRest' ? 0.02 : 0.12)), 0, 1);
+  pup.pant = clamp(pup.pant + (v > 2.2 ? dt * 0.22 : -dt * (pup.state === 'fireRest' ? 0.02 : world === 'summer' && sMix > 0.5 && pup.wetT <= 0 && pup.state !== 'shade' && pup.state !== 'cool' && !SHELTER_ST.has(pup.state) ? -0.03 : pup.state === 'shade' || pup.state === 'cool' ? 0.2 : 0.12)), 0, 1);
   const mouthBusy = P.sniff > 0.4 || pup.held || P.chew > 0.3 || P.nx > 0.6 || pup.state === 'sleepy' || pup.state === 'tentRest' || pup.state === 'alert' || pup.state === 'stalkB';
   pupMat.uniforms.uPant.value = lerp(pupMat.uniforms.uPant.value, smooth(0.55, 0.85, pup.pant) * (mouthBusy ? 0 : 1), 1 - Math.exp(-dt * 4));
   // pushers that part the flowers
@@ -2856,7 +3019,7 @@ const headPos = (H, out) => { const i = cellAt(H.rx, H.rz), s = H.fl * H.H; retu
 const _hp = V3();
 function findBf() { let best = null, bd = 6; for (const b of BFS) { const d = Math.hypot(b.x - pup.x, b.z - pup.z); if (b.state === 'fly' && d < bd && b.y - groundY(b.x, b.z) < 1.6) { bd = d; best = b; } } if (best) pup.bf = best; return best; }
 function updateButterflies(dt, t) {
-  const vis = Math.max(springVis.value, summerVis.value * (1 - 0.8 * RAINU.value)), BH = world === 'summer' ? SUM_HEADS : HEADS;
+  const vis = springVis.value, BH = HEADS;
   for (const b of BFS) {
     b.c.pts.visible = vis > 0.01; if (vis <= 0.01) continue;
     b.t += dt; let ang;
@@ -3646,8 +3809,9 @@ function updateVisitors(dt, t) {
   noticeVisitors(dt);
   if (T > VIS.next && !trans) {
     const n = guestCount();
-    if (n < 2 && (n === 0 || rnd() < 0.45)) { const pool = GUEST_KINDS[world].filter(k => !guestOn(k)); if (pool.length) spawnGuest(pick(pool)); VIS.next = T + rr(28, 50); }
-    else VIS.next = T + rr(12, 22);
+    const sm = world === 'summer';
+    if (n < 2 && (n === 0 || rnd() < (sm ? 0.7 : 0.45))) { const pool = GUEST_KINDS[world].filter(k => !guestOn(k)); if (pool.length) spawnGuest(sm ? summerPick(pool) : pick(pool)); VIS.next = T + (sm ? rr(16, 28) : rr(28, 50)); }
+    else VIS.next = T + (sm ? rr(8, 14) : rr(12, 22));
   }
 }
 
@@ -3714,10 +3878,10 @@ Object.assign(STATES, {
   treeBark: { label: 'barking up the tree at the squirrel!', enter() { pup.dur = rr(3, 4.5); pup.barkT = 0.3; const Tr = pup.tree; if (Tr) pup.h = Math.atan2(Tr.x - pup.x, Tr.z - pup.z); }, des(d) { d.rear = 1; d.hx = -0.5; d.tail = 0.9; d.wag = 0.5; d.wagF = 7; } },
 });
 for (const s of ['swim', 'wade', 'drink', 'watchFish']) FREE.add(s);
-STATES.sniff.label = () => isWinter() ? 'sniffing the snow' : world === 'fall' ? pick(['sniffing the fallen leaves', 'nose deep in the leaf litter', 'sniffing for acorns']) : world === 'summer' ? pick(['sniffing the clover', 'sniffing along the pond bank', 'sniffing the summer flowers']) : 'sniffing the flowers';
+STATES.sniff.label = () => isWinter() ? 'sniffing the snow' : world === 'fall' ? pick(['sniffing the fallen leaves', 'nose deep in the leaf litter', 'sniffing for acorns']) : world === 'summer' ? pick(['sniffing the clover', 'sniffing along the pond bank', 'sniffing the wild mint']) : 'sniffing the flowers';
 STATES.roll.label = () => isWinter() ? 'rolling in the snow' : world === 'fall' ? 'rolling in the crunchy leaves' : world === 'summer' ? 'rolling in the soft clover' : 'rolling in the flowers';
 STATES.shake.label = () => isWinter() ? 'shaking off the snow' : pup.wetT > 0 ? (pup.wetSrc === 'rain' ? 'shaking off the raindrops' : 'shaking off the pond water — splash!') : world === 'fall' ? 'shaking off the leaves' : world === 'summer' ? 'shaking off the grass seeds' : 'shaking off the petals';
-const W_SUMMER = [['run', 1.6], ['trot', 2], ['walk', 1.8], ['sniff', 1.6], ['idle', 1.2], ['sit', 0.8], ['bow', 0.6], ['roll', 0.5], ['stalk', 0.8], ['scratch', 0.4], ['chaseBf', 0.8], ['swimGo', 1.8], ['wade', 1.2], ['drinkGo', 0.8], ['watchFishGo', 1.2], ['chaseDf', 1.2]];
+const W_SUMMER = [['run', 1.6], ['trot', 2], ['walk', 1.8], ['sniff', 1.6], ['idle', 1.2], ['sit', 0.8], ['bow', 0.6], ['roll', 0.5], ['stalk', 0.8], ['scratch', 0.4], ['shadeGo', 1.4], ['coolGo', 0.7], ['swimGo', 1.8], ['wade', 1.2], ['drinkGo', 0.8], ['watchFishGo', 1.2], ['chaseDf', 1.2]];
 const W_FALL = [['run', 2], ['trot', 2.2], ['walk', 1.8], ['sniff', 1.8], ['idle', 1], ['sit', 0.8], ['bow', 0.7], ['roll', 0.9], ['stalk', 0.6], ['scratch', 0.4], ['pileGo', 2], ['berryGo', 1.4], ['leafChase', 1.4]];
 function seasonOk(s) {
   switch (s) {
@@ -3726,6 +3890,7 @@ function seasonOk(s) {
     case 'berryGo': return !!pickBerry();
     case 'leafChase': return findLeaf() >= 0;
     case 'swimGo': case 'wade': case 'drinkGo': case 'watchFishGo': return sMix > 0.5 && !rainy();
+    case 'shadeGo': case 'coolGo': return sMix > 0.5 && !rainy() && pup.pant > 0.25;
   }
   return true;
 }
@@ -3752,6 +3917,10 @@ function seasonNext(p) {
     case 'leafChase': return pick(['bow', 'sniff', 'trot']);
     case 'snapLeaf': return pick(['wiggle', 'bow', 'trot', 'leafChase']);
     case 'sqTreeGo': return 'treeBark';
+    case 'shadeGo': return 'shade';
+    case 'shade': return rainy() ? 'shelterGo' : pick(['sit', 'idle', 'trot', 'drinkGo']);
+    case 'coolGo': return 'cool';
+    case 'cool': return pick(['roll', 'sit', 'trot', 'watchFishGo']);
   }
   if (rainy() && nearestShelter() && rnd() < 0.85) return 'shelterGo';
   return null;
@@ -3929,7 +4098,8 @@ function dfGeo(col) {
 }
 function axoGeo() {
   const B = new CB(), PK = [C('#ffb8cc'), C('#ffc4d6'), C('#ffa8c0'), C('#ffd0de')], GILL = [C('#ff5a8a'), C('#ff4a7a'), C('#ff7aa2')], pk = () => pick(PK), LIP = C('#ff8aa8');
-  B.ell(0, 0.042, -0.01, 0.042, 0.032, 0.115, 560, 0, pk, 0.0105, 0.42);
+  B.ell(0, 0.042, -0.01, 0.042, 0.032, 0.115, 560, 0, pk, 0.0105, 0.5);
+  for (let k = 0; k < 7; k++) B.add(0, 0.045, 0.12 - k * 0.07, C('#ffb0c8'), k < 2 ? 1 : 0, 0.09, 0.07); // a soft pink glow so it shows through the water
   B.ell(0, 0.046, 0.135, 0.052, 0.032, 0.05, 340, 1, pk, 0.0105, 0.44);
   for (let k = 0; k < 26; k++) { const a = rr(-1.1, 1.1); B.add(Math.sin(a) * 0.045, 0.036, 0.135 + Math.cos(a) * 0.045, LIP, 1, 0.007, 0.6); } // the axolotl smile
   for (const sx of [1, -1]) {
@@ -4067,7 +4237,7 @@ function updateFrog(dt, t) {
 }
 function frogReact(r) {
   const sp = FROG.spot || {}, where = sp.pad ? 'on the lily pad' : sp.stone ? 'on the stone' : 'on the bank';
-  if (r < 0.4) { pup.tiltT = 1.6; return setState('watch', { focus: frogFocus, label: 'watching the little frog ' + where, dur: rr(6, 9), sit: true, kind: 'frog' }); }
+  if (r < 0.25) { pup.tiltT = 1.6; return setState('watch', { focus: frogFocus, label: 'watching the little frog ' + where, dur: rr(6, 9), sit: true, kind: 'frog' }); }
   if (r < 0.75 && sp.bank) return setState('approach', { track: () => approachPoint(frogFocus(), 1.1), valid: () => FROG.active && FROG.mode === 'sit', stop: 1.25, spd: 0.3, crouch: 1, focus: frogFocus, label: 'sneaking up on the frog…', after: { s: 'leap', o: { at: frogFocus, label: 'frog pounce!' } } });
   if (r < 0.75) return setState('approach', { track: () => bankPoint(FROG.x, FROG.z, 1.1), valid: () => FROG.active, stop: 0.6, spd: 0.6, focus: frogFocus, label: 'tiptoeing to the edge for a closer look', after: { s: 'watch', o: { focus: frogFocus, label: 'nose to nose with a frog ' + where, dur: rr(4, 6), sit: false, kind: 'frog' } } });
   return setState('alert', { focus: frogFocus, label: 'ribbit? — a frog!', after: { s: 'barkAt', o: { focus: frogFocus, label: 'woof! at the frog' } } });
@@ -4265,7 +4435,7 @@ function axoReact(W, r) {
 }
 const AXO_W = makeWalker('axolotl', { geos: [axoGeo()], rig: { head: [0, 0.046, 0.1], ear: [0, 0.062, 0.115], hip: [0.035, 0.07, 0.035, -0.075], knee: [0.015, 0.015], tail: [0, 0.042, -0.1] }, headPt: [0, 0.05, 0.15], nosePt: [0, 0.04, 0.185],
   stride: 0.09, legA: 0.6, kneeA: 0.4, bobA: 0.002, trotV: 0.3, boundV: 9, boundLift: 0, boundPitch: 0, turn: 2.5, acc: 1.5, dec: 2, rad: 0.12, arrive: 0.15, arriveR: 0.06, footX: 0.05, printR: 0.02, printA: 0.1,
-  yawMax: 0.6, headRate: 5, tailF: 2.2, tailSway: 0.2, hp0: 0, tail0: 0, stay: [60, 90], noticeD: 4.5, inward: [0, 0], enterSpd: 0.15, aquatic: 1,
+  yawMax: 0.6, headRate: 5, tailF: 2.2, tailSway: 0.2, hp0: 0, tail0: 0, stay: [70, 105], noticeD: 5.5, inward: [0, 0], enterSpd: 0.15, aquatic: 1,
   spawn(W) { const [x, z] = pondPt(rnd() * TAU, rr(0.15, 0.5)); Object.assign(W, { x, z, y: surfY(x, z), goal: null, mode: 'rest', mt: 0, dur: rr(3, 6), h: rnd() * TAU, basked: false }); },
   think: axoThink, react: axoReact, onBark: (W, d) => { if (d < 6 && !W.leaving) axoFlee(W); } });
 
@@ -4530,6 +4700,7 @@ function seasonWorldChange(w, from) {
   for (const ty of toys) if ((ty.state === 'float' || ty.state === 'sink') && !ty.fade) ty.fade = 1e-3;
   for (const b of BFS) if (b.state === 'rest' || b.state === 'land') { b.state = 'fly'; b.retarget = 0; }
   if (w === 'fall') FALL.gustT = rr(3, 7);
+  if (w === 'summer') { SDECK = []; SL.after = 0; }
   if (w !== 'summer' && w !== 'fall') pup.wetT = 0;
 }
 // birds of the pond and of the autumn wood, and a brown deer for the fall
@@ -4551,6 +4722,162 @@ function seasonBirdSpots(spots) {
   for (let k = 0; k < 3; k++) { const [x, z] = randIn(2); if (okSpot(x, z, 1)) spots.push({ p: V3(x, surfY(x, z), z) }); }
 }
 seed = SEED_S2;
+
+// ───────────────────────── summer night life: fireflies over the water, moths, drifting fluff, lightning, rainbow, wet paws
+const SEED_S3 = seed; seed = 9090;
+// a second swarm of fireflies that only comes out in summer: low over the grass and the pond, blinking in slow waves, mirrored in the water
+const SFF_N = isMobile ? 110 : 220, SFF = dynPoints(SFF_N * 3, 40), sffP = new Float32Array(SFF_N * 3), sffV = new Float32Array(SFF_N * 3), sffPh = new Float32Array(SFF_N);
+{
+  const FC = [C('#e8ff90'), C('#fff4a0'), C('#c8ff80'), C('#f0ffb0'), C('#ffe890')];
+  for (let i = 0; i < SFF_N; i++) {
+    let x, z, y;
+    if (i % 9 < 5) { [x, z] = pondPt(rnd() * TAU, rr(0.1, 1.5)); y = WL + rr(0.15, 1.3); } else { [x, z] = randIn(1); y = sumY(x, z) + rr(0.2, 1.8); }
+    sffP.set([x, y, z], i * 3); sffPh[i] = rnd() * 100;
+    const c = pick(FC); for (let k = 0; k < 3; k++) SFF.col.set([c.r, c.g, c.b], (i * 3 + k) * 3);
+  }
+  SFF.flush(true); SFF.P.visible = false;
+}
+function updateSummerFireflies(dt, t) {
+  const vis = summerVis.value; SFF.P.visible = vis > 0.01; if (!SFF.P.visible) return;
+  const bright = vis * U.uIntro.value * (1 - 0.8 * RAINU.value), swell = 0.65 + 0.35 * Math.sin(t * 0.13);
+  for (let i = 0; i < SFF_N; i++) {
+    const i3 = i * 3, ph = sffPh[i];
+    let x = sffP[i3], y = sffP[i3 + 1], z = sffP[i3 + 2], vx = sffV[i3], vy = sffV[i3 + 1], vz = sffV[i3 + 2];
+    vx += (0.32 * Math.sin(z * 0.8 + t * 0.3 + ph) + windX * windS * 0.15 - vx) * dt * 0.8;
+    vy += (0.2 * Math.sin(x * 0.6 - t * 0.4 + ph * 3) - vy) * dt * 0.8;
+    vz += (0.32 * Math.cos(x * 0.7 + t * 0.26 + ph * 1.7) + windZ * windS * 0.15 - vz) * dt * 0.8;
+    const g = topY(x, z); if (y < g + 0.12) vy += (g + 0.12 - y) * dt * 4; if (y > g + 1.9) vy -= (y - g - 1.9) * dt * 2;
+    const r = Math.hypot(x, z); if (r > R * 0.9) { vx -= x / r * dt; vz -= z / r * dt; }
+    const dx = x - pup.x, dz = z - pup.z, d2 = dx * dx + dz * dz; if (d2 < 1.2) { const d = Math.sqrt(d2) + 0.01; vx += dx / d * dt * 1.5; vz += dz / d * dt * 1.5; vy += dt * 0.6; }
+    x += vx * dt; y += vy * dt; z += vz * dt;
+    sffP[i3] = x; sffP[i3 + 1] = y; sffP[i3 + 2] = z; sffV[i3] = vx; sffV[i3 + 1] = vy; sffV[i3 + 2] = vz;
+    // waves of blinking roll outward from the pond
+    const dc = Math.hypot(x - POND.x, z - POND.z), b = (0.06 + 0.94 * Math.pow(Math.max(0, Math.sin(t * 0.95 - dc * 0.55 + (ph % 1) * 0.9)), 6)) * bright * swell;
+    const j = i * 3, P = SFF.pos, S = SFF.sz;
+    P[j * 3] = P[j * 3 + 3] = x; P[j * 3 + 1] = P[j * 3 + 4] = y; P[j * 3 + 2] = P[j * 3 + 5] = z;
+    S[j * 2] = 0.08; S[j * 2 + 1] = b; S[j * 2 + 2] = 0.26; S[j * 2 + 3] = 0.16 * b;
+    const overW = sMix > 0.5 && y > WL && pondQ(x, z) < 0.97;
+    P[j * 3 + 6] = x; P[j * 3 + 7] = 2 * WL - y; P[j * 3 + 8] = z; S[j * 2 + 4] = 0.09; S[j * 2 + 5] = overW ? 0.38 * b * (1 - 0.7 * RAINU.value) * Math.exp(-(y - WL) * 0.6) : 0;
+  }
+  SFF.flush();
+}
+// pale moths circling the lotus and the open water lilies
+const NMOTH = isMobile ? 3 : 5, MP = 26, MOTH = dynPoints(NMOTH * MP, 20), mothS = [], MOTHL = [];
+{
+  const MC = [C('#f4ecd8'), C('#e8dcc0'), C('#fff8e8')];
+  for (let k = 0; k < 6; k++) MOTHL.push([0, 0, (k - 2.5) * 0.005, 0, 0.014]); // body
+  for (const sd of [1, -1]) for (let k = 0; k < 10; k++) { const u = 0.007 + (k % 5) * 0.0055, w = (k < 5 ? 0.004 : -0.006); MOTHL.push([sd * u, sd, w, u, 0.016]); }
+  for (let m = 0; m < NMOTH; m++) {
+    mothS.push({ home: null, a: rnd() * TAU, r: rr(0.12, 0.28), h: 0, x: 0, y: 0, z: 0, swapT: rr(6, 16), rest: 0, ph: rnd() * 10 });
+    for (let k = 0; k < MP; k++) { const c = pick(MC); MOTH.col.set([c.r, c.g, c.b], (m * MP + k) * 3); }
+  }
+  MOTH.flush(true); MOTH.P.visible = false;
+}
+const mothLights = () => { const L = LOTUS.slice(); for (const o of PADS) if (o.flower !== undefined && LILY.value > o.flower + 0.1) L.push({ x: o.x, y: WL + 0.05, z: o.z }); return L; };
+function updateMoths(dt, t) {
+  const vis = summerVis.value * (1 - 0.85 * RAINU.value); MOTH.P.visible = vis > 0.01 && LOTUS.length > 0; if (!MOTH.P.visible) return;
+  const L = mothLights();
+  for (let m = 0; m < NMOTH; m++) {
+    const M = mothS[m];
+    if (!M.home || (M.swapT -= dt) < 0) { M.home = pick(L); M.swapT = rr(8, 20); M.rest = 0; }
+    if (Math.hypot(M.x - pup.nose.x, M.z - pup.nose.z) < 0.6 && M.swapT > 1) { M.home = pick(L); M.swapT = rr(8, 20); M.rest = 0; }
+    let tx, ty, tz, flap;
+    if (M.rest > 0) { M.rest -= dt; tx = M.home.x; ty = M.home.y + 0.02; tz = M.home.z; flap = 0.6 + 0.4 * Math.sin(t * 2 + m); }
+    else {
+      M.a += dt * (2.6 + 0.8 * Math.sin(t * 0.7 + M.ph)) * (m % 2 ? 1 : -1);
+      const r = M.r * (1 + 0.35 * Math.sin(t * 1.9 + M.ph));
+      tx = M.home.x + Math.cos(M.a) * r + gauss() * 0.01; tz = M.home.z + Math.sin(M.a) * r + gauss() * 0.01; ty = M.home.y + 0.1 + 0.1 * Math.sin(t * 1.7 + M.ph) + gauss() * 0.008;
+      flap = Math.sin(t * 40 + M.ph * 7);
+      if (rnd() < dt * 0.08) M.rest = rr(1.5, 3.5);
+    }
+    const k = Math.min(1, dt * 6); const nx = lerp(M.x, tx, k), nz = lerp(M.z, tz, k); if (Math.hypot(nx - M.x, nz - M.z) > 1e-4) M.h = Math.atan2(nx - M.x, nz - M.z);
+    M.x = nx; M.z = nz; M.y = lerp(M.y, ty, k); if (!M.y) M.y = ty;
+    const ch = Math.cos(M.h), sh = Math.sin(M.h);
+    for (let i = 0; i < MP; i++) {
+      const p = MOTHL[i], j = m * MP + i; let lx = p[0], ly = 0;
+      if (p[1]) { lx = p[0] * Math.cos(flap * 1.1); ly = Math.abs(p[0]) * Math.sin(flap * 1.1); }
+      MOTH.pos[j * 3] = M.x + ch * lx + sh * p[2]; MOTH.pos[j * 3 + 1] = M.y + ly; MOTH.pos[j * 3 + 2] = M.z - sh * lx + ch * p[2];
+      MOTH.sz[j * 2] = p[4]; MOTH.sz[j * 2 + 1] = 0.55 * vis;
+    }
+  }
+  MOTH.flush();
+}
+// the summer night's weather: lightning in the storm clouds, a rainbow and rising mist after the shower, drips off the leaves
+const SL = { flashT: -1, boltT: 6, after: 0, wasOn: false, fluffT: 1, printT: 0, printSd: 1, cicT: 8, choT: 20, rusT: 5 };
+const SKY0 = new THREE.Color(0x020106), SKY1 = new THREE.Color(0x020a12), SKYC = new THREE.Color();
+function lightning() { SL.flashT = 0; const d = rr(1.6, 4); setTimeout(() => thunderSnd(), d * 1000); }
+function updateSummerWeather(dt, t) {
+  const sv = summerVis.value, rain = RAINU.value;
+  renderer.setClearColor(SKYC.lerpColors(SKY0, SKY1, sv), 1);
+  SKYK.value = 1 - 0.5 * sv;
+  if (world === 'summer' && rain > 0.6 && (SL.boltT -= dt) < 0) { SL.boltT = rr(9, 24); lightning(); }
+  let f = 0;
+  if (SL.flashT >= 0) { SL.flashT += dt; const s = SL.flashT; f = Math.exp(-s * 10) + (s > 0.16 ? 0.7 * Math.exp(-(s - 0.16) * 12) : 0) + (s > 0.4 ? 0.35 * Math.exp(-(s - 0.4) * 9) : 0); if (s > 1.5) SL.flashT = -1; }
+  FLASH.value = f; CLOUDA.value = sv * (0.2 * rain + f * 3.5);
+  cloudPts.visible = CLOUDA.value > 0.01; renderer.toneMappingExposure += 0.3 * f * sv;
+  // when a summer shower ends: a rainbow, mist rising off the warm water, drips from the big leaves and the willow
+  if (world === 'summer' && SL.wasOn && !WX.on) SL.after = 55;
+  SL.wasOn = WX.on && world === 'summer';
+  if (SL.after > 0) SL.after = Math.max(0, SL.after - dt);
+  const ag = SL.after > 0 ? Math.min(1, (55 - SL.after) / 10, SL.after / 14) * (1 - rain) : 0;
+  RBOW.value = ag * sv; rainbowPts.visible = RBOW.value > 0.01;
+  MISTU.value = sv * (0.55 + 0.7 * Math.min(1, SL.after / 25) + 0.35 * rain); mistPts.visible = MISTU.value > 0.01;
+  if (sv > 0.5 && SL.after > 20 && rnd() < dt * 10) { const tip = rnd() < 0.5 && SHELTERS.tips ? pick(SHELTERS.tips) : pick(WILLOW.tips); if (tip) emit(tip[0], tip[1], tip[2], 0, -0.1, 0, pick(WATERC), 0.022, 1.4, 2, 0.75); }
+}
+// cattail and dandelion fluff drifting on the warm air, and wet paw prints that dry and fade
+function updateSummerBits(dt, t) {
+  if (summerVis.value < 0.5 || world !== 'summer') return;
+  if ((SL.fluffT -= dt) < 0 && RAINU.value < 0.3) {
+    SL.fluffT = rr(0.25, 0.7) * (isMobile ? 1.6 : 1);
+    let x, y, z;
+    if (rnd() < 0.35 && REEDS.length) { const Rd = pick(REEDS); x = Rd.x; y = Rd.y; z = Rd.z; }
+    else { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 6; x = controls.target.x + Math.cos(a) * r; z = controls.target.z + Math.sin(a) * r; if (!inside(x, z)) return; y = topY(x, z) + rr(0.3, 1.8); }
+    emit(x, y, z, gauss() * 0.1, rr(0.02, 0.1), gauss() * 0.1, rnd() < 0.8 ? C('#fffaf0') : C('#f0e8d0'), rr(0.018, 0.026), rr(7, 12), 7, 0.6);
+  }
+  const wetPaws = pup.wetT > 1.5 && pup.wetSrc === 'pond' && !(sMix > 0.5 && pondQ(pup.x, pup.z) < 1.02) && pup.v > 0.25 && !pup.air;
+  if (wetPaws && (SL.printT -= dt * Math.min(pup.v, 2.5)) < 0) {
+    SL.printT = 0.2; SL.printSd = -SL.printSd;
+    const fx = Math.sin(pup.h), fz = Math.cos(pup.h), rx = fz, rz = -fx, x = pup.x + rx * 0.07 * SL.printSd + fx * 0.1, z = pup.z + rz * 0.07 * SL.printSd + fz * 0.1, y = topY(x, z) + 0.015, k = Math.min(1, pup.wetT / 8);
+    emit(x, y, z, 0, 0, 0, C('#9ae8f0'), 0.045, 6 + 4 * k, 6, 0.4 * (0.5 + 0.5 * k));
+    for (const s of [-1, 0, 1]) emit(x + fx * 0.045 + rx * s * 0.018, y, z + fz * 0.045 + rz * s * 0.018, 0, 0, 0, C('#b8f4ff'), 0.022, 6 + 4 * k, 6, 0.36 * (0.5 + 0.5 * k));
+  }
+  // wet fur looks darker and clumped
+  const wt = pup.wetSrc === 'pond' ? (pup.swim > 0.3 || pondQ(pup.x, pup.z) < 1 ? 1 : clamp(pup.wetT / 9, 0, 1)) : pup.wetSrc === 'rain' ? 0.35 : 0;
+  WETU.value += (wt - WETU.value) * Math.min(1, dt * 2);
+}
+// night sounds: cicadas swelling and fading, a frog chorus, the willow rustling in the wind
+function cicadaSnd(p, v = 1) {
+  if (!can()) return; const t = AC.currentTime, d = pan(p), N = 44, f = 4800 + Math.random() * 900;
+  for (let k = 0; k < N; k++) { const e = Math.sin(Math.PI * k / N) ** 1.5; nz(t + k * 0.06, 0.045, 'bandpass', f + Math.sin(k) * 120, 9, 0.016 * v * e, d); }
+}
+function willowRustle(v) { if (!can()) return; const t = AC.currentTime; for (let k = 0; k < 6; k++) nz(t + k * 0.13 + Math.random() * 0.05, 0.3, 'bandpass', 2600 + Math.random() * 1800, 0.7, 0.007 * v); }
+function summerAudio(dt) {
+  if (!AC || AC.state !== 'running' || !soundOn || summerVis.value < 0.5) return;
+  const rain = RAINU.value;
+  if ((SL.cicT -= dt) < 0) { SL.cicT = rr(10, 26); if (rain < 0.3) cicadaSnd(rr(-0.8, 0.8), rr(0.6, 1)); }
+  if ((SL.choT -= dt) < 0) { SL.choT = rr(18, 40) * (rain > 0.3 ? 0.5 : 1); const n = 3 + (rnd() * 5 | 0); for (let k = 0; k < n; k++) setTimeout(() => { const [x, z] = pondPt(rnd() * TAU, rr(0.95, 1.15)); croakSnd(x, z, 0.35); }, k * rr(180, 520)); }
+  if ((SL.rusT -= dt) < 0) { SL.rusT = rr(6, 14); const d = Math.hypot(camera.position.x - WILLOW.x, camera.position.z - WILLOW.z); if (windS > 0.25) willowRustle(clamp(10 / d, 0.3, 1) * Math.min(1, windS * 1.5)); }
+}
+// guests: every summer visitor takes a turn, and the axolotl turns up more often than the rest
+let SDECK = [];
+function summerPick(pool) {
+  if (!SDECK.length) { SDECK = ['axolotl', 'frog', 'ducks', 'egrets', 'axolotl', 'crane', 'frog', 'birds', 'axolotl', 'rabbit', 'ducks', 'crane', 'egrets', 'axolotl']; for (let i = SDECK.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [SDECK[i], SDECK[j]] = [SDECK[j], SDECK[i]]; } if (SDECK[0] !== 'axolotl') SDECK.unshift('axolotl'); }
+  for (let i = 0; i < SDECK.length; i++) if (pool.includes(SDECK[i])) return SDECK.splice(i, 1)[0];
+  return pick(pool);
+}
+// the puppy on a warm night: shade under the willow, belly-down on the cool moss
+Object.assign(STATES, {
+  shadeGo: { move: 1, label: () => pick(['too warm — off to the willow’s shade', 'heading for the cool shade of the willow']), enter() { const S = WILLOW.shade; if (!S) { pup.dur = 0; return; } pup.tx = S.x; pup.tz = S.z; pup.spd = 1.0; pup.dur = 14; }, des(d) { d.tail = 0.5; d.wag = 0.3; } },
+  shade: { label: () => pick(['lying in the willow’s cool shade', 'panting softly in the shade', 'resting under the trailing willow', 'cooling off under the willow']), enter() { pup.dur = rr(9, 15); pup.shH = WILLOW.shade ? WILLOW.shade.h : pup.h; }, des(d) { d.lie = 1; d.nx = pup.t > 4 ? 0.25 : 0; d.tail = 0.15; d.wag = 0.15; d.wagF = 2; } },
+  coolGo: { move: 1, label: 'looking for a cool spot', enter() { const M = WILLOW.moss; if (!M) { pup.dur = 0; return; } pup.tx = M.x; pup.tz = M.z; pup.spd = 0.9; pup.dur = 12; }, des(d) { d.tail = 0.4; d.wag = 0.3; } },
+  cool: { label: () => pick(['belly-down on the cool moss', 'sprawled on the soft, cool moss', 'stretched out on the moss']), enter() { pup.dur = rr(7, 11); }, des(d) { d.lie = 1; d.nx = 0.3; d.tail = 0.2; d.wag = 0.1; d.wagF = 2; } },
+});
+for (const s of ['shade', 'cool']) FREE.add(s);
+function updateSummerLife(dt, t) {
+  updateSummerFireflies(dt, t); updateMoths(dt, t); updateSummerWeather(dt, t); updateSummerBits(dt, t); summerAudio(dt);
+  if (pup.state === 'shade' && pup.t < 1.2 && pup.shH !== undefined) pup.h += clamp(wrapA(pup.shH - pup.h), -1, 1) * dt * 2.5;
+}
+seed = SEED_S3;
 
 // ───────────────────────── wind field + snow dents
 const fbx = new Float32Array(FNN), fbz = new Float32Array(FNN), fvx = new Float32Array(FNN), fvz = new Float32Array(FNN), fdist = new Float32Array(FNN), fnz = new Float32Array(FNN);
@@ -4627,6 +4954,8 @@ function updateFX(dt, t) {
     else if (k === 1) { vy += (0.12 - vy) * dt * 2; vx *= 1 - dt * 2; vz *= 1 - dt * 2; }
     else if (k === 2) { vy -= 4.5 * dt; vx *= 1 - dt * 0.8; vz *= 1 - dt * 0.8; }
     else if (k === 4) { vy += (-0.7 - vy) * dt * 1.6; vx = vx * (1 - dt * 2.5) + windX * windS * dt * 0.6; vz = vz * (1 - dt * 2.5) + windZ * windS * dt * 0.6; }
+    else if (k === 6) { vx = vy = vz = 0; }
+    else if (k === 7) { vx += (windX * windS * 0.9 - vx) * dt * 0.8 + Math.sin(t * 1.3 + i) * dt * 0.25; vz += (windZ * windS * 0.9 - vz) * dt * 0.8 + Math.cos(t * 1.1 + i) * dt * 0.25; vy += (0.02 + 0.07 * Math.sin(t * 0.7 + i) - vy) * dt * 0.9; }
     else { vx *= 1 - dt * 2.5; vz *= 1 - dt * 2.5; vy = vy * (1 - dt * 2.5) + 0.15 * dt; }
     let x = FX.pos[i3] + vx * dt, y = FX.pos[i3 + 1] + vy * dt, z = FX.pos[i3 + 2] + vz * dt;
     if (k !== 3 && inside(x, z)) { const gy = topY(x, z); if (y < gy + 0.02) { y = gy + 0.02; vy = 0; vx *= 0.8; vz *= 0.8; if (k === 2 || k === 4) fxL[i] = Math.min(fxL[i], 0.4); } }
@@ -4640,7 +4969,7 @@ function updateFX(dt, t) {
 let ffTrailT = 0;
 function updateFireflies(dt, t) {
   ffTrailT += dt; const shift = ffTrailT > 1 / 30; if (shift) ffTrailT = 0;
-  const bright = U.uIntro.value * (1 - 0.45 * winterVis.value) * (1 - 0.6 * RAINU.value);
+  const bright = U.uIntro.value * (1 - 0.45 * winterVis.value) * (1 - 0.6 * RAINU.value) * (1 + 0.3 * summerVis.value);
   for (let i = 0; i < NFF; i++) {
     const i3 = i * 3, ph = ffPh[i];
     let x = ffP[i3], y = ffP[i3 + 1], z = ffP[i3 + 2], vx = ffV[i3], vy = ffV[i3 + 1], vz = ffV[i3 + 2];
@@ -4700,7 +5029,7 @@ function setWorld(w) {
   pup.swim = 0; pupDive = 0;
   setState('shake');
   pup.inTent = false;
-  VIS.next = Math.max(VIS.next, T + 14);
+  VIS.next = w === 'summer' ? T + 6 : Math.max(VIS.next, T + 14);
 }
 const W_GROUPS = () => [[SPRING_GROUP, springVis], [SUMMER_GROUP, summerVis], [FALL_GROUP, fallVis], [WINTER_GROUP, winterVis]];
 function updateWorld(dt) {
@@ -4959,7 +5288,7 @@ function seasonAudio(dt, t) {
   natS.croak -= dt; natS.drip -= dt; natS.thunder -= dt;
   if (natS.croak < 0) { natS.croak = rr(5, 14) * (rain > 0.3 ? 0.5 : 1); if (sv > 0.5 && !FROG.active) { const [x, z] = pondPt(rnd() * TAU, 1.05); croakSnd(x, z, 0.4); } }
   if (natS.drip < 0) { natS.drip = rr(0.08, 0.5) / Math.max(0.15, rain); if (rain > 0.2 && sv + fv > 0.5) dripSnd(camera.position.x + rr(-6, 6), camera.position.z + rr(-6, 6), 0.6 + rain * 0.6); }
-  if (natS.thunder < 0) { natS.thunder = rr(45, 110); if (rain > 0.75 && sv + fv > 0.5) thunderSnd(); }
+  if (natS.thunder < 0) { natS.thunder = rr(45, 110); if (rain > 0.75 && fv > 0.5) thunderSnd(); }
 }
 Object.assign(STATE_SFX, {
   pileJump: () => leafCrunch(1.5), berryEat: () => crunch(3, 0.28), dive: bubbleSnd, snapLeaf: () => leafCrunch(0.3),
@@ -4976,7 +5305,7 @@ function updateAudio(dt) {
   crackleGain.gain.setTargetAtTime(fk * 0.5, t, 0.3); rumbleGain.gain.setTargetAtTime(fk * 0.2 * (1 + fireBoost), t, 0.3);
   rustleGain.gain.setTargetAtTime(sp * clamp((pup.v - 0.3) / 2.5, 0, 1) * near(pup.x, pup.z, 6) * 0.045, t, 0.08);
   natT.bird -= dt; natT.cricket -= dt; natT.pop -= dt; natT.hoot -= dt; natT.dig -= dt;
-  if (natT.bird < 0) { natT.bird = sp > 0.5 ? rr(4, 11) : rr(14, 30); if (sp > 0.5 || (wv > 0.5 && Math.random() < 0.35)) birdsong(Math.random() * 1.6 - 0.8); }
+  if (natT.bird < 0) { const bs = sp - summerVis.value; natT.bird = bs > 0.5 ? rr(4, 11) : rr(14, 30); if (bs > 0.5 || (wv > 0.5 && Math.random() < 0.35)) birdsong(Math.random() * 1.6 - 0.8); }
   if (natT.cricket < 0) { natT.cricket = rr(0.35, 1.1); if (sp > 0.5) cricket(Math.random() * 1.4 - 0.7); }
   if (natT.pop < 0) { natT.pop = rr(0.8, 3.5); if (fk > 0.2) firePop(fk); }
   if (natT.hoot < 0) { natT.hoot = rr(45, 90); if (wv > 0.5 && !OWL.active) hoot(0.35); }
@@ -5035,15 +5364,18 @@ const SONGS = {
   ],
 };
 SONGS.summer = [
-  { name: 'Lily Pad Lullaby', bpm: 96, bar: 3, beat: 1, lead: 'marimba', alt: 'flute', comp: 'waltz', ci: 'harp', pad: 1, loops: 2,
+  { name: 'Moonlit Pond', bpm: 80, bar: 3, beat: 1, lead: 'guitar', alt: 'harp', comp: 'waltz', ci: 'guitar', pad: 1, loops: 2, lv: 0.1,
+    chords: 'F Dm Bb C F Am Bb C Dm Bb F C Bb C F F',
+    mel: 'C5/2 A4 | F5/2 E5 | D5 F5 D5 | C5/3 | A4 C5 F5 | E5/2 C5 | D5/2 Bb4 | G4/3 | A4/2 D5 | F5/2 D5 | C5 A4 F4 | G4/3 | Bb4 D5 F5 | E5/2 G4 | F4/3 | -/3' },
+  { name: 'Fireflies on the Water', bpm: 104, bar: 6, beat: 3, lead: 'harp', alt: 'guitar', comp: 'arp68', ci: 'harp', pad: 1, loops: 2, lv: 0.1,
+    chords: 'D Bm G A D Bm Em A Bm G A D',
+    mel: 'F#5/2 E5 D5/3 | B4/3 D5/3 | G5/2 F#5 E5/3 | A4/6 | F#5/2 A5 D5/3 | B4/3 A4/3 | G4/2 B4 E5/3 | C#5/6 | D5/2 F#5 B4/3 | G4/2 B4 E5/3 | E5/2 C#5 A4/3 | D5/6' },
+  { name: 'Lily Pad Lullaby', bpm: 84, bar: 3, beat: 1, lead: 'harp', alt: 'guitar', comp: 'waltz', ci: 'harp', pad: 1, loops: 2, lv: 0.1,
     chords: 'D Bm G A D F#m G A Bm G D A G A D D',
     mel: 'A4 D5 F#5 | F#5/2 E5 | D5 B4 G4 | A4/3 | F#4 A4 D5 | C#5/2 A4 | B4 D5 G5 | E5/3 | F#5 E5 D5 | B4/2 D5 | A5/2 F#5 | E5/3 | D5 E5 G5 | F#5/2 E5 | D5/3 | -/3' },
-  { name: 'Dragonfly Afternoon', bpm: 184, bar: 8, beat: 2, lead: 'marimba', alt: 'flute', comp: 'arp', ci: 'guitar', bass: 1, perc: 'shaker', loops: 3, lv: 0.11,
-    chords: 'C Am F G C Am Dm.G C',
-    mel: 'E5/2 G5/2 C6/2 G5/2 | A5/3 G5 E5/4 | F5/2 A5/2 C6/2 A5/2 | G5/6 -/2 | E5 F5 G5/2 E5/2 C5/2 | A4/2 C5/2 E5/4 | D5/2 F5/2 B4/2 D5/2 | C5/6 -/2' },
-  { name: 'Pond Glow', bpm: 120, bar: 6, beat: 3, lead: 'harp', alt: 'flute', comp: 'arp68', ci: 'harp', pad: 1, loops: 2, lv: 0.1,
-    chords: 'G Em C D G Em C D Em C D G',
-    mel: 'B4/2 D5 G5/3 | G5/2 F#5 E5/3 | E5/2 D5 C5/3 | A4/6 | B4/2 D5 G5/2 A5 | B5/3 G5/3 | E5/2 G5 C6/3 | A5/6 | G5/2 E5 B4/3 | C5/2 E5 G5/3 | F#5/2 E5 D5/2 A4 | G4/6' },
+  { name: 'Warm Night Breeze', bpm: 136, bar: 8, beat: 2, lead: 'guitar', alt: 'flute', comp: 'arp', ci: 'guitar', bass: 1, pad: 1, loops: 2, lv: 0.1,
+    chords: 'A F#m D E A F#m D.E A',
+    mel: 'C#5/2 E5/2 A5/4 | F#5/3 E5 C#5/4 | D5/2 F#5/2 A5/2 F#5/2 | E5/6 -/2 | C#5/2 E5/2 A5/3 G#5 | F#5/2 C#5/2 A4/4 | B4/2 D5/2 E5/2 G#4/2 | A4/6 -/2' },
 ];
 SONGS.fall = [
   { name: 'Amber Leaves', bpm: 88, bar: 3, beat: 1, lead: 'flute', alt: 'box', comp: 'waltz', ci: 'guitar', pad: 1, loops: 2,
@@ -5510,7 +5842,7 @@ if (PREF.xmas) setXmas(true, true);
 if (typeof PREF.lily === 'number') LILY.value = clamp(PREF.lily, 0.3, 1);
 window.__onEnter = enterWorld; if (window.__entered) enterWorld();
 document.body.classList.add('ready');
-window.__meadow = { WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
+window.__meadow = { PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
 }
 </script>
 </body>

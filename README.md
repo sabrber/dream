@@ -2,7 +2,7 @@
 
 A 3D world made of glowing, firefly-like particles where a golden retriever puppy plays.
 
-- Four worlds: a spring meadow with wildflowers, sunflowers and butterflies; a summer pond with koi, lily pads, frogs, ducks, dragonflies, an axolotl and visiting cranes and egrets; a fall hillside with orange and red trees, leaf piles, berries and a squirrel; and a winter camp with a campfire, tent, snowman and snowfall
+- Four worlds: a spring meadow with wildflowers, sunflowers and butterflies; a warm summer night by a lily pond with a big moon, a weeping willow, lotus flowers and fireflies over the water, where koi, frogs, ducks, dragonflies, moths, an axolotl, cranes and egrets live or visit; a fall hillside with orange and red trees, leaf piles, berries and a squirrel; and a winter camp with a campfire, tent, snowman and snowfall
 - Christmas mode in winter, and random rain showers in summer and fall (or turn rain on yourself)
 - The puppy swims and dives in the pond, hides under big leaves when it rains, and jumps into leaf piles
 - Throw a ball or stick, or toss treats
