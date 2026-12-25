@@ -1388,7 +1388,7 @@ const cardTex = (() => {
 const CARD_VS = (pre = '', post = '') => `
 uniform float uTime, uWind, uIntro; uniform sampler2D uField; uniform vec4 uFieldInfo;
 attribute vec3 iPos, iNrm, iCol; attribute vec4 iMisc, iRoot;
-varying vec3 vC, vN, vW; varying vec2 vUv2; varying float vPh;
+varying vec3 vC, vN, vW; varying vec2 vUv2; varying vec3 vG; varying float vPh;
 ${FIELD}
 ${pre}
 void main(){
@@ -1401,14 +1401,15 @@ void main(){
   vec3 X = t*ca + b*sa, Y = b*ca - t*sa;
   float fold = abs(position.x)*2.0;
   vec3 wp = c + X*position.x*w + Y*position.y*h + n*(fold*0.16*w + position.y*position.y*0.22*h);
-  vN = normalize(n - X*sign(position.x)*0.32); vC = iCol; vW = wp; vPh = ph;
+  vN = normalize(n - X*sign(position.x)*0.32); vC = iCol; vW = wp; vPh = ph; vG = vec3(position.xy*vec2(w, h), cell + position.y*0.8);
   vUv2 = (vec2(mod(cell, 4.0), floor(cell/4.0)) + vec2(position.x*0.96 + 0.5, 0.5 - position.y*0.96))/vec2(4.0, 8.0);
   gl_Position = projectionMatrix*viewMatrix*vec4(mix(c, wp, smoothstep(0.6, 1.0, uIntro)), 1.0);
 }`;
 const CARD_FS = `
 uniform sampler2D uTex; uniform vec3 uKey, uKeyC, uAmb, uSpark; uniform vec4 uFire; uniform float uShow, uTime, uSelf, uSea, uRain, uGl;
-varying vec3 vC, vN, vW; varying vec2 vUv2; varying float vPh;
+uniform float uPlant; varying vec3 vC, vN, vW; varying vec2 vUv2; varying vec3 vG; varying float vPh;
 ${FOG_GLSL}
+vec2 h22(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))))*43758.5453); }
 float dith(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main(){
   vec4 T = texture2D(uTex, vUv2); float px = clamp(length(fwidth(vUv2)*vec2(1.0, 2.0))*70.0, 0.0, 1.0);
@@ -1420,10 +1421,18 @@ void main(){
   vec3 c = base*(uAmb*0.8 + uKeyC*(0.35*k*k + 0.45*thru))*(0.45 + 0.65*li) + base*uSelf*li*li*tw*(0.7 + 0.6*vPh);
   float fd = length(vW - vec3(uFire.x, vW.y, uFire.y)); c += base*vec3(1.5, 0.7, 0.3)*uFire.z*uFire.w*exp(-fd*fd*0.14)*li*0.7;
   if(uSea > 0.01){ float ca = sin(vW.x*5.0 + uTime*1.1 + sin(vW.z*4.0 + uTime))*sin(vW.z*5.5 - uTime*0.9 + sin(vW.x*3.5 - uTime*0.7)); c += base*uSea*vec3(0.5, 0.9, 1.0)*pow(max(ca, 0.0), 2.0)*0.8; }
+  if(uPlant > 0.0){ /* grass and plants: clear blades with lit edges, and tiny glints that come and go */
+    vec2 g = vG.xy*24.0 + vPh*97.0, id = floor(g), r2 = h22(id); float fw = length(fwidth(g)), d = length(fract(g) - 0.25 - 0.5*r2), on = pow(max(0.0, sin(uTime*(0.6 + 2.2*r2.y) + r2.x*70.0)), 5.0);
+    float gl = step(0.55, r2.x)*smoothstep(0.24 + fw*0.35, 0.02, d)*(0.3 + 2.4*on)*clamp(1.6 - fw*1.1, 0.0, 1.0), edge = clamp(li*li*1.1, 0.0, 1.0), away = uFogD > 0.0 ? exp(-pow(length(vW - cameraPosition)*uFogD, 2.5)) : 1.0;
+    float ce = floor(vG.z + 0.5), solid = abs(ce - 12.0) < 0.5 || abs(ce - 19.0) < 0.5 ? 1.0 : 0.0; away *= mix(smoothstep(-0.40, -0.16, vG.z - ce), 1.0, solid); float a = mix(0.09 + 0.36*edge, 0.95, solid);
+    gl_FragColor = vec4((c*mix(uPlant*(0.05 + 1.55*a), 1.0, solid) + (base*0.9 + 0.35)*gl*(0.55 + 0.45*uPlant)*(1.0 - solid))*away, a*away)*uShow; return; }
   gl_FragColor = vec4(seaFog(c, vW), uGl > 0.0 ? min(uGl + 0.42*li*li, 0.95)*uShow : 1.0);
 }`;
 const cardQuad = (() => { const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0, 0.5, 0, 0.5, 0.5, 0], 3)); G.setIndex([0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4]); return G; })();
 const PETALS = new Set([CELL.cosmos, CELL.hibiscus, CELL.floret, CELL.petal, CELL.daisy, CELL.disc]);
+// what stays solid where: fall's leaves; in summer the willow, the lily pads and the broad bush leaves. Everything else that grows is clear and glittering.
+const SOLIDLEAF = new Set([CELL.maple, CELL.birch, CELL.oak, CELL.willow, CELL.pad, CELL.broad]);
+const clearPlant = (M, k = 1) => { const m = M.material; m.uniforms.uPlant = { value: k }; m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; M.renderOrder = -7; return M; };
 class Cards {
   constructor() { this.a = []; this.b = []; this.m = []; this.c = []; this.r = []; this.n = 0; }
   // position, facing, roll about the facing, width and height, which outline, colour, and how it sways (root x, y, z and reach)
@@ -1441,10 +1450,10 @@ class Cards {
   }
   mesh(vis, self = 0.5, o = {}) {
     if (!o.dyn && !o.own && !o.glass) { // flower heads and petals become their own see-through layer
-      const F = new Cards(), L = new Cards(); for (let i = 0; i < this.n; i++) { const T = PETALS.has(Math.round(this.m[i * 4 + 3])) ? F : L; for (const [k, s] of [['a', 3], ['b', 3], ['m', 4], ['c', 3], ['r', 4]]) for (let q = 0; q < s; q++) T[k].push(this[k][i * s + q]); T.n++; }
-      if (F.n) { F.mesh(vis, self, { ...o, glass: 1 }); if (L.n) return L.mesh(vis, self, { ...o, glass: 2 }); }
+      const F = new Cards(), L = new Cards(), G = new Cards(), keep = vis === springVis ? new Set() : SOLIDLEAF; for (let i = 0; i < this.n; i++) { const cl = Math.round(this.m[i * 4 + 3]), T = PETALS.has(cl) ? F : keep.has(cl) ? L : G; for (const [k, s] of [['a', 3], ['b', 3], ['m', 4], ['c', 3], ['r', 4]]) for (let q = 0; q < s; q++) T[k].push(this[k][i * s + q]); T.n++; }
+      if (G.n) clearPlant(G.mesh(vis, self, { ...o, glass: 2 }), o.plant || 1); if (F.n) F.mesh(vis, self, { ...o, glass: 1 }); return L.n ? L.mesh(vis, self, { ...o, glass: 2 }) : null;
     }
-    const M = new THREE.Mesh(this.geo(o.dyn), new THREE.ShaderMaterial({ uniforms: { ...LIT, uTex: { value: cardTex }, uFire: U.uFire, uTime: U.uTime, uWind: U.uWind, uIntro: U.uIntro, uField: U.uField, uFieldInfo: U.uFieldInfo, uShow: vis, uSelf: { value: self }, uSpark: { value: C('#ffffff') }, uGl: o.glass === 1 ? CLEAR.petal : { value: 0 }, ...(o.uniforms || {}) }, vertexShader: CARD_VS(o.pre, o.post), fragmentShader: CARD_FS, side: THREE.DoubleSide }));
+    const M = new THREE.Mesh(this.geo(o.dyn), new THREE.ShaderMaterial({ uniforms: { ...LIT, uTex: { value: cardTex }, uFire: U.uFire, uTime: U.uTime, uWind: U.uWind, uIntro: U.uIntro, uField: U.uField, uFieldInfo: U.uFieldInfo, uShow: vis, uSelf: { value: self }, uSpark: { value: C('#ffffff') }, uGl: o.glass === 1 ? CLEAR.petal : { value: 0 }, uPlant: { value: 0 }, ...(o.uniforms || {}) }, vertexShader: CARD_VS(o.pre, o.post), fragmentShader: CARD_FS, side: THREE.DoubleSide }));
     M.frustumCulled = false; M.renderOrder = -8; if (o.glass === 1) { M.material.transparent = true; M.material.depthWrite = false; M.renderOrder = -6; } scene.add(M); if (!o.own) SOLIDS.push([M, vis]); return M;
   }
 }
@@ -2003,7 +2012,7 @@ function topY0(x, z) { return sumY(x, z); }
   }
   for (const L of LOTUS) { bloom(K, L.x, L.y - 0.07, L.z, 0.21, [C('#ff86b8'), C('#ffa9cc'), C('#ffd2e4')], [[8, 1, 0.42], [8, 0.92, 0.8], [6, 0.75, 1.15]], undefined, 0.1); }
   PD.mesh(summerVis, 0.4, { uniforms: { uLily: LILY }, pre: 'uniform float uLily;', post: 'float lg = smoothstep(flex, flex + 0.16, uLily); c = iRoot.xyz + (c - iRoot.xyz)*vec3(lg, lg, lg); w *= lg; h *= lg; c.y += 0.006*sin(uTime*1.3 + iRoot.x*3.0 + iRoot.z*2.0) + 0.004;' });
-  K.mesh(summerVis, 0.36);
+  K.mesh(summerVis, 0.36, { plant: 0.72 });
   seed = s0;
 }
 // ── the pond's surface: a dark mirror that carries the sunset, broken by ripples and rain
@@ -2378,7 +2387,7 @@ let pileCards;
   }
   for (const h of FALL_HEADS) if (h.f) K.add(h.x, h.y - 0.004, h.z, h.f.x, h.f.y, h.f.z, rnd() * TAU, h.r * 2.3, h.r * 2.3, CELL.daisy, tint(pick(h.c), 0.05), h.rx, h.y - h.H, h.rz, h.H);
   for (let i = 0, n = Math.round(5200 * LQ * (isMobile ? 0.7 : 1)); i < n; i++) { const [x, z] = randIn(0.1), dn = smooth(0.35, 0.75, vnoise(x * 0.6 + 8, z * 0.6)); if (rnd() > 0.12 + dn) continue; const y = groundY(x, z), H = rr(0.18, 0.5) * (0.7 + 0.7 * dn), a = rnd() * TAU; K.add(x, y + H * 0.46, z, Math.cos(a), 0.12, Math.sin(a), 0, H * 1.1, H, CELL.seagrass, tint(pick(FGRASS), 0.1).multiplyScalar(rr(0.3, 0.8)), x, y, z, 0.6 * H); }
-  K.mesh(fallVis, 0.34); G2.mesh(fallVis, 0.2);
+  K.mesh(fallVis, 0.34, { plant: 0.88 }); G2.mesh(fallVis, 0.2);
   pileCards = PK2.mesh(fallVis, 0.28, { uniforms: { uPile: PILEU }, pre: 'uniform float uPile[2];', post: 'float pk = flex < 0.5 ? uPile[0] : uPile[1]; c = iRoot.xyz + (c - iRoot.xyz)*vec3(0.45 + 0.55*pk, pk, 0.45 + 0.55*pk); if(pk < 0.05 || ph > 0.35 + pk) w = h = 0.0; fl = 0.05*uWind;' });
   seed = s0;
 }
@@ -5785,7 +5794,7 @@ const sShape = fn => { const S = new SolidSet(null); fn(S); return S; }, WHITE =
   seed = s0;
 }
 // ── leaves, fans and stars, and the glow on everything
-const SCARD = (() => { const L = new Cards(); L.add(0, -99, 0, 0, 1, 0, 0, 0, 0, 0, C('#000')); const M = L.mesh(ONE, 0.5, { dyn: 1, own: 1, uniforms: { uPupP: SPUP }, pre: SWAY, post: 'vec3 c0 = c; c = seaSway(c, iRoot.xyz, flex); n = normalize(n + vec3((c - c0).x, 0.0, (c - c0).z)*0.35); fl = min(flex*1.6, 0.5);' }); scene.remove(M); sAdd(M, -8);
+const SCARD = (() => { const L = new Cards(); L.add(0, -99, 0, 0, 1, 0, 0, 0, 0, 0, C('#000')); const M = L.mesh(ONE, 0.5, { dyn: 1, own: 1, uniforms: { uPupP: SPUP }, pre: SWAY, post: 'vec3 c0 = c; c = seaSway(c, iRoot.xyz, flex); n = normalize(n + vec3((c - c0).x, 0.0, (c - c0).z)*0.35); fl = min(flex*1.6, 0.5);' }); scene.remove(M); sAdd(M, -8); clearPlant(M, 1.1);
   const cap = isMobile ? 3600 : 7800, at = {}; for (const [k, s] of [['iPos', 3], ['iNrm', 3], ['iMisc', 4], ['iCol', 3], ['iRoot', 4]]) { at[k] = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s); at[k].setUsage(THREE.DynamicDrawUsage); M.geometry.setAttribute(k, at[k]); } M.geometry.instanceCount = 0; return { M, at, cap }; })();
 const SEAPT_VS = `
 uniform float uTime, uScale, uFogD, uDark, uGain; attribute vec3 aColor, aRoot; attribute vec4 aI; varying vec3 vColor; varying float vAlpha;
@@ -7629,8 +7638,6 @@ function frame(now) {
     }
   }
 }
-if (isMobile) grassPts.geometry.setDrawRange(0, Math.floor(GR.n * 0.7)); // real blades fill in for the dots on phones
-
 requestAnimationFrame(frame);
 if (PREF.xmas) setXmas(true, true);
 if (typeof PREF.lily === 'number') LILY.value = clamp(PREF.lily, 0.3, 1);
