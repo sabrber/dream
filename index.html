@@ -5685,10 +5685,10 @@ function updateSummerBits(dt, t) {
 }
 // night sounds: cicadas swelling and fading, a frog chorus, the willow rustling in the wind
 function cicadaSnd(p, v = 1) {
-  if (!can()) return; const t = AC.currentTime, d = pan(p), N = 44, f = 4800 + Math.random() * 900;
+  if (!can()) return; const t = aNow(), d = pan(p), N = 44, f = 4800 + Math.random() * 900;
   for (let k = 0; k < N; k++) { const e = Math.sin(Math.PI * k / N) ** 1.5; nz(t + k * 0.06, 0.045, 'bandpass', f + Math.sin(k) * 120, 9, 0.016 * v * e, d); }
 }
-function willowRustle(v) { if (!can()) return; const t = AC.currentTime; for (let k = 0; k < 6; k++) nz(t + k * 0.13 + Math.random() * 0.05, 0.3, 'bandpass', 2600 + Math.random() * 1800, 0.7, 0.007 * v); }
+function willowRustle(v) { if (!can()) return; const t = aNow(); for (let k = 0; k < 6; k++) nz(t + k * 0.13 + Math.random() * 0.05, 0.3, 'bandpass', 2600 + Math.random() * 1800, 0.7, 0.007 * v); }
 function summerAudio(dt) {
   if (!AC || AC.state !== 'running' || !soundOn || summerVis.value < 0.5) return;
   const rain = RAINU.value;
@@ -6693,13 +6693,13 @@ function seaLeave() {
 // ── sounds of the water
 let seaGain = null, seaGain2 = null; const natW = { blip: 1, song: 30 };
 function seaAudio() {
-  const t = AC.currentTime; for (const g of [windGain, wind2Gain, crackleGain, rumbleGain, rustleGain, rainGain, waterGain, leafGain]) if (g) g.gain.setTargetAtTime(0, t, 0.4);
-  seaGain.gain.setTargetAtTime(0.13 + 0.05 * SDK.value, t, 0.8); seaGain2.gain.setTargetAtTime(0.012 + 0.03 * clamp((pup.v + Math.abs(SP.vy)) / 3, 0, 1), t, 0.25);
+  const t = aNow(); for (const g of [windGain, wind2Gain, crackleGain, rumbleGain, rustleGain, rainGain, waterGain, leafGain]) sndTo(g, 0, t, 0.4);
+  sndTo(seaGain, 0.13 + 0.05 * SDK.value, t, 0.8); sndTo(seaGain2, 0.012 + 0.03 * clamp((pup.v + Math.abs(SP.vy)) / 3, 0, 1), t, 0.25);
 }
 function seaNature(dt) { natW.blip -= dt; natW.song -= dt; if (natW.blip < 0) { natW.blip = rr(1.2, 4.5); blipSnd(rr(0.25, 0.7)); } if (natW.song < 0) { natW.song = rr(45, 90); if (SDK.value > 0.35 || rnd() < 0.4) whaleSnd(0.45); } if (T > nextChime) { nextChime = T + rr(9, 18); chime(0.018); } }
-function blipSnd(k = 1) { if (!can()) return; const t = AC.currentTime, n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = rr(380, 900), o = osc(t + i * 0.09, f, 'sine', 0.018 * k, 0.004, 0.09); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + i * 0.09 + 0.08); } }
-function clickSnd() { if (!can()) return; const t = AC.currentTime, d = pan(rr(-0.6, 0.6)); for (let k = 0; k < 9; k++) nz(t + k * 0.034, 0.012, 'bandpass', 4200, 4, 0.02, d); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2100, t + 0.4); o.frequency.exponentialRampToValueAtTime(3900, t + 0.62); o.frequency.exponentialRampToValueAtTime(2600, t + 0.85); g.gain.setValueAtTime(0.0001, t + 0.4); g.gain.linearRampToValueAtTime(0.011, t + 0.48); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g).connect(d); o.start(t + 0.4); o.stop(t + 0.95); }
-function whaleSnd(k = 1) { if (!can()) return; const t = AC.currentTime, d = pan(rr(-0.5, 0.5)); [[0, 180, 320, 2.2], [2.5, 300, 210, 1.8], [4.6, 150, 240, 2.8]].forEach(([a, f0, f1, l]) => { const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain(), v = AC.createOscillator(), vg = AC.createGain(); o.type = 'sine'; o2.type = 'triangle'; for (const [q, m] of [[o, 1], [o2, 2.01]]) { q.frequency.setValueAtTime(f0 * m, t + a); q.frequency.exponentialRampToValueAtTime(f1 * m, t + a + l * 0.6); q.frequency.exponentialRampToValueAtTime(f0 * 0.9 * m, t + a + l); } v.frequency.value = 4.5; vg.gain.value = 5; v.connect(vg).connect(o.frequency); g2.gain.value = 0.12; g.gain.setValueAtTime(0.0001, t + a); g.gain.linearRampToValueAtTime(0.03 * k, t + a + l * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + a + l); o.connect(g); o2.connect(g2).connect(g); g.connect(d); g.connect(verb); [o, o2, v].forEach(q => { q.start(t + a); q.stop(t + a + l + 0.05); }); }); }
+function blipSnd(k = 1) { if (!can()) return; const t = aNow(), n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = rr(380, 900), o = osc(t + i * 0.09, f, 'sine', 0.018 * k, 0.004, 0.09); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + i * 0.09 + 0.08); } }
+function clickSnd() { if (!can()) return; const t = aNow(), d = pan(rr(-0.6, 0.6)); for (let k = 0; k < 9; k++) nz(t + k * 0.034, 0.012, 'bandpass', 4200, 4, 0.02, d); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(2100, t + 0.4); o.frequency.exponentialRampToValueAtTime(3900, t + 0.62); o.frequency.exponentialRampToValueAtTime(2600, t + 0.85); g.gain.setValueAtTime(0.0001, t + 0.4); g.gain.linearRampToValueAtTime(0.011, t + 0.48); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(g).connect(d); o.start(t + 0.4); o.stop(t + 0.95); }
+function whaleSnd(k = 1) { if (!can()) return; const t = aNow(), d = pan(rr(-0.5, 0.5)); [[0, 180, 320, 2.2], [2.5, 300, 210, 1.8], [4.6, 150, 240, 2.8]].forEach(([a, f0, f1, l]) => { const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain(), v = AC.createOscillator(), vg = AC.createGain(); o.type = 'sine'; o2.type = 'triangle'; for (const [q, m] of [[o, 1], [o2, 2.01]]) { q.frequency.setValueAtTime(f0 * m, t + a); q.frequency.exponentialRampToValueAtTime(f1 * m, t + a + l * 0.6); q.frequency.exponentialRampToValueAtTime(f0 * 0.9 * m, t + a + l); } v.frequency.value = 4.5; vg.gain.value = 5; v.connect(vg).connect(o.frequency); g2.gain.value = 0.12; g.gain.setValueAtTime(0.0001, t + a); g.gain.linearRampToValueAtTime(0.03 * k, t + a + l * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + a + l); o.connect(g); o2.connect(g2).connect(g); g.connect(d); g.connect(verb); [o, o2, v].forEach(q => { q.start(t + a); q.stop(t + a + l + 0.05); }); }); }
 
 // ───────────────────────── world switching
 let trans = false, snowOn = true, snowAmt = 0.45, fireBoost = 0;
@@ -6789,41 +6789,60 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 // ───────────────────────── sound: effects, nature ambience and procedural music (all synthesized, kept soft)
+const SLITE = isMobile || (navigator.maxTouchPoints || 0) > 1; // phones and tablets: small speakers and busy processors, so fewer voices, no rattling bass, a bigger safety buffer
+const aNow = () => AC.currentTime + (SLITE ? 0.04 : 0.012); // begin a moment ahead: a sound that starts in the past loses its soft beginning and clicks
+function sndTo(G, v, t, k) { // move a steady sound's level, only when it really changes; a silent one is unplugged so it costs nothing
+  if (!G) return; const q = G.q || (G.q = { v: 0, t: -9, off: false });
+  if (v < 0.0004) { if (q.v !== 0) { q.v = 0; q.t = t; G.gain.setTargetAtTime(0, t, k); } else if (!q.off && t - q.t > k * 6 + 1) { q.off = true; G.disconnect(); } return; }
+  if (q.off) { q.off = false; G.connect(G.to || master); q.t = -9; }
+  if (t - q.t < 0.15 || Math.abs(v - q.v) < q.v * 0.05) return;
+  q.v = v; q.t = t; G.gain.setTargetAtTime(v, t, k);
+}
 let AC = null, outGain = null, master = null, musicBus = null, verb = null, noiseW = null, noiseB = null, chimeBus = null;
-let windGain = null, wind2Gain = null, crackleGain = null, rumbleGain = null, rustleGain = null, rainGain = null, waterGain = null, leafGain = null;
+let windF = null, windFt = 0, windGain = null, wind2Gain = null, crackleGain = null, rumbleGain = null, rustleGain = null, rainGain = null, waterGain = null, leafGain = null;
 let soundOn = false, musicOn = false, volume = 0.5, nextChime = 0;
 const PREF = (() => { try { return JSON.parse(localStorage.getItem('dreamMeadowPrefs') || '{}') || {}; } catch (e) { return {}; } })();
 function savePrefs() { try { localStorage.setItem('dreamMeadowPrefs', JSON.stringify({ sound: soundOn, music: musicOn, vol: volume, xmas: xmasOn, lily: +LILY.value.toFixed(4) })); } catch (e) { /* storage blocked: fine */ } }
 if (typeof PREF.vol === 'number') volume = clamp(PREF.vol, 0, 1);
 function noiseBuf(sec, fn, ch = 1) { const b = AC.createBuffer(ch, Math.floor(AC.sampleRate * sec), AC.sampleRate); for (let c = 0; c < ch; c++) fn(b.getChannelData(c), c); return b; }
 function initAudio() {
-  AC = new (window.AudioContext || window.webkitAudioContext)();
+  const ACX = window.AudioContext || window.webkitAudioContext; try { AC = new ACX({ latencyHint: SLITE ? 0.14 : 'balanced' }); } catch (e) { AC = new ACX(); }
   // everything passes a gentle compressor so nothing ever jumps out
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -24; comp.knee.value = 12; comp.ratio.value = 3.5; comp.attack.value = 0.006; comp.release.value = 0.3;
   outGain = AC.createGain(); outGain.gain.value = volume; comp.connect(outGain).connect(AC.destination);
-  master = AC.createGain(); master.gain.value = 0; master.connect(comp);       // effects + nature
-  musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(comp);  // songs
+  let mixIn = comp; if (SLITE) { mixIn = AC.createBiquadFilter(); mixIn.type = 'highpass'; mixIn.frequency.value = 150; mixIn.Q.value = 0.7; mixIn.connect(comp); } // a phone speaker cannot play deep bass, it only rattles
+  master = AC.createGain(); master.gain.value = 0; master.connect(mixIn);       // effects + nature
+  musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(mixIn);  // songs
   verb = AC.createConvolver();
-  verb.buffer = noiseBuf(isMobile ? 1.8 : 2.6, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6) * Math.min(1, i / 60); }, 2);
+  verb.buffer = noiseBuf(SLITE ? 1.1 : 2.6, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6) * Math.min(1, i / 60); }, 2);
   verb.connect(comp);
   const ms = AC.createGain(); ms.gain.value = 0.36; musicBus.connect(ms).connect(verb);
   const ss = AC.createGain(); ss.gain.value = 0.12; master.connect(ss).connect(verb);
   noiseW = noiseBuf(2, d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
-  let b = 0; noiseB = noiseBuf(3, d => { for (let i = 0; i < d.length; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; } });
+  let b = 0; noiseB = noiseBuf(5, d => { // the end melts into the beginning, so the loop has no click
+    const n = d.length, m = Math.floor(n * 0.08), tail = new Float32Array(m); for (let i = 0; i < n + m; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; if (i < n) d[i] = b * 3.5; else tail[i - n] = b * 3.5; }
+    for (let i = 0; i < m; i++) { const a = i / m * Math.PI / 2; d[i] = d[i] * Math.sin(a) + tail[i] * Math.cos(a); } });
   const bed = (buf, type, f, q) => { const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = buf; s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl).connect(g).connect(master); s.start(0, Math.random() * buf.duration * 0.9); return [g, fl]; };
-  [seaGain] = bed(noiseB, 'lowpass', 210, 0.7); [seaGain2] = bed(noiseB, 'bandpass', 720, 0.6); // the hush of deep water, and the swish of swimming
+  [seaGain] = bed(noiseB, SLITE ? 'bandpass' : 'lowpass', SLITE ? 320 : 210, SLITE ? 0.5 : 0.7); [seaGain2] = bed(noiseB, 'bandpass', 720, 0.6); // the hush of deep water, and the swish of swimming
   [windGain] = bed(noiseB, 'bandpass', 600, 0.6);                 // a breeze through the meadow
-  let wf; [wind2Gain, wf] = bed(noiseB, 'bandpass', 330, 2.2);     // the hollow, colder winter wind
-  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.06; lg.gain.value = 140; lfo.connect(lg).connect(wf.frequency); lfo.start();
-  [rumbleGain] = bed(noiseB, 'lowpass', 170, 0.7);                // the campfire's low roar
+  [wind2Gain, windF] = bed(noiseB, 'bandpass', 330, 2.2);     // the hollow, colder winter wind
+  [rumbleGain] = bed(noiseB, SLITE ? 'bandpass' : 'lowpass', SLITE ? 330 : 170, SLITE ? 0.6 : 0.7);                // the campfire's low roar
   [rustleGain] = bed(noiseW, 'highpass', 2600, 0.5);              // flowers brushing the puppy's fur
   [rainGain] = bed(noiseW, 'bandpass', 2200, 0.35);              // rain pattering on leaves and water
   [waterGain] = bed(noiseB, 'lowpass', 520, 0.8);                // the pond lapping at its stones
   [leafGain] = bed(noiseW, 'bandpass', 3600, 0.7);               // dry leaves rattling in the wind
-  const cr = AC.createBufferSource(), hp = AC.createBiquadFilter(); cr.buffer = noiseBuf(3, d => { for (let i = 0; i < d.length; i++) d[i] = (Math.random() < 0.0009 ? (Math.random() * 2 - 1) * Math.random() * 2.5 : 0) + (Math.random() * 2 - 1) * 0.015; }); cr.loop = true; hp.type = 'highpass'; hp.frequency.value = 700;
-  crackleGain = AC.createGain(); crackleGain.gain.value = 0; cr.connect(hp).connect(crackleGain).connect(master); cr.start();
+  const cr = AC.createBufferSource(); cr.loop = true;
+  cr.buffer = noiseBuf(7, d => { // burning wood: a soft breath of flame, and rounded little snaps that come in clusters, never a steady buzz
+    const n = d.length, sr = AC.sampleRate; let h = 0, h2 = 0; for (let i = 0; i < n; i++) { h += 0.16 * ((Math.random() * 2 - 1) - h); h2 += 0.02 * (h - h2); const u = i / n * Math.PI * 2; d[i] = (h - h2) * 0.05 * (0.65 + 0.2 * Math.sin(u * 9) + 0.15 * Math.sin(u * 16 + 1)); }
+    for (let i = 0; i < 400; i++) d[i] *= i / 400, d[n - 1 - i] *= i / 400;
+    let t = 0.1; while (t < 6.9) { const c = Math.random() < 0.3 ? 2 + (Math.random() * 3 | 0) : 1; for (let k = 0; k < c; k++) {
+      const at = Math.floor((t + k * (0.03 + Math.random() * 0.06)) * sr), len = 0.006 + Math.random() * 0.022, m = Math.floor(len * 5 * sr), up = 0.0012 * sr, a = 0.05 + 0.24 * Math.pow(Math.random(), 2.2), f = 600 + Math.random() * 1500; let l = 0;
+      for (let i = 0; i < m; i++) { l += 0.34 * ((Math.random() * 2 - 1) - l); d[(at + i) % n] += a * Math.min(1, i / up) * Math.exp(-i / (len * sr)) * (l * 1.1 + 0.35 * Math.sin(i / sr * f * 6.2832)); } }
+      t += 0.12 + Math.pow(Math.random(), 1.6) * 0.75; } });
+  crackleGain = AC.createGain(); crackleGain.gain.value = 0; cr.connect(crackleGain).connect(master); cr.start();
   chimeBus = AC.createGain(); const dl = AC.createDelay(), fb = AC.createGain(); dl.delayTime.value = 0.33; fb.gain.value = 0.38;
   chimeBus.connect(master); chimeBus.connect(dl); dl.connect(fb).connect(dl); dl.connect(master);
+  addEventListener('pointerdown', () => { if (AC && AC.state !== 'running' && !document.hidden) AC.resume(); }); // a call or another app can pause the sound
   document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
   setInterval(musicTick, 60);
 }
@@ -6844,11 +6863,11 @@ function pan(p) { if (!AC.createStereoPanner) return master; const s = AC.create
 function chime(vol = 0.1) {
   if (!can()) return;
   const notes = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
-  osc(AC.currentTime, pick(notes), 'sine', vol * 0.8, 0.01, 1.8, chimeBus);
+  osc(aNow(), pick(notes), 'sine', vol * 0.8, 0.01, 1.8, chimeBus);
 }
 function barkSound() {
   if (!can()) return;
-  const now = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), v = 0.09 * near(pup.x, pup.z, 6);
+  const now = aNow(), o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), v = 0.09 * near(pup.x, pup.z, 6);
   o.type = 'sawtooth'; o.frequency.setValueAtTime(rr(520, 620), now); o.frequency.exponentialRampToValueAtTime(260, now + 0.12);
   f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 1.2;
   g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + 0.012); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
@@ -6856,29 +6875,29 @@ function barkSound() {
 }
 function yip() {
   if (!can()) return;
-  const now = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  const now = aNow(), o = AC.createOscillator(), g = AC.createGain();
   o.type = 'triangle'; o.frequency.setValueAtTime(rr(680, 760), now); o.frequency.exponentialRampToValueAtTime(rr(1100, 1250), now + 0.08); o.frequency.exponentialRampToValueAtTime(880, now + 0.17);
   g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(0.045, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
   o.connect(g).connect(master); o.start(now); o.stop(now + 0.22);
 }
 function whine() { // a soft happy puppy whine
   if (!can()) return;
-  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
+  const t = aNow(), o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
   o.type = 'triangle'; o.frequency.setValueAtTime(820, t); o.frequency.linearRampToValueAtTime(1250, t + 0.18); o.frequency.linearRampToValueAtTime(980, t + 0.42);
   l.frequency.value = 9; lg.gain.value = 22; l.connect(lg).connect(o.frequency);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.026, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
   o.connect(g).connect(master); o.start(t); l.start(t); o.stop(t + 0.5); l.stop(t + 0.5);
 }
-function sigh() { if (!can()) return; const t = AC.currentTime, fl = nz(t, 0.7, 'lowpass', 900, 0.5, 0.03); fl.frequency.exponentialRampToValueAtTime(300, t + 0.6); }
-function pant(n = 6) { if (!can()) return; const t = AC.currentTime; for (let k = 0; k < n; k++) nz(t + k * 0.16, 0.09, 'bandpass', k % 2 ? 1300 : 1700, 0.9, 0.018); }
+function sigh() { if (!can()) return; const t = aNow(), fl = nz(t, 0.7, 'lowpass', 900, 0.5, 0.03); fl.frequency.exponentialRampToValueAtTime(300, t + 0.6); }
+function pant(n = 6) { if (!can()) return; const t = aNow(); for (let k = 0; k < n; k++) nz(t + k * 0.16, 0.09, 'bandpass', k % 2 ? 1300 : 1700, 0.9, 0.018); }
 function squeak() {
   if (!can()) return;
-  const now = AC.currentTime;
+  const now = aNow();
   for (let k = 0; k < 2; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.07; o.type = 'sine'; o.frequency.setValueAtTime(5200, t0); o.frequency.exponentialRampToValueAtTime(6800, t0 + 0.04); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.015, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.05); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.06); }
 }
 function dook() { // a ferret's happy clucking
   if (!can()) return;
-  const now = AC.currentTime;
+  const now = aNow();
   for (let k = 0; k < 5; k++) { const t0 = now + k * 0.075, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(rr(380, 460), t0); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 2; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.04, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.04); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.05); }
 }
 let snortBuf = null;
@@ -6889,17 +6908,17 @@ function snortSound() {
 }
 function foxYip() {
   if (!can()) return;
-  const now = AC.currentTime;
+  const now = aNow();
   for (let k = 0; k < 2; k++) { const t0 = now + k * 0.16, o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(900, t0); o.frequency.exponentialRampToValueAtTime(480, t0 + 0.12); f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.5; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.04, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.14); o.connect(f).connect(g).connect(master); o.start(t0); o.stop(t0 + 0.16); }
 }
 function chirp() {
   if (!can()) return;
-  const now = AC.currentTime;
+  const now = aNow();
   for (let k = 0; k < 3; k++) { const o = AC.createOscillator(), g = AC.createGain(), t0 = now + k * 0.09; o.type = 'sine'; o.frequency.setValueAtTime(3200, t0); o.frequency.exponentialRampToValueAtTime(4600, t0 + 0.06); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.022, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.08); o.connect(g).connect(master); o.start(t0); o.stop(t0 + 0.1); }
 }
 function hoot(far = 1) {
   if (!can()) return;
-  const now = AC.currentTime;
+  const now = aNow();
   [[0, 0.5], [0.65, 0.35], [1.1, 0.7]].forEach(([dt, len]) => {
     const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = far < 1 ? 600 : 900;
     o.type = 'sine'; o.frequency.setValueAtTime(390, now + dt); o.frequency.linearRampToValueAtTime(340, now + dt + len);
@@ -6908,54 +6927,54 @@ function hoot(far = 1) {
   });
 }
 // interactive sounds
-function whoosh(k = 1) { if (!can()) return; const t = AC.currentTime, fl = nz(t, 0.32, 'bandpass', 500, 1.4, 0.04 * k); fl.frequency.exponentialRampToValueAtTime(1900, t + 0.25); }
-function thud(k, x, z) { if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.2, 1) * near(x, z), o = osc(t, 150, 'sine', 0.08 * v, 0.004, 0.16); o.frequency.exponentialRampToValueAtTime(70, t + 0.14); nz(t, 0.05, 'lowpass', 1200, 0.7, 0.03 * v); }
-function knock(k, x, z) { if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.2, 1) * near(x, z); osc(t, 480, 'triangle', 0.045 * v, 0.002, 0.07); osc(t + 0.004, 760, 'triangle', 0.025 * v, 0.002, 0.05); nz(t, 0.04, 'bandpass', 1800, 1.2, 0.025 * v); }
-function poof(k, x, z) { if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.15, 1) * near(x, z), fl = nz(t, 0.3, 'lowpass', 1400, 0.6, 0.06 * v); fl.frequency.exponentialRampToValueAtTime(260, t + 0.28); }
-function crunch(n = 3, gap = 0.17) { if (!can()) return; const t0 = AC.currentTime, v = near(pup.x, pup.z, 6); for (let k = 0; k < n; k++) { const t = t0 + k * gap + Math.random() * 0.04; nz(t, 0.05, 'bandpass', 2200 + Math.random() * 1200, 1.1, 0.04 * v); nz(t + 0.02, 0.04, 'bandpass', 3400, 1.5, 0.025 * v); } }
+function whoosh(k = 1) { if (!can()) return; const t = aNow(), fl = nz(t, 0.32, 'bandpass', 500, 1.4, 0.04 * k); fl.frequency.exponentialRampToValueAtTime(1900, t + 0.25); }
+function thud(k, x, z) { if (!can()) return; const t = aNow(), v = clamp(k, 0.2, 1) * near(x, z), o = osc(t, 150, 'sine', 0.08 * v, 0.004, 0.16); o.frequency.exponentialRampToValueAtTime(70, t + 0.14); nz(t, 0.05, 'lowpass', 1200, 0.7, 0.03 * v); }
+function knock(k, x, z) { if (!can()) return; const t = aNow(), v = clamp(k, 0.2, 1) * near(x, z); osc(t, 480, 'triangle', 0.045 * v, 0.002, 0.07); osc(t + 0.004, 760, 'triangle', 0.025 * v, 0.002, 0.05); nz(t, 0.04, 'bandpass', 1800, 1.2, 0.025 * v); }
+function poof(k, x, z) { if (!can()) return; const t = aNow(), v = clamp(k, 0.15, 1) * near(x, z), fl = nz(t, 0.3, 'lowpass', 1400, 0.6, 0.06 * v); fl.frequency.exponentialRampToValueAtTime(260, t + 0.28); }
+function crunch(n = 3, gap = 0.17) { if (!can()) return; const t0 = aNow(), v = near(pup.x, pup.z, 6); for (let k = 0; k < n; k++) { const t = t0 + k * gap + Math.random() * 0.04; nz(t, 0.05, 'bandpass', 2200 + Math.random() * 1200, 1.1, 0.04 * v); nz(t + 0.02, 0.04, 'bandpass', 3400, 1.5, 0.025 * v); } }
 let stepT = 0;
 function step(x, z, hard) {
   if (!can() || T - stepT < 0.07) return; stepT = T;
-  const t = AC.currentTime, v = near(x, z, 5) * (hard ? 1 : 0.6);
+  const t = aNow(), v = near(x, z, 5) * (hard ? 1 : 0.6);
   if (isWinter()) nz(t, 0.08, 'bandpass', 1200 + Math.random() * 900, 0.9, 0.022 * v, master, 0.7 + Math.random() * 0.4); // squeaky snow crunch
   else if (inWater(x, z, 1)) { const fl = nz(t, 0.12, 'lowpass', 900, 0.7, 0.02 * v); fl.frequency.exponentialRampToValueAtTime(350, t + 0.1); } // splashing through the shallows
   else if (world === 'fall') nz(t, 0.05, 'bandpass', 2600 + Math.random() * 1600, 1.0, 0.014 * v); // crisp leaves underfoot
   else nz(t, 0.06, 'highpass', 3500, 0.6, 0.005 * v);
 }
-function shakeSnd() { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 5); for (let k = 0; k < 11; k++) nz(t + k * 0.075, 0.07, 'bandpass', 1100 + k * 40, 0.8, 0.026 * v * (1 - k / 13)); }
-function scratchSnd() { if (!can()) return; nz(AC.currentTime, 0.09, 'bandpass', isWinter() ? 1500 : 900, 1.0, 0.035 * near(pup.x, pup.z, 5)); }
-function rustleSnd(len = 0.6) { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 5); for (let k = 0; k < 5; k++) nz(t + k * len / 5 + Math.random() * 0.05, 0.12, 'bandpass', 900 + Math.random() * 500, 0.7, 0.022 * v); }
-function flutter(x, z) { if (!can()) return; const t = AC.currentTime, v = near(x, z, 8); for (let k = 0; k < 12; k++) nz(t + k * 0.045, 0.035, 'bandpass', 1600 + Math.random() * 800, 1.2, 0.026 * v * (1 - k / 14)); }
-function sizzle() { if (!can()) return; const t = AC.currentTime; nz(t, 0.6, 'highpass', 2500, 0.5, 0.04); const fl = nz(t, 0.5, 'lowpass', 300, 0.7, 0.07); fl.frequency.exponentialRampToValueAtTime(1200, t + 0.3); }
-function jingle(v = 1) { if (!can()) return; const t = AC.currentTime, k = v * near(pup.x, pup.z, 5); for (const f of [3150, 4720, 6080]) osc(t + Math.random() * 0.012, f * (0.98 + Math.random() * 0.04), 'sine', 0.007 * k, 0.002, 0.3, chimeBus); }
-function giftSnd() { if (!can()) return; const t = AC.currentTime, fl = nz(t, 0.35, 'highpass', 1800, 0.6, 0.045); fl.frequency.exponentialRampToValueAtTime(6000, t + 0.3); [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => osc(t + 0.12 + i * 0.07, f, 'sine', 0.032, 0.004, 1.2, chimeBus)); }
-function sparkleSnd() { if (!can()) return; const t = AC.currentTime; [1568, 1976, 2349, 2637, 3136, 2637].forEach((f, i) => osc(t + i * 0.06, f, 'sine', 0.02, 0.003, 1.0, chimeBus)); jingle(0.8); }
-function worldSnd() { if (!can()) return; const t = AC.currentTime, fl = nz(t, 1.1, 'bandpass', 300, 0.8, 0.035); fl.frequency.exponentialRampToValueAtTime(2400, t + 1); [784, 988, 1175, 1568].forEach((f, i) => osc(t + 0.3 + i * 0.12, f, 'sine', 0.022, 0.004, 1.4, chimeBus)); }
+function shakeSnd() { if (!can()) return; const t = aNow(), v = near(pup.x, pup.z, 5); for (let k = 0; k < 11; k++) nz(t + k * 0.075, 0.07, 'bandpass', 1100 + k * 40, 0.8, 0.026 * v * (1 - k / 13)); }
+function scratchSnd() { if (!can()) return; nz(aNow(), 0.09, 'bandpass', isWinter() ? 1500 : 900, 1.0, 0.035 * near(pup.x, pup.z, 5)); }
+function rustleSnd(len = 0.6) { if (!can()) return; const t = aNow(), v = near(pup.x, pup.z, 5); for (let k = 0; k < 5; k++) nz(t + k * len / 5 + Math.random() * 0.05, 0.12, 'bandpass', 900 + Math.random() * 500, 0.7, 0.022 * v); }
+function flutter(x, z) { if (!can()) return; const t = aNow(), v = near(x, z, 8); for (let k = 0; k < 12; k++) nz(t + k * 0.045, 0.035, 'bandpass', 1600 + Math.random() * 800, 1.2, 0.026 * v * (1 - k / 14)); }
+function sizzle() { if (!can()) return; const t = aNow(); nz(t, 0.6, 'highpass', 2500, 0.5, 0.04); const fl = nz(t, 0.5, 'lowpass', 300, 0.7, 0.07); fl.frequency.exponentialRampToValueAtTime(1200, t + 0.3); }
+function jingle(v = 1) { if (!can()) return; const t = aNow(), k = v * near(pup.x, pup.z, 5); for (const f of [3150, 4720, 6080]) osc(t + Math.random() * 0.012, f * (0.98 + Math.random() * 0.04), 'sine', 0.007 * k, 0.002, 0.3, chimeBus); }
+function giftSnd() { if (!can()) return; const t = aNow(), fl = nz(t, 0.35, 'highpass', 1800, 0.6, 0.045); fl.frequency.exponentialRampToValueAtTime(6000, t + 0.3); [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => osc(t + 0.12 + i * 0.07, f, 'sine', 0.032, 0.004, 1.2, chimeBus)); }
+function sparkleSnd() { if (!can()) return; const t = aNow(); [1568, 1976, 2349, 2637, 3136, 2637].forEach((f, i) => osc(t + i * 0.06, f, 'sine', 0.02, 0.003, 1.0, chimeBus)); jingle(0.8); }
+function worldSnd() { if (!can()) return; const t = aNow(), fl = nz(t, 1.1, 'bandpass', 300, 0.8, 0.035); fl.frequency.exponentialRampToValueAtTime(2400, t + 1); [784, 988, 1175, 1568].forEach((f, i) => osc(t + 0.3 + i * 0.12, f, 'sine', 0.022, 0.004, 1.4, chimeBus)); }
 // nature
 function birdsong(p) {
-  const t0 = AC.currentTime + 0.05, d = pan(p), r = Math.random(), v = 0.012;
+  const t0 = aNow() + 0.05, d = pan(p), r = Math.random(), v = 0.012;
   const slide = (t, a, b, l) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + l); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, l * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + l); o.connect(g).connect(d); o.start(t); o.stop(t + l + 0.02); };
   if (r < 0.34) { slide(t0, 3300, 2900, 0.28); slide(t0 + 0.42, 2500, 2350, 0.34); }                  // fee-bee
   else if (r < 0.67) { const n = 9 + (Math.random() * 8 | 0), f = 3800 + Math.random() * 1200; for (let k = 0; k < n; k++) osc(t0 + k * 0.045, f * (k % 2 ? 1.08 : 1), 'sine', v * 0.7, 0.005, 0.035, d); } // trill
   else { let t = t0; for (let k = 0; k < 6; k++) { const a = 2400 + Math.random() * 2400, l = 0.07 + Math.random() * 0.08; slide(t, a, a * (0.8 + Math.random() * 0.5), l); t += l + 0.03; } } // warble
 }
-function cricket(p) { const t0 = AC.currentTime + 0.02, d = pan(p), f = 4300 + Math.random() * 700; for (let k = 0; k < 3; k++) osc(t0 + k * 0.05, f, 'sine', 0.004, 0.004, 0.03, d); }
-function firePop(v) { const t = AC.currentTime; nz(t, 0.03, 'highpass', 1500, 0.7, 0.06 * v); osc(t, 900 + Math.random() * 900, 'triangle', 0.012 * v, 0.001, 0.03); }
+function cricket(p) { const t0 = aNow() + 0.02, d = pan(p), f = 4300 + Math.random() * 700; for (let k = 0; k < 3; k++) osc(t0 + k * 0.05, f, 'sine', 0.004, 0.004, 0.03, d); }
+function firePop(v) { const t = aNow(); nz(t, 0.06, 'bandpass', 900 + Math.random() * 900, 0.8, 0.05 * v); osc(t, 500 + Math.random() * 500, 'sine', 0.014 * v, 0.003, 0.05); }
 // pond, rain and autumn sounds (all soft)
 function splashSnd(k, x, z) {
-  if (!can()) return; const t = AC.currentTime, v = clamp(k, 0.12, 1) * near(x, z, 6);
+  if (!can()) return; const t = aNow(), v = clamp(k, 0.12, 1) * near(x, z, 6);
   const fl = nz(t, 0.18 + 0.3 * k, 'lowpass', 2600, 0.6, 0.07 * v); fl.frequency.exponentialRampToValueAtTime(500, t + 0.15 + 0.3 * k);
   nz(t, 0.08, 'bandpass', 1100, 0.9, 0.04 * v);
   for (let j = 0; j < 2 + Math.round(5 * k); j++) { const t0 = t + 0.05 + Math.random() * (0.2 + 0.4 * k), o = osc(t0, rr(900, 1700), 'sine', 0.012 * v, 0.002, 0.05); o.frequency.exponentialRampToValueAtTime(rr(1800, 2800), t0 + 0.04); }
 }
-function plopSnd(x, z) { if (!can()) return; const t = AC.currentTime, v = near(x, z, 6), o = osc(t, 420, 'sine', 0.05 * v, 0.003, 0.11); o.frequency.exponentialRampToValueAtTime(1300, t + 0.08); nz(t, 0.06, 'lowpass', 1500, 0.7, 0.03 * v); }
+function plopSnd(x, z) { if (!can()) return; const t = aNow(), v = near(x, z, 6), o = osc(t, 420, 'sine', 0.05 * v, 0.003, 0.11); o.frequency.exponentialRampToValueAtTime(1300, t + 0.08); nz(t, 0.06, 'lowpass', 1500, 0.7, 0.03 * v); }
 function croakSnd(x, z, far = 1) { // a green frog's "gunk" and a softer ribbit
-  if (!can()) return; const t = AC.currentTime, v = near(x, z, 6) * far, d = pan(clamp((x - camera.position.x) / 10, -0.8, 0.8));
+  if (!can()) return; const t = aNow(), v = near(x, z, 6) * far, d = pan(clamp((x - camera.position.x) / 10, -0.8, 0.8));
   const one = (t0, f, len) => { const o = AC.createOscillator(), g = AC.createGain(), bp = AC.createBiquadFilter(), am = AC.createOscillator(), ag = AC.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 0.86, t0 + len); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 3; am.frequency.value = 38; ag.gain.value = 0.5; g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.03 * v, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + len); am.connect(ag).connect(g.gain); o.connect(bp).connect(g).connect(d); o.start(t0); am.start(t0); o.stop(t0 + len + 0.02); am.stop(t0 + len + 0.02); };
   one(t, rr(150, 190), 0.17); if (Math.random() < 0.6) one(t + 0.24, rr(170, 210), 0.12);
 }
 function quackSnd(hen, x, z) { // a hen's descending quacks, or the drake's soft nasal "raeb"
-  if (!can()) return; const t = AC.currentTime, v = near(x, z, 7), d = pan(clamp((x - camera.position.x) / 10, -0.8, 0.8)), n = hen ? 2 + (Math.random() * 4 | 0) : 1;
+  if (!can()) return; const t = aNow(), v = near(x, z, 7), d = pan(clamp((x - camera.position.x) / 10, -0.8, 0.8)), n = hen ? 2 + (Math.random() * 4 | 0) : 1;
   for (let k = 0; k < n; k++) {
     const t0 = t + k * 0.21, f = (hen ? 380 : 290) * (1 - k * 0.05), o = AC.createOscillator(), bp = AC.createBiquadFilter(), g = AC.createGain();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 0.82, t0 + 0.13); bp.type = 'bandpass'; bp.frequency.value = hen ? 1250 : 950; bp.Q.value = 2.4;
@@ -6964,7 +6983,7 @@ function quackSnd(hen, x, z) { // a hen's descending quacks, or the drake's soft
   }
 }
 function craneCall(x, z) { // the red-crowned crane's far-carrying bugle, kept soft
-  if (!can()) return; const t = AC.currentTime, v = near(x, z, 9), d = pan(clamp((x - camera.position.x) / 12, -0.8, 0.8));
+  if (!can()) return; const t = aNow(), v = near(x, z, 9), d = pan(clamp((x - camera.position.x) / 12, -0.8, 0.8));
   [[0, 880, 0.32], [0.38, 760, 0.55], [1.05, 900, 0.3], [1.4, 780, 0.5]].forEach(([dt, f, len]) => {
     const t0 = t + dt, o = AC.createOscillator(), o2 = AC.createOscillator(), bp = AC.createBiquadFilter(), g = AC.createGain(), vib = AC.createOscillator(), vg = AC.createGain();
     o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.setValueAtTime(f * 0.94, t0); o.frequency.linearRampToValueAtTime(f, t0 + 0.06); o.frequency.linearRampToValueAtTime(f * 0.9, t0 + len); o2.frequency.value = f * 2.01;
@@ -6974,34 +6993,34 @@ function craneCall(x, z) { // the red-crowned crane's far-carrying bugle, kept s
     o.connect(bp); o2.connect(bp); bp.connect(g).connect(d); o.start(t0); o2.start(t0); vib.start(t0); o.stop(t0 + len + 0.03); o2.stop(t0 + len + 0.03); vib.stop(t0 + len + 0.03);
   });
 }
-function egretCroak(x, z) { if (!can()) return; const t = AC.currentTime, v = near(x, z, 7), o = osc(t, 160, 'sawtooth', 0.02 * v, 0.01, 0.22); o.frequency.linearRampToValueAtTime(120, t + 0.2); nz(t, 0.22, 'bandpass', 600, 1.5, 0.03 * v); }
+function egretCroak(x, z) { if (!can()) return; const t = aNow(), v = near(x, z, 7), o = osc(t, 160, 'sawtooth', 0.02 * v, 0.01, 0.22); o.frequency.linearRampToValueAtTime(120, t + 0.2); nz(t, 0.22, 'bandpass', 600, 1.5, 0.03 * v); }
 function honkSnd(p, v = 1) { // a goose's "ah-honk" high overhead
-  if (!can()) return; const t = AC.currentTime, d = pan(p), f = rr(300, 360);
+  if (!can()) return; const t = aNow(), d = pan(p), f = rr(300, 360);
   const o = AC.createOscillator(), bp = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth';
   o.frequency.setValueAtTime(f * 0.8, t); o.frequency.linearRampToValueAtTime(f, t + 0.05); o.frequency.linearRampToValueAtTime(f * 0.9, t + 0.2);
   bp.type = 'bandpass'; bp.frequency.value = 1000; bp.Q.value = 2;
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022 * v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
   o.connect(bp).connect(g).connect(d); o.start(t); o.stop(t + 0.25);
 }
-function chatterSnd(x, z) { if (!can()) return; const t = AC.currentTime, v = near(x, z, 6), n = 10 + (Math.random() * 10 | 0); for (let k = 0; k < n; k++) { const t0 = t + k * 0.042, o = osc(t0, rr(2600, 3400), 'square', 0.006 * v, 0.002, 0.025); o.frequency.exponentialRampToValueAtTime(1900, t0 + 0.025); } }
-function leafCrunch(k = 1) { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 6); for (let j = 0; j < Math.round(6 + 14 * k); j++) { const t0 = t + Math.random() * (0.15 + 0.4 * k); nz(t0, rr(0.02, 0.05), 'bandpass', rr(2200, 5200), 1.3, 0.03 * v * Math.min(1, k + 0.3)); } nz(t, 0.25 + 0.3 * k, 'highpass', 2800, 0.5, 0.012 * v * k); }
-function leafGustSnd(k = 1) { if (!can() || fallVis.value < 0.3) return; const t = AC.currentTime, fl = nz(t, 1.6 + k, 'bandpass', 500, 0.8, 0.03 * k); fl.frequency.exponentialRampToValueAtTime(1400, t + 1 + k * 0.5); for (let j = 0; j < Math.round(10 * k); j++) nz(t + 0.2 + Math.random() * (1 + k), 0.03, 'bandpass', rr(3000, 5000), 1.4, 0.01 * k); }
-function bubbleSnd() { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 6); for (let k = 0; k < 4; k++) { const t0 = t + k * rr(0.05, 0.12), o = osc(t0, rr(500, 800), 'sine', 0.014 * v, 0.003, 0.06); o.frequency.exponentialRampToValueAtTime(rr(1200, 1800), t0 + 0.05); } }
-function dripSnd(x, z, k = 1) { if (!can()) return; const t = AC.currentTime, o = osc(t, rr(1500, 2200), 'sine', 0.008 * k * near(x, z, 5), 0.002, 0.05); o.frequency.exponentialRampToValueAtTime(rr(2600, 3400), t + 0.04); }
-function paddleSnd() { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 6), fl = nz(t, 0.16, 'lowpass', 1100, 0.7, 0.03 * v); fl.frequency.exponentialRampToValueAtTime(380, t + 0.14); }
-function lapSnd() { if (!can()) return; const t = AC.currentTime, v = near(pup.x, pup.z, 5); nz(t, 0.04, 'bandpass', 1400, 1.5, 0.03 * v); const o = osc(t + 0.01, 700, 'sine', 0.01 * v, 0.002, 0.04); o.frequency.exponentialRampToValueAtTime(1300, t + 0.04); }
-function thunderSnd() { if (!can()) return; const t = AC.currentTime, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseB; fl.type = 'lowpass'; fl.frequency.value = 140; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.5); g.gain.linearRampToValueAtTime(0.05, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8); s.connect(fl).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + 4); }
+function chatterSnd(x, z) { if (!can()) return; const t = aNow(), v = near(x, z, 6), n = 10 + (Math.random() * 10 | 0); for (let k = 0; k < n; k++) { const t0 = t + k * 0.042, o = osc(t0, rr(2600, 3400), 'square', 0.006 * v, 0.002, 0.025); o.frequency.exponentialRampToValueAtTime(1900, t0 + 0.025); } }
+function leafCrunch(k = 1) { if (!can()) return; const t = aNow(), v = near(pup.x, pup.z, 6); for (let j = 0; j < Math.round(6 + 14 * k); j++) { const t0 = t + Math.random() * (0.15 + 0.4 * k); nz(t0, rr(0.02, 0.05), 'bandpass', rr(2200, 5200), 1.3, 0.03 * v * Math.min(1, k + 0.3)); } nz(t, 0.25 + 0.3 * k, 'highpass', 2800, 0.5, 0.012 * v * k); }
+function leafGustSnd(k = 1) { if (!can() || fallVis.value < 0.3) return; const t = aNow(), fl = nz(t, 1.6 + k, 'bandpass', 500, 0.8, 0.03 * k); fl.frequency.exponentialRampToValueAtTime(1400, t + 1 + k * 0.5); for (let j = 0; j < Math.round(10 * k); j++) nz(t + 0.2 + Math.random() * (1 + k), 0.03, 'bandpass', rr(3000, 5000), 1.4, 0.01 * k); }
+function bubbleSnd() { if (!can()) return; const t = aNow(), v = near(pup.x, pup.z, 6); for (let k = 0; k < 4; k++) { const t0 = t + k * rr(0.05, 0.12), o = osc(t0, rr(500, 800), 'sine', 0.014 * v, 0.003, 0.06); o.frequency.exponentialRampToValueAtTime(rr(1200, 1800), t0 + 0.05); } }
+function dripSnd(x, z, k = 1) { if (!can()) return; const t = aNow(), o = osc(t, rr(1500, 2200), 'sine', 0.008 * k * near(x, z, 5), 0.002, 0.05); o.frequency.exponentialRampToValueAtTime(rr(2600, 3400), t + 0.04); }
+function paddleSnd() { if (!can()) return; const t = aNow(), v = near(pup.x, pup.z, 6), fl = nz(t, 0.16, 'lowpass', 1100, 0.7, 0.03 * v); fl.frequency.exponentialRampToValueAtTime(380, t + 0.14); }
+function lapSnd() { if (!can()) return; const t = aNow(), v = near(pup.x, pup.z, 5); nz(t, 0.04, 'bandpass', 1400, 1.5, 0.03 * v); const o = osc(t + 0.01, 700, 'sine', 0.01 * v, 0.002, 0.04); o.frequency.exponentialRampToValueAtTime(1300, t + 0.04); }
+function thunderSnd() { if (!can()) return; const t = aNow(), s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseB; fl.type = 'lowpass'; fl.frequency.value = 140; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.5); g.gain.linearRampToValueAtTime(0.05, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.8); s.connect(fl).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + 4); }
 function fishJumped(F) {
   splashAt(F.x, F.z, 0.22);
   if (Math.hypot(F.x - pup.x, F.z - pup.z) < 6 && (isFree() || pup.state === 'swim' || pup.state === 'watchFish') && !pup.toy) setState('watch', { focus: () => V3(F.x, WL, F.z), label: 'whoa — a koi jumped!', dur: 2.6, sit: false });
 }
 const natS = { croak: 6, drip: 1, thunder: 50, lap: 2 };
 function seasonAudio(dt, t) {
-  const sv = summerVis.value, fv = fallVis.value, rain = RAINU.value, ac = AC.currentTime;
-  rainGain.gain.setTargetAtTime(rain * 0.075 * (sv + fv), ac, 0.8);
+  const sv = summerVis.value, fv = fallVis.value, rain = RAINU.value, ac = aNow();
+  sndTo(rainGain, rain * 0.075 * (sv + fv), ac, 0.8);
   const pd = Math.max(0, Math.hypot(camera.position.x - POND.x, camera.position.z - POND.z) - 2);
-  waterGain.gain.setTargetAtTime(sv * clamp(4 / Math.max(1, pd), 0.25, 1) * (0.018 + 0.03 * pup.swim), ac, 0.6);
-  leafGain.gain.setTargetAtTime(fv * (0.006 + windS * 0.03 + FALL.gust * 0.035), ac, 0.4);
+  sndTo(waterGain, sv * clamp(4 / Math.max(1, pd), 0.25, 1) * (0.018 + 0.03 * pup.swim), ac, 0.6);
+  sndTo(leafGain, fv * (0.006 + windS * 0.03 + FALL.gust * 0.035), ac, 0.4);
   natS.croak -= dt; natS.drip -= dt; natS.thunder -= dt;
   if (natS.croak < 0) { natS.croak = rr(5, 14) * (rain > 0.3 ? 0.5 : 1); if (sv > 0.5 && !FROG.active) { const [x, z] = pondPt(rnd() * TAU, 1.05); croakSnd(x, z, 0.4); } }
   if (natS.drip < 0) { natS.drip = rr(0.08, 0.5) / Math.max(0.15, rain); if (rain > 0.2 && sv + fv > 0.5) dripSnd(camera.position.x + rr(-6, 6), camera.position.z + rr(-6, 6), 0.6 + rain * 0.6); }
@@ -7015,17 +7034,17 @@ const natT = { bird: 3, cricket: 1, pop: 2, hoot: 40, dig: 0 };
 function updateAudio(dt) {
   if (!AC || AC.state !== 'running' || !soundOn) return;
   if (world === 'sea') { seaAudio(); seaNature(dt); return; }
-  seaGain.gain.setTargetAtTime(0, AC.currentTime, 0.5); seaGain2.gain.setTargetAtTime(0, AC.currentTime, 0.4);
-  const t = AC.currentTime, i = cellAt(pup.x, pup.z), sp = Math.min(1, springVis.value + summerVis.value + fallVis.value + kiteVis.value + mushVis.value + cabinVis.value), wv = winterVis.value;
+  sndTo(seaGain, 0, aNow(), 0.5); sndTo(seaGain2, 0, aNow(), 0.4);
+  const t = aNow(), i = cellAt(pup.x, pup.z), sp = Math.min(1, springVis.value + summerVis.value + fallVis.value + kiteVis.value + mushVis.value + cabinVis.value), wv = winterVis.value;
   const breeze = 0.03 + windS * 0.22 * clamp(Math.hypot(fbx[i], fbz[i]) / 0.35, 0.2, 1.4);
-  windGain.gain.setTargetAtTime(breeze * (0.3 + 0.5 * sp), t, 0.4);
-  wind2Gain.gain.setTargetAtTime(wv * (0.015 + windS * 0.07), t, 0.6);
+  sndTo(windGain, breeze * (0.3 + 0.5 * sp), t, 0.4);
+  sndTo(wind2Gain, wv * (0.015 + windS * 0.07), t, 0.6); if (wv > 0.01 && t > windFt) { windFt = t + 0.7; windF.frequency.setTargetAtTime(330 + 140 * Math.sin(t * 0.377), t, 0.9); }
   const fd = Math.hypot(camera.position.x - FIRE.x, camera.position.z - FIRE.z), fk = wv * clamp(6 / fd, 0.15, 1);
-  crackleGain.gain.setTargetAtTime(fk * 0.5, t, 0.3); rumbleGain.gain.setTargetAtTime(fk * 0.2 * (1 + fireBoost), t, 0.3);
-  rustleGain.gain.setTargetAtTime(sp * clamp((pup.v - 0.3) / 2.5, 0, 1) * near(pup.x, pup.z, 6) * 0.045, t, 0.08);
+  sndTo(crackleGain, fk * 0.5, t, 0.3); sndTo(rumbleGain, fk * 0.2 * (1 + fireBoost), t, 0.3);
+  sndTo(rustleGain, sp * clamp((pup.v - 0.3) / 2.5, 0, 1) * near(pup.x, pup.z, 6) * 0.045, t, 0.08);
   natT.bird -= dt; natT.cricket -= dt; natT.pop -= dt; natT.hoot -= dt; natT.dig -= dt;
   if (natT.bird < 0) { const bs = sp - summerVis.value; natT.bird = bs > 0.5 ? rr(4, 11) : rr(14, 30); if (bs > 0.5 || (wv > 0.5 && Math.random() < 0.35)) birdsong(Math.random() * 1.6 - 0.8); }
-  if (natT.cricket < 0) { natT.cricket = rr(0.35, 1.1); if (sp > 0.5 && (!KT.on || KT.kind === 'mush')) cricket(Math.random() * 1.4 - 0.7); }
+  if (natT.cricket < 0) { natT.cricket = rr(0.35, 1.1) * (SLITE ? 2.5 : 1); if (sp > 0.5 && (!KT.on || KT.kind === 'mush')) cricket(Math.random() * 1.4 - 0.7); }
   if (natT.pop < 0) { natT.pop = rr(0.8, 3.5); if (fk > 0.2) firePop(fk); }
   if (natT.hoot < 0) { natT.hoot = rr(45, 90); if (wv > 0.5 && !OWL.active) hoot(0.35); }
   if (pup.state === 'dig' && natT.dig < 0) { natT.dig = rr(0.16, 0.24); scratchSnd(); }
@@ -7152,8 +7171,10 @@ const midi = s => { const m = /^([A-G])([#b]?)(\d)$/.exec(s); return NOTE[m[1]] 
 const CHQ = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], 6: [0, 4, 7, 9] };
 const chordOf = s => { const m = /^([A-G])([#b]?)(.*)$/.exec(s); return { r: NOTE[m[1]] + acc(m[2]), iv: CHQ[m[3]] || CHQ[''] }; };
 const deg = (c, d, oct) => { const k = ((d % 3) + 3) % 3, o = Math.floor(d / 3); return hz((oct + 1 + o) * 12 + c.r + c.iv[k]); }; // triad tones, stacked up
-function mo(t, f, type, v, a, dec, o) { const s = AC.createOscillator(), g = AC.createGain(); s.type = type; s.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); s.connect(g).connect(o); s.start(t); s.stop(t + a + dec + 0.03); }
+let SOFTW = null; const softWave = s => { if (!SOFTW) SOFTW = AC.createPeriodicWave(new Float32Array(6), new Float32Array([0, 1, 0.13, 0.07, 0.03, 0.015]), { disableNormalization: true }); s.setPeriodicWave(SOFTW); };
+function mo(t, f, type, v, a, dec, o) { const s = AC.createOscillator(), g = AC.createGain(); if (type === 'soft') softWave(s); else s.type = type; s.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); s.connect(g).connect(o); s.start(t); s.stop(t + a + dec + 0.03); }
 function pluck(t, f, v, o, type, dec, bright) {
+  if (SLITE) { mo(t, f, 'soft', v * 0.9, 0.006, dec, o); return; }
   const s = AC.createOscillator(), s2 = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain(), g2 = AC.createGain();
   s.type = type; s.frequency.value = f; s2.type = 'sine'; s2.frequency.value = f * 2; g2.gain.value = 0.15;
   fl.type = 'lowpass'; fl.Q.value = 0.8; fl.frequency.setValueAtTime(Math.min(12000, f * bright * 2), t); fl.frequency.exponentialRampToValueAtTime(Math.max(220, f * 1.2), t + dec * 0.6);
@@ -7161,12 +7182,12 @@ function pluck(t, f, v, o, type, dec, bright) {
   s.connect(fl); s2.connect(g2).connect(fl); fl.connect(g).connect(o); s.start(t); s2.start(t); s.stop(t + dec + 0.05); s2.stop(t + dec + 0.05);
 }
 function jbell(t, v, o) { // a shake of sleigh bells
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < (SLITE ? 2 : 3); k++) {
     const tt = t + k * 0.019, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
     s.buffer = noiseW; fl.type = 'bandpass'; fl.frequency.value = 7600 + Math.random() * 1200; fl.Q.value = 0.9;
     g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(v * (1 - k * 0.25), tt + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.07);
     s.connect(fl).connect(g).connect(o); s.start(tt, Math.random() * 1.5); s.stop(tt + 0.08);
-    if (k < 2) mo(tt, 5200 + Math.random() * 1900, 'sine', v * 0.22, 0.001, 0.1, o);
+    if (k < 2 && !SLITE) mo(tt, 5200 + Math.random() * 1900, 'sine', v * 0.22, 0.001, 0.1, o);
   }
 }
 const INST = {
@@ -7183,6 +7204,8 @@ const INST = {
   pizz: (t, f, d, v, o) => pluck(t, f, v, o, 'triangle', 0.4, 4),
   marimba: (t, f, d, v, o) => { mo(t, f, 'sine', v, 0.002, 0.45, o); mo(t, f * 4, 'sine', v * 0.22, 0.001, 0.06, o); },
   flute: (t, f, d, v, o) => {
+    if (SLITE) { const s = AC.createOscillator(), l = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain(), end = t + Math.max(0.12, d); s.frequency.value = f; l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.005, t + 0.35); l.connect(lg).connect(s.frequency);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 1.12, t + 0.07); g.gain.setValueAtTime(v * 1.12, end - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.25); s.connect(g).connect(o); s.start(t); l.start(t); s.stop(end + 0.3); l.stop(end + 0.3); return; }
     const s = AC.createOscillator(), tr = AC.createOscillator(), tg = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain(), end = t + Math.max(0.12, d);
     s.frequency.value = f; tr.type = 'triangle'; tr.frequency.value = f; tg.gain.value = 0.18;
     l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.005, t + 0.35); l.connect(lg); lg.connect(s.frequency); lg.connect(tr.frequency);
@@ -7190,12 +7213,13 @@ const INST = {
     s.connect(g); tr.connect(tg).connect(g); g.connect(o); [s, tr, l].forEach(n => { n.start(t); n.stop(end + 0.3); });
   },
   pad: (t, f, d, v, o) => {
+    if (SLITE) { const s = AC.createOscillator(), g = AC.createGain(), end = t + d; softWave(s); s.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * 0.8, t + Math.min(0.6, d * 0.4)); g.gain.setValueAtTime(v * 0.8, end); g.gain.linearRampToValueAtTime(0.0001, end + 0.7); s.connect(g).connect(o); s.start(t); s.stop(end + 0.75); return; }
     const fl = AC.createBiquadFilter(), g = AC.createGain(), end = t + d; fl.type = 'lowpass'; fl.frequency.value = 820; fl.Q.value = 0.6;
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.6, d * 0.4)); g.gain.setValueAtTime(v, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 1.2);
     fl.connect(g).connect(o);
     for (const det of isMobile ? [0] : [-7, 7]) { const s = AC.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.detune.value = det; s.connect(fl); s.start(t); s.stop(end + 1.3); }
   },
-  bass: (t, f, d, v, o) => { const s = AC.createOscillator(), s2 = AC.createOscillator(), g2 = AC.createGain(), g = AC.createGain(), end = t + Math.max(0.15, d * 0.9);
+  bass: (t, f, d, v, o) => { if (SLITE) { mo(t, f < 165 ? f * 2 : f, 'soft', v * 0.55, 0.012, Math.max(0.3, d * 1.1), o); return; } const s = AC.createOscillator(), s2 = AC.createOscillator(), g2 = AC.createGain(), g = AC.createGain(), end = t + Math.max(0.15, d * 0.9);
     s.frequency.value = f; s2.type = 'triangle'; s2.frequency.value = f; g2.gain.value = 0.35;
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(v * 0.3, end); g.gain.exponentialRampToValueAtTime(0.0001, end + 0.15);
     s.connect(g); s2.connect(g2).connect(g); g.connect(o); [s, s2].forEach(n => { n.start(t); n.stop(end + 0.2); }); },
@@ -7235,7 +7259,7 @@ function buildSong(S) {
 const MUS = { theme: null, ev: null, i: 0, t0: 0, end: 0, spu: 0, gain: null, order: {}, idx: {} };
 const themeNow = () => KT.on ? KT.kind : OW.on ? (world === 'winter' && OW.xmas ? 'xmas' : world) : world === 'winter' ? (xmasOn ? 'xmas' : 'winter') : world;
 function fadeSong() {
-  if (MUS.gain) { const g = MUS.gain, t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 1.2); setTimeout(() => g.disconnect(), 4000); MUS.gain = null; }
+  if (MUS.gain) { const g = MUS.gain, t = aNow(); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 1.2); setTimeout(() => g.disconnect(), 4000); MUS.gain = null; }
   MUS.ev = null;
 }
 function startSong(theme, quick) {
@@ -7245,7 +7269,7 @@ function startSong(theme, quick) {
     if (MUS.last && o.length > 1 && list[o[0]] === MUS.last) o.push(o.shift());
     MUS.order[theme] = o; MUS.idx[theme] = 0;
   }
-  const S = list[MUS.order[theme][MUS.idx[theme]++]], B = buildSong(S), now = AC.currentTime;
+  const S = list[MUS.order[theme][MUS.idx[theme]++]], B = buildSong(S), now = aNow();
   fadeSong();
   const g = AC.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(1, now + (quick ? 0.4 : 1.2)); g.connect(musicBus);
   Object.assign(MUS, { theme, ev: B.ev, i: 0, spu: B.spu, gain: g, last: S, t0: now + (quick ? 0.5 : 1.4) + (S.pick || 0) * B.spu });
@@ -7256,7 +7280,7 @@ function musicTick() {
   if (!AC || !musicOn || AC.state !== 'running') return;
   const th = themeNow();
   if (th !== MUS.theme || !MUS.ev) return startSong(th);
-  const now = AC.currentTime, ahead = now + 0.4;
+  const now = aNow(), ahead = now + (SLITE ? 1.0 : 0.5);
   while (MUS.i < MUS.ev.length) {
     const e = MUS.ev[MUS.i], t = MUS.t0 + e.u * MUS.spu; if (t > ahead) break; MUS.i++;
     if (t >= now - 0.03) INST[e.i](Math.max(t, now), e.f, e.d * MUS.spu, e.v, MUS.gain);
@@ -7267,7 +7291,7 @@ function applyAudio() {
   sndEl.setAttribute('aria-pressed', soundOn); musEl.setAttribute('aria-pressed', musicOn); $('trk').classList.toggle('on', musicOn);
   savePrefs();
   if (!AC) return;
-  const t = AC.currentTime;
+  const t = aNow();
   master.gain.setTargetAtTime(soundOn ? 0.6 : 0, t, 0.3);
   musicBus.gain.setTargetAtTime(musicOn ? 0.5 : 0, t, 0.5);
   if (!musicOn && MUS.ev) { fadeSong(); MUS.theme = null; }
@@ -7304,7 +7328,7 @@ volEl.value = volume; $('volv').textContent = Math.round(volume * 100) + '%';
 sndEl.addEventListener('click', () => { if (!AC) startAudio(false); soundOn = !soundOn; applyAudio(); if (soundOn) chime(0.06); });
 musEl.addEventListener('click', () => { if (!AC) startAudio(false); musicOn = !musicOn; applyAudio(); });
 $('trkNext').addEventListener('click', () => { if (!AC) startAudio(false); if (!AC) return; AC.resume(); if (!musicOn) { musicOn = true; applyAudio(); } startSong(themeNow(), true); });
-volEl.addEventListener('input', () => { volume = +volEl.value; $('volv').textContent = Math.round(volume * 100) + '%'; if (outGain) outGain.gain.setTargetAtTime(volume, AC.currentTime, 0.08); savePrefs(); });
+volEl.addEventListener('input', () => { volume = +volEl.value; $('volv').textContent = Math.round(volume * 100) + '%'; if (outGain) outGain.gain.setTargetAtTime(volume, aNow(), 0.08); savePrefs(); });
 $('xmas').addEventListener('click', () => setXmas(!xmasOn));
 canvas.addEventListener('pointerdown', () => { if (AC && AC.state === 'suspended' && !document.hidden) AC.resume(); });
 const playBtns = [...document.querySelectorAll('#play [data-toy]')];
@@ -7644,8 +7668,8 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
   function plant(e) { const h = groundHit(e.clientX, e.clientY); if (!h || !okSpot(h.x, h.z, 0.4)) { note('Try a patch of open meadow'); return; } const S0 = { x: +h.x.toFixed(2), z: +h.z.toFixed(2), k: (rnd() * 60) | 0 }, i = (D.n.plant || 0) % PN; D.seeds[i] = S0; putSeed(i, S0, T); for (let k = 0; k < 16; k++) emit(h.x + gauss() * 0.06, h.y + 0.05, h.z + gauss() * 0.06, gauss() * 0.2, rr(0.2, 0.8), gauss() * 0.2, pick(FFC), 0.04, rr(0.7, 1.3), 3); chime(0.05); if (!cnt('plant')) note('A flower is growing', 'It will still be here next time you visit'); keepT('plant'); if (isFree() && rnd() < 0.5 && Math.hypot(h.x - pup.x, h.z - pup.z) < 6) callTo(h.x + 0.5, h.z + 0.3); }
   // ── snowballs, and armfuls of leaves
   const SB = { on: false, p: V3(), v: V3(), t: 0 };
-  function throwSnow(e) { const h = groundHit(e.clientX, e.clientY), O = throwOrigin(h || controls.target.clone()), P = h || O.clone().add(V3(0, 0, -4)), dd = Math.hypot(P.x - O.x, P.z - O.z), Tf = 0.4 + 0.07 * dd; SB.on = true; SB.p.copy(O); SB.v.set((P.x - O.x) / Tf, (P.y - O.y) / Tf + 0.5 * G * Tf, (P.z - O.z) / Tf); SB.t = 0; if (can()) nz(AC.currentTime, 0.14, 'highpass', 1800, 0.6, 0.02); }
-  function snowTick(dt) { if (!SB.on) return; SB.t += dt; SB.v.y -= G * dt; SB.p.addScaledVector(SB.v, dt); const p = SB.p; for (let k = 0; k < 9; k++) { const [x, y, z] = randDir(); emit(p.x + x * 0.075, p.y + y * 0.075, p.z + z * 0.075, 0, 0, 0, pick(SNOWC), 0.05, 0.09, 6, 0.9); } const d = Math.hypot(p.x - pup.x, p.y - pupY(pup.x, pup.z) - 0.5, p.z - pup.z), g = inside(p.x, p.z) ? topY(p.x, p.z) : -6, hit = d < 0.6; if (hit || p.y < g + 0.05) { SB.on = false; if (inside(p.x, p.z)) { puff(p.x, p.z, 46, 0.42); if (!hit) stamp(p.x, p.z, 0.22, 0.6, false); } if (can()) nz(AC.currentTime, 0.12, 'lowpass', 700, 0.8, 0.05); keepT('snow'); if (!STATES[pup.state].leap && !pup.inTent && !pup.held) { if (hit || d < 1.2) setState('shake', { label: 'snow all over its nose!' }); else if (canPlay() && d < 6) { const x = p.x, z = p.z; setState('leap', { at: () => V3(x, 0, z) }); } } } }
+  function throwSnow(e) { const h = groundHit(e.clientX, e.clientY), O = throwOrigin(h || controls.target.clone()), P = h || O.clone().add(V3(0, 0, -4)), dd = Math.hypot(P.x - O.x, P.z - O.z), Tf = 0.4 + 0.07 * dd; SB.on = true; SB.p.copy(O); SB.v.set((P.x - O.x) / Tf, (P.y - O.y) / Tf + 0.5 * G * Tf, (P.z - O.z) / Tf); SB.t = 0; if (can()) nz(aNow(), 0.14, 'highpass', 1800, 0.6, 0.02); }
+  function snowTick(dt) { if (!SB.on) return; SB.t += dt; SB.v.y -= G * dt; SB.p.addScaledVector(SB.v, dt); const p = SB.p; for (let k = 0; k < 9; k++) { const [x, y, z] = randDir(); emit(p.x + x * 0.075, p.y + y * 0.075, p.z + z * 0.075, 0, 0, 0, pick(SNOWC), 0.05, 0.09, 6, 0.9); } const d = Math.hypot(p.x - pup.x, p.y - pupY(pup.x, pup.z) - 0.5, p.z - pup.z), g = inside(p.x, p.z) ? topY(p.x, p.z) : -6, hit = d < 0.6; if (hit || p.y < g + 0.05) { SB.on = false; if (inside(p.x, p.z)) { puff(p.x, p.z, 46, 0.42); if (!hit) stamp(p.x, p.z, 0.22, 0.6, false); } if (can()) nz(aNow(), 0.12, 'lowpass', 700, 0.8, 0.05); keepT('snow'); if (!STATES[pup.state].leap && !pup.inTent && !pup.held) { if (hit || d < 1.2) setState('shake', { label: 'snow all over its nose!' }); else if (canPlay() && d < 6) { const x = p.x, z = p.z; setState('leap', { at: () => V3(x, 0, z) }); } } } }
   function tossLeaves(e) { const h = groundHit(e.clientX, e.clientY) || controls.target.clone(), O = throwOrigin(h), dx = h.x - O.x, dz = h.z - O.z; for (let j = 0; j < (isMobile ? 24 : 40); j++) launchLeaf(O.x + gauss() * 0.25, O.y + rr(-0.2, 0.3), O.z + gauss() * 0.25, dx * rr(0.35, 1) + gauss() * 0.6, rr(2, 4.2), dz * rr(0.35, 1) + gauss() * 0.6); leafGustSnd(0.7); leafCrunch(0.4); keepT('leaf'); if (canPlay()) setState('leafChase'); }
   function seaRing(e) { const d = seaRay(e.clientX, e.clientY).direction, l = Math.hypot(d.x, d.z) || 1, x = pup.x + d.x / l * 3, z = pup.z + d.z / l * 3, y = seaClampY(x, pup.sy - 0.1, z); bubbleRing(x, y, z, 0.62); if (SP.st !== 'bring' && SP.st !== 'fetch' && !SP.ctl) seaSet('goto', { to: [x, Math.min(SEA_TOP - 0.3, y + 0.9), z], sp: 2.3, label: 'a bubble ring! through it goes' }); }
   const EXTRA = { mush: ['Star', 'Tap the moss and a star falls there for the puppy', muToy, '<path d="m12 3 2.5 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.2 3 1.2-6L3.500 9.300l6-.7Z" fill="#ffd23e" stroke="#ffd23e"/>', '#ffd23e'], cabin: ['Boat', 'Tap and a paper boat with a candle sails out on the lake', cbToy, '<path d="M3 14h18l-3.500 5h-11Z"/><path d="M12 4v10M12 4l5.500 8M12 5.500 7.500 12"/>', '#cfeeff'], kite: ['Kite', 'Tap the grass and the puppy runs off with a kite', ktToy, '<path d="M12 2.5 18 9l-6 8-6-8Z"/><path d="M12 2.5V17M6 9h12"/><path d="M12 17c0 2-3 1.6-3 3.4 0 1 1 1.6 2 1.6" stroke="#ffd23e"/>', '#ff9cc6'], spring: ['Flower', 'Tap the meadow to plant a glowing flower', plant, '<path d="M12 21v-8" stroke="#7ae08a"/><path d="M12 17c-3 0-4-2-4-3 2 0 4 1 4 3Z" stroke="#7ae08a"/><circle cx="12" cy="8" r="1.8" stroke="#ffd36a"/><circle cx="12" cy="4.4" r="1.9"/><circle cx="15.5" cy="7" r="1.9"/><circle cx="14.1" cy="11" r="1.9"/><circle cx="9.9" cy="11" r="1.9"/><circle cx="8.5" cy="7" r="1.9"/>', '#ff9ac8'], summer: ['Bubbles', 'Tap anywhere to blow bubbles for the puppy to pop', blowBubbles, '<circle cx="9" cy="14" r="5.4"/><circle cx="17" cy="8" r="3.4" stroke="#ffb0e0"/><circle cx="9" cy="4.8" r="1.8" stroke="#ffe08a"/><path d="M6.4 12.4c.4-1 1-1.6 2-2"/>', '#8ae8f0'], fall: ['Leaves', 'Tap to toss an armful of leaves', tossLeaves, '<path d="M12 21c0-6 0-9 0-13M12 14c-5 0-7-4-7-9 5 0 7 3 7 6 0-3 2-6 7-6 0 5-2 9-7 9Z"/>', '#ff9a4a'], winter: ['Snowball', 'Tap to throw a snowball', throwSnow, '<circle cx="12" cy="13" r="7"/><path d="M8.6 11.5c.6-1.4 1.6-2.2 3-2.5M4 5l1.6 1.6M20 5l-1.6 1.6M12 2v2" stroke="#fff"/>', '#a8d4ff'], sea: ['Ring', 'Tap to blow a bubble ring to swim through', seaRing, '<ellipse cx="12" cy="13" rx="8" ry="5"/><ellipse cx="12" cy="13" rx="4.6" ry="2.4" stroke="#c8f4ff"/><circle cx="17" cy="4.6" r="1.6"/><circle cx="8" cy="4" r="1"/>', '#7ad8ff'] };
@@ -7659,7 +7683,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
   function hideTick(dt) { if (!HS.on) return; if (seaOn() || (pup.state !== 'hid' && HS.t > 0.5)) { HS.on = false; hideBtn.setAttribute('aria-pressed', false); return; } HS.t += dt; if ((HS.cl -= dt) < 0) { HS.cl = HS.t > 40 ? 1.2 : rr(3.5, 6); rustleSnd(0.4); const n = HS.t > 40 ? 16 : 7, cs = world === 'winter' ? SNOWC : world === 'fall' ? SEEDC[2].map(C) : [C('#8ae08a'), C('#ffd08a')]; for (let k = 0; k < n; k++) emit(HS.x + gauss() * 0.15, HS.y + 0.15 + rnd() * 0.3, HS.z + gauss() * 0.15, gauss() * 0.4, rr(0.4, 1.2), gauss() * 0.4, pick(cs), 0.035, rr(0.7, 1.2), 1, 0.8); } }
   // ── flowers sing when you tap them; falling stars hear wishes
   const PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]; const scr = (x, y, z) => { _c.set(x, y, z).project(camera); return _c.z > 1 ? null : [(_c.x * 0.5 + 0.5) * innerWidth, (0.5 - _c.y * 0.5) * innerHeight]; };
-  function tapFlower(e) { const L = world === 'spring' ? HEADS : world === 'summer' ? SUM_HEADS : world === 'fall' ? FALL_HEADS : null; if (!L) return; let b = null, bd = e.pointerType === 'touch' ? 34 : 24; for (const h of L) { const s = scr(h.x, h.y, h.z); if (!s) continue; const d = Math.hypot(s[0] - e.clientX, s[1] - e.clientY); if (d < bd) { bd = d; b = h; } } if (!b) return; const f = PENT[clamp(Math.floor(((b.x * 0.9 + b.z * 0.5) % 4 + 4) * 2) % 8, 0, 7)]; if (can()) { const t = AC.currentTime; osc(t, f, 'sine', 0.035, 0.006, 1.5, chimeBus); osc(t, f * 2, 'sine', 0.009, 0.004, 0.8, chimeBus); osc(t + 0.02, f * 3.01, 'sine', 0.004, 0.003, 0.4, chimeBus); } for (let k = 0; k < 14; k++) emit(b.x, b.y, b.z, gauss() * 0.35, rr(0.3, 0.9), gauss() * 0.35, pick(b.c), 0.045, rr(0.8, 1.5), 3, 0.9); keepT('tune'); }
+  function tapFlower(e) { const L = world === 'spring' ? HEADS : world === 'summer' ? SUM_HEADS : world === 'fall' ? FALL_HEADS : null; if (!L) return; let b = null, bd = e.pointerType === 'touch' ? 34 : 24; for (const h of L) { const s = scr(h.x, h.y, h.z); if (!s) continue; const d = Math.hypot(s[0] - e.clientX, s[1] - e.clientY); if (d < bd) { bd = d; b = h; } } if (!b) return; const f = PENT[clamp(Math.floor(((b.x * 0.9 + b.z * 0.5) % 4 + 4) * 2) % 8, 0, 7)]; if (can()) { const t = aNow(); osc(t, f, 'sine', 0.035, 0.006, 1.5, chimeBus); osc(t, f * 2, 'sine', 0.009, 0.004, 0.8, chimeBus); osc(t + 0.02, f * 3.01, 'sine', 0.004, 0.003, 0.4, chimeBus); } for (let k = 0; k < 14; k++) emit(b.x, b.y, b.z, gauss() * 0.35, rr(0.3, 0.9), gauss() * 0.35, pick(b.c), 0.045, rr(0.8, 1.5), 3, 0.9); keepT('tune'); }
   const MET = { next: 20, on: 0, p: V3(), v: V3(), shower: 0 };
   function meteorTick(dt) { if (MET.on > 0) { MET.on -= dt; if (MET.on > 1.6) { const n = 5; for (let k = 0; k < n; k++) { const q = k / n * dt; emit(MET.p.x + MET.v.x * q, MET.p.y + MET.v.y * q, MET.p.z + MET.v.z * q, gauss() * 0.2, gauss() * 0.2, gauss() * 0.2, k ? C('#a8d0ff') : C('#ffffff'), rr(0.1, 0.27), rr(0.22, 0.75), 6, 0.9); } MET.p.addScaledVector(MET.v, dt); } } const ok = !seaOn() && !trans && (world === 'winter' || MET.shower > 0); if (MET.shower > 0) MET.shower -= dt; if (ok && T > MET.next) { MET.next = T + (MET.shower > 0 ? rr(0.7, 2) : rr(14, 30)); const sd = rnd() < 0.5 ? 1 : -1, x0 = rr(0.15, 0.7), y0 = rr(0.86, 0.95), pt = (x, y) => { _c.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize(); return _c.y > -0.06 ? camera.position.clone().addScaledVector(_c, 36) : null; }, A = pt(x0 * sd, y0), B = pt((x0 - rr(0.5, 0.8)) * sd, y0 - rr(0.12, 0.2)); if (!A || !B) return; MET.p.copy(A); MET.v.copy(B).sub(A).multiplyScalar(1 / 1.3); MET.on = 2.9; } }
   function tapStar(e) { if (MET.on <= 0 || groundHit(e.clientX, e.clientY)) return false; MET.on = 0; keepT('star'); note('You made a wish', 'The star heard you both'); if (AC) sparkleSnd(); for (let k = 0; k < 40; k++) { const [a, b, c] = randDir(); emit(MET.p.x + a, MET.p.y + b, MET.p.z + c, a * 2, b * 2, c * 2, pick(FFC), 0.25, rr(1, 2), 3, 0.9); } return true; }
@@ -7668,7 +7692,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
   function breathe(on) { if (on === BR.on) return; BR.on = on; brEl.classList.toggle('on', on); brEl.inert = !on; document.body.classList.toggle('calm', on); BR.t = -1.5; BR.n = 0; brEl.querySelector('p').textContent = 'settle in…'; if (on) { if (armed) arm(armed); if (seaOn()) seaSet('look', { dur: 80, foc: camPos, label: 'breathing with you' }); else if (!HS.on && !pup.inTent) { if (pup.held) releaseToy(); setState('calm'); } brEl.querySelector('button').focus(); } else if (pup.state === 'calm') setState('wakeS'); }
   function breathTick(dt) { if (!BR.on) return; const was = BR.t; BR.t += dt; if (BR.t < 0) return; const p = BR.t % 11, s = p < 4 ? ease(p / 4) : p < 5.5 ? 1 : 1 - ease((p - 5.5) / 5.5); brEl.firstElementChild.style.transform = `scale(${(0.5 + 0.5 * s).toFixed(3)})`; const w = p < 4 ? 'breathe in' : p < 5.5 ? 'hold' : 'breathe out', E = brEl.querySelector('p'); if (E.textContent !== w) E.textContent = w; if (was > 0 && Math.floor(BR.t / 11) > Math.floor(was / 11)) { BR.n++; keepT('breath'); if (BR.n >= 6) { note('Six slow breaths', 'Come back to this whenever you like'); breathe(false); } } }
   // ── photos
-  function photo() { keepT('photo'); sortBodies(); composer.render(); const c = document.createElement('canvas'), s = renderer.domElement, W = Math.min(1600, s.width), H = Math.round(W * s.height / s.width), b = Math.round(W * 0.035), f = Math.round(Math.max(W, H) * 0.075); c.width = W + b * 2; c.height = H + b + f; const x = c.getContext('2d'); x.fillStyle = '#f7f1e8'; x.fillRect(0, 0, c.width, c.height); x.drawImage(s, b, b, W, H); x.fillStyle = '#4a3a4a'; x.textBaseline = 'middle'; const cap = (D.name ? D.name + ' · ' : '') + WTITLE[world][0]; let fs = f * 0.5; const room = W * 0.74; do { x.font = `${Math.round(fs)}px 'Great Vibes', cursive`; fs *= 0.92; } while (x.measureText(cap).width > room && fs > 9); x.fillText(cap, b * 1.3, H + b + f * 0.48); x.textAlign = 'right'; x.font = `300 ${Math.round(f * 0.24)}px 'Josefin Sans', sans-serif`; x.fillText(new Date().toLocaleDateString(), c.width - b * 1.3, H + b + f * 0.52); const u = c.toDataURL('image/jpeg', 0.92), d = g$('photoD'); d.querySelector('img').src = u; const a = d.querySelector('a'); a.href = u; a.download = `dream-${world}.jpg`; if (self !== top) { a.hidden = true; d.querySelector('small').hidden = false; } if (can()) { nz(AC.currentTime, 0.03, 'highpass', 3000, 0.7, 0.05); nz(AC.currentTime + 0.09, 0.05, 'highpass', 2200, 0.7, 0.04); } d.showModal(); }
+  function photo() { keepT('photo'); sortBodies(); composer.render(); const c = document.createElement('canvas'), s = renderer.domElement, W = Math.min(1600, s.width), H = Math.round(W * s.height / s.width), b = Math.round(W * 0.035), f = Math.round(Math.max(W, H) * 0.075); c.width = W + b * 2; c.height = H + b + f; const x = c.getContext('2d'); x.fillStyle = '#f7f1e8'; x.fillRect(0, 0, c.width, c.height); x.drawImage(s, b, b, W, H); x.fillStyle = '#4a3a4a'; x.textBaseline = 'middle'; const cap = (D.name ? D.name + ' · ' : '') + WTITLE[world][0]; let fs = f * 0.5; const room = W * 0.74; do { x.font = `${Math.round(fs)}px 'Great Vibes', cursive`; fs *= 0.92; } while (x.measureText(cap).width > room && fs > 9); x.fillText(cap, b * 1.3, H + b + f * 0.48); x.textAlign = 'right'; x.font = `300 ${Math.round(f * 0.24)}px 'Josefin Sans', sans-serif`; x.fillText(new Date().toLocaleDateString(), c.width - b * 1.3, H + b + f * 0.52); const u = c.toDataURL('image/jpeg', 0.92), d = g$('photoD'); d.querySelector('img').src = u; const a = d.querySelector('a'); a.href = u; a.download = `dream-${world}.jpg`; if (self !== top) { a.hidden = true; d.querySelector('small').hidden = false; } if (can()) { nz(aNow(), 0.03, 'highpass', 3000, 0.7, 0.05); nz(aNow() + 0.09, 0.05, 'highpass', 2200, 0.7, 0.04); } d.showModal(); }
   // ── things to wear, each unlocked by lighting stars
   const WEAR = [['collar', 'Glowing collar', 2], ['crown', 'Flower crown', 5], ['bandana', 'Starry bandana', 8], ['wings', 'Fairy wings', 12], ['moon', 'Little moon', 17], ['dust', 'Stardust paws', 22]], WO = {};
   {
@@ -7687,7 +7711,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
   const CP = [[18, 38], [24, 28], [34, 18], [46, 20], [51, 38], [43, 27], [24, 47], [36, 50], [33, 62], [37, 73], [31, 91], [23, 94], [43, 91], [49, 79], [57, 93], [48, 96], [70, 94], [78, 80], [80, 87], [90, 80], [95, 66], [73, 63], [63, 50], [52, 43], [30, 33], [46, 63]], CE = [[0, 1], [1, 2], [2, 3], [3, 5], [5, 4], [3, 23], [23, 22], [22, 21], [21, 17], [17, 16], [16, 14], [14, 15], [14, 13], [13, 12], [12, 10], [10, 11], [10, 9], [9, 8], [8, 7], [7, 6], [6, 0], [17, 18], [18, 19], [19, 20]];
   const LS = 14, SKYC = (() => { const N = CP.length + CE.length * LS, P = new Float32Array(N * 3), Cc = new Float32Array(N * 3), Z = new Float32Array(N * 2), ctr = V3(-0.42, 0.33, -0.85).normalize().multiplyScalar(70), r = V3(0, 1, 0).cross(ctr).normalize().multiplyScalar(-1), up = ctr.clone().cross(r).normalize().multiplyScalar(-1), at = (x, y) => ctr.clone().addScaledVector(r, (x - 55) * 0.3).addScaledVector(up, (58 - y) * 0.3); if (up.y < 0) up.multiplyScalar(-1); CP.forEach(([x, y], i) => at(x, y).toArray(P, i * 3)); CE.forEach(([a, b], e) => { for (let j = 0; j < LS; j++) { const t = (j + 1) / (LS + 1); at(lerp(CP[a][0], CP[b][0], t), lerp(CP[a][1], CP[b][1], t)).toArray(P, (CP.length + e * LS + j) * 3); } }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('aColor', new THREE.BufferAttribute(Cc, 3)); G.setAttribute('aSz', new THREE.BufferAttribute(Z, 2)); const u = { uScale: U.uScale, uA: U.uIntro }, M = new THREE.Points(G, new THREE.ShaderMaterial({ uniforms: u, vertexShader: TOY_VS, fragmentShader: FRAG, transparent: true, depthWrite: false, ...GLOWB })); M.frustumCulled = false; M.renderOrder = -50; scene.add(M); LANDONLY.push(M); return { G, Cc, Z }; })();
   function lightSky() { const n = D.done.length, full = n >= CP.length, a = C('#ffe6b0'), b = C('#a8b8e8'); CP.forEach((_, i) => { const on = i < n, c = on ? a : b; SKYC.Cc[i * 3] = c.r; SKYC.Cc[i * 3 + 1] = c.g; SKYC.Cc[i * 3 + 2] = c.b; SKYC.Z[i * 2] = on ? 1.15 : 0.5; SKYC.Z[i * 2 + 1] = on ? 0.95 : 0.16; }); CE.forEach(([p, q], e) => { for (let j = 0; j < LS; j++) { const k = CP.length + e * LS + j; SKYC.Cc[k * 3] = 0.8; SKYC.Cc[k * 3 + 1] = 0.84; SKYC.Cc[k * 3 + 2] = 1; SKYC.Z[k * 2] = 0.26; SKYC.Z[k * 2 + 1] = p < n && q < n ? (full ? 0.75 : 0.4) : 0; } }); for (const k in SKYC.G.attributes) SKYC.G.attributes[k].needsUpdate = true; g$('bookN').textContent = n ? n : ''; }
-  let wishT = 0; function wishTick(dt) { if ((wishT -= dt) > 0) return; wishT = 0.7; for (const [id, txt, f] of WISH) { if (D.done.includes(id)) continue; const [a, b] = f(); if (a < b) continue; D.done.push(id); save(); lightSky(); dotBook(); note('A wish came true, and a star lit up', txt.replace(/^Sit/, 'Sat')); if (AC && can()) { const t = AC.currentTime; [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((q, i) => osc(t + i * 0.11, q, 'sine', 0.03, 0.005, 1.4, chimeBus)); } for (let k = 0; k < 50; k++) { const a2 = rnd() * TAU; emit(pup.x + Math.cos(a2) * 0.6, (seaOn() ? pup.sy : pupY(pup.x, pup.z) + 0.3), pup.z + Math.sin(a2) * 0.6, Math.cos(a2) * 0.3, rr(0.8, 2), Math.sin(a2) * 0.3, pick(FFC), 0.055, rr(1.2, 2.2), 3, 0.9); } for (const [, name, n] of WEAR) if (n === D.done.length) note(`New in the journal: ${name.toLowerCase()}`, 'Open Dress up to try it on'); if (D.done.length === WISH.length && !D.fin) { D.fin = 1; MET.shower = 40; MET.next = T; note('Every star is lit', 'The sky will always remember {n}'); } break; } }
+  let wishT = 0; function wishTick(dt) { if ((wishT -= dt) > 0) return; wishT = 0.7; for (const [id, txt, f] of WISH) { if (D.done.includes(id)) continue; const [a, b] = f(); if (a < b) continue; D.done.push(id); save(); lightSky(); dotBook(); note('A wish came true, and a star lit up', txt.replace(/^Sit/, 'Sat')); if (AC && can()) { const t = aNow(); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((q, i) => osc(t + i * 0.11, q, 'sine', 0.03, 0.005, 1.4, chimeBus)); } for (let k = 0; k < 50; k++) { const a2 = rnd() * TAU; emit(pup.x + Math.cos(a2) * 0.6, (seaOn() ? pup.sy : pupY(pup.x, pup.z) + 0.3), pup.z + Math.sin(a2) * 0.6, Math.cos(a2) * 0.3, rr(0.8, 2), Math.sin(a2) * 0.3, pick(FFC), 0.055, rr(1.2, 2.2), 3, 0.9); } for (const [, name, n] of WEAR) if (n === D.done.length) note(`New in the journal: ${name.toLowerCase()}`, 'Open Dress up to try it on'); if (D.done.length === WISH.length && !D.fin) { D.fin = 1; MET.shower = 40; MET.next = T; note('Every star is lit', 'The sky will always remember {n}'); } break; } }
   function keepT(k) { D.n[k] = (D.n[k] || 0) + 1; save(); }
   // ── friends: met by coming close
   const LANDK = [['birds', 'songbirds', 'every season'], ['rabbit', 'rabbit', 'every season'], ['butterfly', 'butterfly', 'spring and summer'], ['mouse', 'field mouse', 'spring, fall and winter'], ['ferret', 'ferret', 'spring and winter'], ['axolotl', 'axolotl', 'the summer pond'], ['frog', 'frog', 'the summer pond'], ['ducks', 'pair of ducks', 'the summer pond'], ['egrets', 'white egret', 'summer'], ['crane', 'red-crowned crane', 'summer'], ['dragonfly', 'dragonfly', 'summer'], ['squirrel', 'squirrel', 'fall'], ['geese', 'flock of geese', 'high above in fall'], ['fox', 'fox', 'fall and winter'], ['deer', 'deer', 'fall and winter'], ['owl', 'snowy owl', 'the winter campfire']];
@@ -8491,9 +8515,9 @@ function owLight(dt, snap) {
 }
 const natO = { bird: 3, cricket: 1, pop: 1, hoot: 20, croak: 5 };
 function owSound(dt) {
-  if (!AC || AC.state !== 'running' || !soundOn) return; if (world === 'sea') { seaAudio(); seaNature(dt); return; } const t = AC.currentTime, b = OW.bw, sm = b[0] + b[1] + b[2], fd = Math.hypot(pup.x - OWX2.fire[0], pup.z - OWX2.fire[1]), fk = clamp(5 / Math.max(fd, 1), 0, 1) * smooth(26, 12, fd), sh = Math.max(1 - Math.abs(OW.h(pup.x, pup.z) - SEA_TOP) / 1.6, 0), set = (G, v, k = 0.6) => { if (G) G.gain.setTargetAtTime(v, t, k); };
+  if (!AC || AC.state !== 'running' || !soundOn) return; if (world === 'sea') { seaAudio(); seaNature(dt); return; } const t = aNow(), b = OW.bw, sm = b[0] + b[1] + b[2], fd = Math.hypot(pup.x - OWX2.fire[0], pup.z - OWX2.fire[1]), fk = clamp(5 / Math.max(fd, 1), 0, 1) * smooth(26, 12, fd), sh = Math.max(1 - Math.abs(OW.h(pup.x, pup.z) - SEA_TOP) / 1.6, 0), set = (G, v, k = 0.6) => sndTo(G, v, t, k);
   set(seaGain, 0); set(seaGain2, 0); set(windGain, (0.03 + windS * 0.1) * (0.3 + 0.5 * sm)); set(wind2Gain, b[3] * (0.015 + windS * 0.06)); set(crackleGain, fk * 0.5, 0.3); set(rumbleGain, fk * 0.2, 0.3); set(rainGain, 0); set(rustleGain, OWP.air || pup.swim > 0.5 ? 0 : sm * clamp((OWP.sp - 0.3) / 3, 0, 1) * 0.045 * (1 - b[4]), 0.1); set(waterGain, sh * (0.02 + 0.012 * Math.sin(T * 0.7)) + 0.03 * pup.swim, 0.5); set(leafGain, b[2] * (0.006 + windS * 0.03), 0.4);
-  for (const k in natO) natO[k] -= dt; if (natO.bird < 0) { natO.bird = rr(4, 12); if (b[0] + b[2] > 0.5) birdsong(Math.random() * 1.6 - 0.8); } if (natO.cricket < 0) { natO.cricket = rr(0.35, 1.1); if (sm > 0.5 && (!KT.on || KT.kind === 'mush')) cricket(Math.random() * 1.4 - 0.7); } if (natO.pop < 0) { natO.pop = rr(0.8, 3); if (fk > 0.2) firePop(fk); } if (natO.hoot < 0) { natO.hoot = rr(35, 80); if (b[3] > 0.5) hoot(0.35); } if (natO.croak < 0) { natO.croak = rr(5, 12); if (owD(OWI.lake, pup.x, pup.z) < 24) croakSnd(OWI.lake.x + gauss() * 5, OWI.lake.z + gauss() * 5, 0.35); } if (T > nextChime) { nextChime = T + rr(9, 18); chime(0.02); }
+  for (const k in natO) natO[k] -= dt; if (natO.bird < 0) { natO.bird = rr(4, 12); if (b[0] + b[2] > 0.5) birdsong(Math.random() * 1.6 - 0.8); } if (natO.cricket < 0) { natO.cricket = rr(0.35, 1.1) * (SLITE ? 2.5 : 1); if (sm > 0.5 && (!KT.on || KT.kind === 'mush')) cricket(Math.random() * 1.4 - 0.7); } if (natO.pop < 0) { natO.pop = rr(0.8, 3); if (fk > 0.2) firePop(fk); } if (natO.hoot < 0) { natO.hoot = rr(35, 80); if (b[3] > 0.5) hoot(0.35); } if (natO.croak < 0) { natO.croak = rr(5, 12); if (owD(OWI.lake, pup.x, pup.z) < 24) croakSnd(OWI.lake.x + gauss() * 5, OWI.lake.z + gauss() * 5, 0.35); } if (T > nextChime) { nextChime = T + rr(9, 18); chime(0.02); }
 }
 // ── your eyes
 const _ce = new THREE.Euler(0, 0, 0, 'YXZ'), _ct = V3();
@@ -8523,7 +8547,7 @@ function owTouch(dt) {
 function owBark() { if (!OW.on || OWP.barkT > 0) return; OWP.barkT = 0.5; bark(); pup.barkPulse = 1; OWP.eye = 0.03; }
 function owSniff() {
   if (!OW.on || OWP.sniffT > 0) return; OWP.sniffT = 3.4; const sea = world === 'sea', y = sea ? pup.sy : OWP.y; let b = null, bd = 1e9; for (const q of OWBN) if (!q.got) { const d = Math.hypot(q.x - pup.x, q.z - pup.z) + ((q.w === 'sea') !== sea ? 90 : 0); if (d < bd) { bd = d; b = q; } } if (!b) { owSay('Every star bone is found', 'just the wind and the flowers now'); return; }
-  const dx = b.x - pup.x, dz = b.z - pup.z, dy = b.y - y, l = Math.hypot(dx, dz) || 1, L3 = Math.hypot(dx, dy, dz) || 1; OWX2.trail = { x: pup.x, y: y + 0.3, z: pup.z, dx: dx / (sea ? L3 : l), dz: dz / (sea ? L3 : l), dy: dy / L3, sea, n: Math.min(26, Math.ceil(l / 0.75)), k: 0, t: 0, c: C(OWBC[b.w]) }; if (AC) for (let k = 0; k < 3; k++) setTimeout(() => AC && nz(AC.currentTime, 0.07, 'bandpass', 1700, 1.2, 0.02), k * 130); const m = Math.round(l * 0.42); owSay(b.w === 'sea' && !sea ? 'A salty smell' : 'Something shiny that way', b.w === 'sea' && !sea ? 'the rest are out in the sea, past the beach' : m < 8 ? 'very close now' : `about ${m} metres`);
+  const dx = b.x - pup.x, dz = b.z - pup.z, dy = b.y - y, l = Math.hypot(dx, dz) || 1, L3 = Math.hypot(dx, dy, dz) || 1; OWX2.trail = { x: pup.x, y: y + 0.3, z: pup.z, dx: dx / (sea ? L3 : l), dz: dz / (sea ? L3 : l), dy: dy / L3, sea, n: Math.min(26, Math.ceil(l / 0.75)), k: 0, t: 0, c: C(OWBC[b.w]) }; if (AC) for (let k = 0; k < 3; k++) setTimeout(() => AC && nz(aNow(), 0.07, 'bandpass', 1700, 1.2, 0.02), k * 130); const m = Math.round(l * 0.42); owSay(b.w === 'sea' && !sea ? 'A salty smell' : 'Something shiny that way', b.w === 'sea' && !sea ? 'the rest are out in the sea, past the beach' : m < 8 ? 'very close now' : `about ${m} metres`);
 }
 function owAdvance(dt) {
   if (KT.on) { ktOwAdvance(dt); return; }
@@ -8766,7 +8790,7 @@ function ktMine(dt, t) {
   ktFly(Q, dt, t);
 }
 // by day every glowing body gets a painted one underneath: the same points again, as solid dabs of colour
-const KTDIM = { value: 1 }, KTBODY = [], ktBody = (P, big, sat) => { const M = P.material, B = new THREE.Points(P.geometry, new THREE.ShaderMaterial({ uniforms: { ...M.uniforms, uBig: { value: big }, uSat: { value: sat }, uDim: KTDIM }, vertexShader: 'uniform float uBig; varying float vH;\n' + M.vertexShader.replace(/gl_Position\s*=\s*projectionMatrix\s*\*\s*mv\s*;/, 'gl_Position = projectionMatrix*mv; gl_PointSize = clamp(gl_PointSize*uBig, 2.5, 46.0); gl_Position.z += 0.0004*gl_Position.w; vH = position.y;'), fragmentShader: 'uniform float uSat, uDim; varying vec3 vColor; varying float vAlpha, vH; void main(){ vec2 q = gl_PointCoord*2.0 - 1.0; if (dot(q, q) > 1.0 || vAlpha < 0.045) discard; vec3 c = pow(max(vColor, vec3(0.0)), vec3(uSat)); c *= (0.80 - 0.22*q.y)*uDim; gl_FragColor = vec4(c, 1.0); }' })); B.frustumCulled = false; B.visible = false; B.userData.day = 1; KTBODY.push(B); return B; };
+const KTDIM = { value: 1 }, KTBODY = [], ktBody = (P, big, sat) => { const M = P.material, B = new THREE.Points(P.geometry, new THREE.ShaderMaterial({ uniforms: { ...M.uniforms, uBig: { value: big }, uSat: { value: sat }, uDim: KTDIM }, vertexShader: 'uniform float uBig; varying float vH;\n' + M.vertexShader.replace(/gl_Position\s*=\s*projectionMatrix\s*\*\s*mv\s*;/, 'gl_Position = projectionMatrix*mv; gl_PointSize = clamp(gl_PointSize*uBig, 2.5, 46.0); gl_Position.z += 0.0004*gl_Position.w; vH = position.y; ' + (P.geometry.attributes.aSz ? 'if (aSz.x > 0.1) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; }' : P.geometry.attributes.aInfo ? 'if (aInfo.y > 0.06) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; }' : '') + ''), fragmentShader: 'uniform float uSat, uDim; varying vec3 vColor; varying float vAlpha, vH; void main(){ vec2 q = gl_PointCoord*2.0 - 1.0; if (dot(q, q) > 1.0 || vAlpha < 0.045) discard; vec3 c = pow(max(vColor, vec3(0.0)), vec3(uSat)); c *= (0.80 - 0.22*q.y)*uDim; gl_FragColor = vec4(c, 1.0); }' })); B.frustumCulled = false; B.visible = false; B.userData.day = 1; KTBODY.push(B); return B; };
 Object.assign(STATES, { kiteRun: { move: 1, noArrive: 1, label: 'running with a kite!', enter() { pup.spd = 3; pup.dur = 21; if (pup.kx !== null && pup.kx !== undefined) { pup.tx = pup.kx; pup.tz = pup.kz; } else wanderTarget(4, 12); }, des(d) { if (Math.hypot(pup.tx - pup.x, pup.tz - pup.z) < 1.1) wanderTarget(5, 15); d.hx = -0.18; d.tail = 0.7; d.wag = 0.35; d.wagF = 6; } } });
 // ── stepping into the day and out of it again
 function kiteTick(dt) {
