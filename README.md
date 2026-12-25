@@ -4,7 +4,7 @@ A relaxing 3D game made of glowing, firefly-like particles, where a golden retri
 
 **Play it:** https://sabrber.github.io/dream/
 
-## Six worlds
+## Eight worlds
 
 - **Spring:** a wildflower meadow with sunflowers, butterflies and rain puddles to jump in
 - **Summer:** a sunset pond with a weeping willow, lotus, flowers, koi, frogs, ducks, an axolotl and cranes
@@ -12,16 +12,18 @@ A relaxing 3D game made of glowing, firefly-like particles, where a golden retri
 - **Winter:** a campfire, tent, snowman, snowfall and shooting stars, with an optional Christmas mode
 - **Under the sea:** the puppy swims and dives in a bubble helmet. More of the sea appears as it moves, and the fish change with depth, from mantas and dolphins near the surface to anglerfish in the glowing deep. Seven places to find, and a little golden fish that knows the way
 - **Kites:** a bright day in an open field of flowers, with a winding blue lake, snowy mountains, one enormous cloud and eleven kites on the wind. The puppy can run with a kite of its own
+- **Mushroom land:** giant lantern mushrooms with glowing gills around a still pond that mirrors them, under twisted branches and hanging vines, with cats made of light
+- **Cabin:** a mossy wooden cabin on stilts beside an emerald forest lake, with tall redwoods, a waterfall, water lilies, sunbeams and a little dock
 
-In the night worlds everything is made of small see-through lights: grass, flowers, trees, animals, corals, fish and the puppy. Only the fall leaves keep a solid leaf shape. The kite meadow is a sunny, painted world instead.
+In the night worlds everything is made of small see-through lights: grass, flowers, trees, animals, corals, fish and the puppy. Only the fall leaves keep a solid leaf shape. Each season sits on a small island in still, dark water that mirrors a misty painted forest on the far shore. The kite meadow and the cabin lake are bright painted worlds instead, and mushroom land is a mix of both.
 
 ## Open world
 
 A separate part of the game, opened with the **Open world** button at the top left. The seasons are joined into one island with the sea around it, and you explore them in first person, through the puppy's eyes.
 
 - Walk from one season to the next, or swim out from a beach and dive to the reef
-- Discover 30 places, such as a rose garden with a fountain, a hollow of giant mushrooms, lotus leaves with a black cat, and jellyfish drifting over the summer lake
-- Walk through the Kite Gate to visit the kite meadow, and back again
+- Discover 32 places, such as a rose garden with a fountain, a hollow of giant mushrooms, lotus leaves with a black cat, and jellyfish drifting over the summer lake
+- Walk through the Kite Gate, the Mushroom Gate or the Cabin Gate to visit those worlds, and back again
 - Meet the animals that live there, at their real sizes. Come quietly and they stay
 - Find 40 star bones, eight in each world. Each one lights a lamp in the great Season Tree
 - Open the map to travel to a place you have already found
@@ -39,7 +41,7 @@ The open world keeps its own progress, and Leave takes you back to where you wer
 ## Things to do
 
 - Pet the puppy, name it, call it over, throw a ball or stick, share treats
-- One extra toy per world: plant glowing flowers, blow bubbles, toss leaves, throw snowballs, blow bubble rings, fly a kite
+- One extra toy per world: plant glowing flowers, blow bubbles, toss leaves, throw snowballs, blow bubble rings, fly a kite, toss a star, float a boat
 - Play hide and seek, tap flowers to play notes, wish on falling stars
 - Follow sparkles to dig up treasures
 - Fill the dream journal: animals you meet, places and treasures you find, and wishes that each light a star
