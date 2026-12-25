@@ -12,6 +12,27 @@ A relaxing 3D game made of glowing, firefly-like particles, where a golden retri
 - **Winter:** a campfire, tent, snowman, snowfall and shooting stars, with an optional Christmas mode
 - **Under the sea:** the puppy swims and dives in a bubble helmet. More of the sea appears as it moves, and the fish change with depth, from mantas and dolphins near the surface to anglerfish in the glowing deep. Seven places to find, and a little golden fish that knows the way
 
+Grass, flowers, animals and the puppy are see-through and made of light. Fall leaves, the willow, lily pads and broad summer leaves are solid.
+
+## Open world
+
+A separate part of the game, opened with the **Open world** button at the top left. All five worlds are joined into one island and the sea around it, and you explore them in first person, through the puppy's eyes.
+
+- Walk from one season to the next, or swim out from a beach and dive to the reef
+- Discover 24 places, and meet the animals that live there. Come quietly and they stay
+- Find 40 star bones, eight in each world. Each one lights a lamp in the great Season Tree
+- Open the map to travel to a place you have already found
+
+| | Keyboard and mouse | Phone |
+|---|---|---|
+| Walk, run | WASD, hold Shift to run | Left thumb, push further to run |
+| Look | Mouse, Esc to free it | Right thumb |
+| Jump, dive | Space, Q | Buttons |
+| Sniff out a bone, bark | E, F | Buttons |
+| See the puppy, map | V, M | Buttons |
+
+The open world keeps its own progress, and Leave takes you back to where you were.
+
 ## Things to do
 
 - Pet the puppy, name it, call it over, throw a ball or stick, share treats
