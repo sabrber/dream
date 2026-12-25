@@ -15,7 +15,7 @@ A relaxing 3D game made of glowing, firefly-like particles, where a golden retri
 - **Mushroom land:** giant lantern mushrooms with glowing gills around a still pond that mirrors them, under twisted branches and hanging vines, with cats made of light
 - **Cabin:** a mossy wooden cabin on stilts beside an emerald forest lake, with tall redwoods, a waterfall, water lilies, sunbeams and a little dock
 
-In the night worlds everything is made of small see-through lights: grass, flowers, trees, animals, corals, fish and the puppy. Only the fall leaves keep a solid leaf shape. Each season sits on a small island in still, dark water that mirrors a misty painted forest on the far shore. The kite meadow and the cabin lake are bright painted worlds instead, and mushroom land is a mix of both.
+In the night worlds everything is made of small see-through lights: grass, flowers, trees, animals, corals, fish and the puppy. Only the fall leaves keep a solid leaf shape. Each season is a small island floating in a quiet dark night. The kite meadow and the cabin lake are bright painted worlds instead, and mushroom land is a mix of both.
 
 ## Open world
 
@@ -37,6 +37,10 @@ A separate part of the game, opened with the **Open world** button at the top le
 | See the puppy, map | V, M | Buttons |
 
 The open world keeps its own progress, and Leave takes you back to where you were.
+
+## Puppy's eyes
+
+In spring, summer, fall and winter, the **Puppy's eyes** button (or V) shows the island as the puppy sees it. Walk with WASD or the left thumb, look by dragging or with the right thumb, hold Shift or push further to run, and jump, bark, swim in the pond or pick up a ball. Let go and the puppy wanders by itself while you ride along. **Step back** returns to the usual view.
 
 ## Things to do
 

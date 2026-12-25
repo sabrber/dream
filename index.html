@@ -267,6 +267,17 @@ body.day #hint{color:#fff;background:rgba(16,38,66,.72);border-radius:12px;paddi
 .seg.w6 button{font-size:13px;letter-spacing:.01em;padding:0 2px;min-width:0}
 #veil.dusk{background:linear-gradient(#04060f,#0b1a3a 42%,#1c4a52 70%,#c9a24a 92%,#ffe9a8)}#veil.wood{background:linear-gradient(#eef6f4,#7fb8b0 32%,#1f6a5a 62%,#0b3a38)}
 .seg.w6{display:flex;flex-wrap:wrap;gap:2px}.seg.w6 button{flex:1 1 auto;font-size:12px;letter-spacing:0;padding:0 1px}
+#gameBar #povB[aria-pressed=true]{border-color:rgba(255,200,120,.6);color:#fff3e2;background:rgba(120,72,40,.5)}
+.sea #povB,.kite #povB,.mush #povB,.cabin #povB{display:none!important}
+#povStick{position:fixed;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:1.5px solid rgba(255,240,226,.34);background:rgba(20,12,32,.22);opacity:0;pointer-events:none;transition:opacity .2s}
+#povStick.on{opacity:1}#povStick i{position:absolute;left:36px;top:36px;width:52px;height:52px;border-radius:50%;background:rgba(255,232,200,.42)}
+#povAct{position:fixed;left:18px;bottom:max(20px,env(safe-area-inset-bottom));display:none;gap:8px}
+#povAct button{min-height:48px;padding:0 16px;border-radius:14px;color:rgba(255,238,222,.86);font-size:14px;letter-spacing:.05em;cursor:pointer;display:flex;align-items:center;gap:9px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#povAct kbd{font:500 12px/1 'Josefin Sans',system-ui,sans-serif;padding:5px 7px 3px;border-radius:6px;background:rgba(255,255,255,.12)}
+body.pov #povAct{display:flex}body.pov .title,body.pov #hideB,body.pov #nameC{display:none!important}body.pov #status{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 62px)}
+body.ow #povAct,.calm #povAct{display:none}
+@media(pointer:coarse){#povAct kbd{display:none}}
+@media(max-width:700px){#gameBar{flex-wrap:wrap;max-width:240px;pointer-events:none}#gameBar button{pointer-events:auto}#gameBar #povB{padding:0 12px;font-size:13.5px;letter-spacing:0;gap:7px}#hint{top:120px}#povAct{left:auto;right:14px}body.pov #povAct{flex-direction:row}body.pov #status{left:18px;right:90px;text-align:left;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px)}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
@@ -320,6 +331,7 @@ body.day #hint{color:#fff;background:rgba(16,38,66,.72);border-radius:12px;paddi
   <button type="button" id="bookB" class="glass" aria-label="Open the dream journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 6.4C10 4.8 7 4.4 3.5 4.8v13.4c3.500-.4 6.500 0 8.500 1.600 2-1.600 5-2 8.500-1.600V4.800C17 4.400 14 4.800 12 6.400Zm0 0v13.400"/></svg><span class="jt">Journal</span><span id="bookN"></span></button>
   <button type="button" id="owOpen" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.400-2.200 5-5 2.200 2.200-5Z"/></svg>Open world</button>
   <button type="button" id="photoB" class="glass" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 8h3.600L9 5.500h6L16.400 8H20v11H4Z"/><circle cx="12" cy="13.200" r="3.300"/></svg></button>
+  <button type="button" id="povB" class="glass" aria-pressed="false" title="See the world as the puppy (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3.200"/></svg><span>Puppy’s eyes</span></button>
 </div>
 <section id="ow" hidden aria-label="Open world">
   <div id="owWhere" aria-live="polite"><b></b><span></span></div>
@@ -336,6 +348,8 @@ body.day #hint{color:#fff;background:rgba(16,38,66,.72);border-radius:12px;paddi
   </div>
   <div id="owStick" aria-hidden="true"><i></i></div>
 </section>
+<div id="povStick" aria-hidden="true"><i></i></div>
+<div id="povAct" role="group" aria-label="What the puppy can do"><button type="button" id="povBark" class="glass">Bark<kbd>F</kbd></button><button type="button" id="povJump" class="glass">Jump<kbd>Space</kbd></button></div>
 <div id="owFade" aria-hidden="true"></div>
 <dialog id="owCard" aria-labelledby="owCT"><h2 id="owCT">Open world</h2><p>Spring, summer, fall, winter and the sea, joined into one place you can walk across. You see it through the puppy’s own eyes.</p>
   <ul><li>Find eight star bones in each world. Every one lights a lamp in the great Season Tree.</li><li>Twenty-four places to discover, and animals to meet. Come quietly and they stay.</li><li>Walk off any beach, swim out and dive.</li></ul>
@@ -495,7 +509,7 @@ float underW(vec3 w){ vec2 d = w.xz - vec2(${POND.x.toFixed(3)}, ${POND.z.toFixe
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 const DPR_MAX = Math.min(devicePixelRatio || 1, isMobile ? 1.5 : 2), DPR_MIN = isMobile ? 0.8 : 1;
-let DPR = DPR_MAX;
+let DPR = Math.min(DPR_MAX, isMobile ? 1.25 : 1.5); // start light, and only get sharper when there is time to spare
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.setClearColor(0x020106, 1);
@@ -503,7 +517,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 500);
-{ const k = innerWidth < innerHeight ? Math.pow(innerHeight / innerWidth, 0.55) : 1; camera.position.set(8.2 * k, 3.9 * Math.sqrt(k), 11.4 * k); }
+{ const k = innerWidth < innerHeight ? Math.pow(innerHeight / innerWidth, 0.55) : 1; camera.position.set(11.5 * k, 6.8 * Math.sqrt(k), 13.5 * k); }
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(0, 0.5, 0);
 controls.enableDamping = true; controls.dampingFactor = 0.06;
@@ -530,7 +544,7 @@ hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.needsUpdate = true;
 const U = {
   uTime: { value: 0 }, uScale: { value: 1 }, uIntro: { value: reduceMotion ? 1 : 0 }, uWind: { value: 0.6 }, uWindDir: { value: new THREE.Vector2(1, 0) },
   uFocus: { value: 15 }, uField: { value: fTex }, uFieldInfo: { value: new THREE.Vector4(FMIN, FSIZE, FN, 0) },
-  uFire: { value: new THREE.Vector4(FIRE.x, FIRE.z, 0, 1) }, uDent: { value: dentTex }, uHeight: { value: hTex }, uDay, uDayK
+  uLow: { value: 0 }, uFire: { value: new THREE.Vector4(FIRE.x, FIRE.z, 0, 1) }, uDent: { value: dentTex }, uHeight: { value: hTex }, uDay, uDayK
 };
 const GLOWB = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 const FRAG = `
@@ -563,7 +577,7 @@ vec4 field(vec2 xz){
   return mix(mix(s00,s10,f.x), mix(s01,s11,f.x), f.y);
 }`;
 const PLANT_VS = `
-uniform float uTime, uScale, uIntro, uWind, uMax, uAlpha, uFocus;
+uniform float uTime, uScale, uIntro, uWind, uMax, uAlpha, uFocus, uLow;
 uniform sampler2D uField; uniform vec4 uFieldInfo; uniform vec4 uFire;
 attribute vec4 aRoot; attribute vec3 aColor; attribute vec4 aMisc;
 varying vec3 vColor; varying float vAlpha;
@@ -590,7 +604,7 @@ void main(){
   vec4 mv = modelViewMatrix*vec4(p,1.0);
   float sz = aMisc.x*uScale/-mv.z;
   float dof = 1.0;
-  if(uMax < 100.0){ sz *= smoothstep(0.0, 6.0, -mv.z)*0.45 + 0.55; dof = mix(1.0, 0.16, smoothstep(uFocus + 1.0, uFocus + 10.0, -mv.z)); dof *= mix(1.0, mix(0.24, 1.0, smoothstep(0.03, 0.42, (cameraPosition.y - p.y)/max(-mv.z, 0.1))), smoothstep(3.5, 9.0, -mv.z)*smoothstep(2.4, 1.2, p.y)); }
+  if(uMax < 100.0){ sz *= smoothstep(0.0, 6.0, -mv.z)*0.45 + 0.55; dof = mix(1.0, 0.16, smoothstep(uFocus + 1.0, uFocus + 10.0, -mv.z)); if (uLow > 0.01) dof *= mix(1.0, smoothstep(0.2, 4.0, -mv.z)*0.72 + 0.28, uLow)*mix(1.0, mix(0.15, 1.0, smoothstep(0.03, 0.42, (cameraPosition.y - p.y)/max(-mv.z, 0.1))), uLow*smoothstep(1.5, 7.0, -mv.z)*smoothstep(2.4, 1.2, p.y)); }
   float tw = 0.78 + 0.22*sin(uTime*(1.3+r*4.0) + r*60.0);
   vAlpha = dof*uAlpha*aMisc.w*tw*clamp(sz/1.6, 0.12, 1.0)*(0.25+0.75*e)*(1.0 + F.z*0.7*flex);
   gl_PointSize = clamp(sz, 1.0, uMax);
@@ -972,6 +986,10 @@ const LANDONLY = [GB.points(sharedMat)]; // the island's underside, its stars an
 SUNB.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: springVis }, ONE));
 const SKYK = { value: 1 }; // the shared sky dims a little under the summer moon
 LANDONLY.push(SB.points(mat(PLANT_VS, { uMax: { value: 360 }, uAlpha: SKYK }, ONE)));
+const DENS = []; let densQ = 1;
+function thin(P, k) { const A = P.geometry.attributes, n = A.position.count; let s = 90210 + n; const L = Object.values(A).map(a => [a.array, a.itemSize]); for (let i = n - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); for (const [a, z] of L) for (let q = 0; q < z; q++) { const v = a[i * z + q]; a[i * z + q] = a[j * z + q]; a[j * z + q] = v; } } DENS.push([P, n, Math.min(1, k * (isMobile ? 1.2 : 1))]); P.geometry.setDrawRange(0, Math.floor(n * DENS[DENS.length - 1][2])); }
+const densSet = q => { densQ = q; for (const [P, n, k] of DENS) P.geometry.setDrawRange(0, Math.floor(n * k * q)); };
+thin(grassPts, 0.72); thin(springGround, 0.72); thin(LANDONLY[0], 0.5);
 const SPRING_GROUP = [flowerPts, grassPts, springGround];
 {
   const n = Math.round(4500 * Q), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), misc = new Float32Array(n * 4);
@@ -1573,15 +1591,15 @@ const SKYP = {
   mush: ['#050716', '#0a1230', '#16305a', '#04060f', '#000000', 0, '#000000', 0, 0], cabin: ['#4a90b0', '#8fc4d0', '#e8f4f4', '#2f6a5a', '#000000', 0, '#000000', 0, 0],
   kite: ['#255290', '#1c6cab', '#6fb8cc', '#4a9a3a', '#000000', 0, '#000000', 0, 0],
   //        overhead    middle     horizon    below     glow      strength cloud  milky moon
-  spring: ['#05061c', '#0e1030', '#1f2450', '#070b1c', '#a0609a', 0.42, '#3a2a6a', 0.45, 0],
-  summer: ['#040a20', '#0b2240', '#14465a', '#05141c', '#e8886a', 0.45, '#3f6a86', 0.8, 1],
-  fall: ['#08061a', '#1a1028', '#402832', '#0a0810', '#d87a3a', 0.55, '#5a3240', 0.4, 0],
-  winter: ['#040a20', '#0b1c40', '#234470', '#07122a', '#5a8ac0', 0.35, '#2a4a80', 0.7, 0],
+  spring: ['#03020c', '#05030f', '#0a0616', '#020106', '#000000', 0, '#000000', 0, 0],
+  summer: ['#021020', '#031628', '#05203a', '#020c18', '#000000', 0, '#000000', 0, 1],
+  fall: ['#050209', '#08030c', '#100610', '#030105', '#000000', 0, '#000000', 0, 0],
+  winter: ['#02040e', '#040816', '#081024', '#02030a', '#000000', 0, '#000000', 0, 0],
   sea: ['#0a5a86', '#064468', '#03304e', '#010c1c', '#000000', 0, '#000000', 0, 0],
 };
 const SKY_AZ = Math.atan2(SUN.z, SUN.x) + 0.12, SKYU = {
   uZ: { value: C('#000000') }, uM: { value: C('#000000') }, uH: { value: C('#000000') }, uL: { value: C('#000000') }, uG: { value: C('#000000') }, uCl: { value: C('#000000') }, uGd: { value: V3(Math.cos(SKY_AZ), 0, Math.sin(SKY_AZ)) },
-  uGs: { value: 0 }, uMw: { value: 0 }, uMoonK: { value: 0 }, uMoon: { value: V3(-0.25, 0.3, -0.92).normalize() }, uCov: { value: 0 }, uFlash: { value: 0 }, uTime: U.uTime, uSeaK: { value: 0 }, uFU: LIT.uFU, uFM: LIT.uFM, uFL: LIT.uFL, uFogD: LIT.uFogD,
+  uGs: { value: 0 }, uMw: { value: 0 }, uMoonK: { value: 0 }, uMoon: { value: V3(-0.25, 0.3, -0.92).normalize() }, uCov: { value: 0 }, uFlash: { value: 0 }, uPlain: { value: 0 }, uTime: U.uTime, uSeaK: { value: 0 }, uFU: LIT.uFU, uFM: LIT.uFM, uFL: LIT.uFL, uFogD: LIT.uFogD,
 };
 const SKY_KEYS = ['uZ', 'uM', 'uH', 'uL', 'uG', 'uCl'], SKYT = Object.fromEntries(Object.entries(SKYP).map(([k, v]) => [k, { uZ: C(v[0]), uM: C(v[1]), uH: C(v[2]), uL: C(v[3]), uG: C(v[4]), uGs: v[5], uCl: C(v[6]), uMw: v[7], uMoonK: v[8] }]));
 const SKY_GLSL = `
@@ -1599,12 +1617,12 @@ vec3 skyBase(vec3 d){
 const skyMat = new THREE.ShaderMaterial({
   uniforms: SKYU, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
   vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix*mat4(mat3(viewMatrix))*vec4(position, 1.0); gl_Position = p.xyww; }',
-  fragmentShader: `uniform float uTime, uSeaK; varying vec3 vD; ${SKY_GLSL}
+  fragmentShader: `uniform float uTime, uSeaK, uPlain; varying vec3 vD; ${SKY_GLSL}
 ${FOG_GLSL}
 void main(){
   if(uSeaK > 0.5){ vec3 sd = normalize(vD); gl_FragColor = vec4(seaCol(sd) + (fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5)*0.0035, 1.0); return; }
   vec3 d = normalize(vD), c = skyBase(d); float y = d.y;
-  if(y > -0.02){
+  if(uPlain < 0.5 && y > -0.02){
     vec2 q = d.xz/(y + 0.32); float t = uTime*0.006;
     float cl = smoothstep(0.42 - 0.2*uCov, 0.86, sfbm(q*vec2(1.7, 1.7) + vec2(t, t*0.4)));
     float st = smoothstep(0.45, 0.85, sfbm(vec2(atan(d.z, d.x)*3.2 + t*2.0, y*17.0)))*exp(-y*6.5)*smoothstep(-0.02, 0.05, y);
@@ -1623,6 +1641,11 @@ void main(){
     }
     c += vec3(0.5, 0.6, 0.9)*uFlash*(0.12 + 0.9*cl);
   }
+  if(uPlain > 0.5 && uMoonK > 0.01 && dot(d, uMoon) > 0.9){ /* the same thin moon, on a plain night */
+    vec3 mu = normalize(vec3(0.0, 1.0, 0.0) - uMoon*uMoon.y), mv = cross(uMoon, mu); vec2 m = vec2(dot(d, mv), dot(d, mu))/0.036; float r = length(m), disc = smoothstep(1.0, 0.94, r), lit = disc*smoothstep(0.93, 1.03, length(m - vec2(0.36, 0.40)));
+    c = mix(c, c*0.6 + vec3(0.05, 0.06, 0.09), disc*0.7*uMoonK); c += uMoonK*(1.0 - 0.7*uCov)*(vec3(1.5, 1.35, 1.05)*lit + vec3(0.9, 0.75, 0.6)*(0.07*exp(-r*0.55) + 0.012*exp(-r*0.16)));
+  }
+  if(uPlain > 0.5) c += vec3(0.5, 0.6, 0.9)*uFlash*0.18;
   c += (fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5)*0.0035;
   gl_FragColor = vec4(max(c, 0.0), 1.0);
 }` });
@@ -1743,7 +1766,7 @@ void main(){
     vec3 v = normalize(p - cameraPosition); vec3 rf = vec3(v.x, -v.y, v.z);
     rf.xz += 0.05*vec2(sin(uTime*1.7 + p.x*7.0 + p.z*3.0), cos(uTime*1.3 + p.z*6.0 - p.x*2.5)) + rr*0.25*vec2(sin(p.x*40.0), cos(p.z*40.0)) + uRain*0.08*vec2(sin(r*90.0), cos(r*70.0));
     float m = pow(max(dot(normalize(rf), uMoon), 0.0), 70.0);
-    col += vec3(0.7, 0.95, 0.85)*m*0.22; a += m*0.02;
+    col += vec3(1.0, 0.86, 0.66)*m*0.7; a += m*0.07;
   }
   col += vec3(0.30, 0.75, 0.80)*rr*0.40; a += rr*0.10;
   vAlpha = a*dof*uVis*clamp(sz/1.6, 0.15, 1.0)*(0.2 + 0.8*e);
@@ -2135,16 +2158,16 @@ const pondMesh = (() => {
   for (let j = 0; j <= R0; j++) for (let i = 0; i <= A; i++) { const q = j / R0 * 1.005, [x, z] = pondPt(i / A * TAU, q); p.push(x, WL - 0.004, z); qv.push(q); }
   for (let j = 0; j < R0; j++) for (let i = 0; i < A; i++) { const k = j * (A + 1) + i; idx.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('aQ', new THREE.Float32BufferAttribute(qv, 1)); G.setIndex(idx);
-  const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ uniforms: { ...SKYU, uRef: { value: null }, uRefM: { value: new THREE.Matrix4() }, uDrK: { value: 0 }, uRip: { value: RIP }, uRain: RAINU, uVis: summerVis, uIntro: U.uIntro, uWind: U.uWind }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ uniforms: { ...SKYU, uRip: { value: RIP }, uRain: RAINU, uVis: summerVis, uIntro: U.uIntro, uWind: U.uWind }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: 'attribute float aQ; varying float vQ; varying vec3 vW; void main(){ vQ = aQ; vW = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D uRef; uniform mat4 uRefM; uniform float uDrK; uniform float uTime, uRain, uVis, uIntro, uWind; uniform vec4 uRip[${RIPN}]; varying float vQ; varying vec3 vW; ${SKY_GLSL}
+    fragmentShader: `uniform float uTime, uRain, uVis, uIntro, uWind; uniform vec4 uRip[${RIPN}]; varying float vQ; varying vec3 vW; ${SKY_GLSL}
 void main(){
   vec2 x = vW.xz; float t = uTime; vec2 g = 0.05*(0.6 + uWind)*(vec2(sn(x*3.1 + t*0.5), sn(x*3.1 + 17.0 - t*0.45)) - 0.5) + 0.035*(vec2(sn(x*8.3 - t*0.8), sn(x*8.3 + 31.0 + t*0.7)) - 0.5);
   for(int k = 0; k < ${RIPN}; k++){ vec4 R = uRip[k]; float a = t - R.z; if(a > 0.0 && a < 3.2){ vec2 d = x - R.xy; float l = max(length(d), 0.01), w = l - a*0.6; g += d/l*R.w*exp(-w*w*60.0)*(1.0 - a/3.2)*0.22*cos(w*30.0); } }
   if(uRain > 0.01){ vec2 cell = floor(x/0.42), h = vec2(sh2(cell), sh2(cell + 5.3)); float ph = fract(t*(0.7 + 0.9*h.x) + h.y*7.0); vec2 d = x - (cell + 0.25 + 0.5*h)*0.42; float l = max(length(d), 0.01), w = l - ph*0.3; g += step(h.y, uRain)*d/l*exp(-w*w*500.0)*(1.0 - ph)*0.3; }
   vec3 n = normalize(vec3(-g.x, 1.0, -g.y)), v = normalize(cameraPosition - vW); float nv = max(dot(n, v), 0.0), F = 0.05 + 0.95*pow(max(1.0 - nv, 0.0), 4.0);
   vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.02; vec3 rc = skyBase(normalize(r))*1.25;
-  float ms = max(dot(normalize(r), uMoon), 0.0); rc += vec3(1.0, 0.86, 0.66)*(pow(ms, 260.0)*0.9 + pow(ms, 40.0)*0.08)*uMoonK*(1.0 - 0.6*uRain)*(1.0 - 0.8*uDrK); if (uDrK > 0.01) { vec4 q = uRefM*vec4(vW, 1.0); vec2 u = q.xy/q.w + g*vec2(0.10, 0.16); vec3 m = (texture2D(uRef, u).rgb*0.6 + texture2D(uRef, u + vec2(0.0, 0.010)).rgb*0.4)*1.15; rc = mix(rc, m + rc*0.22, uDrK); } /* the forest standing on its head */
+  float ms = max(dot(normalize(r), uMoon), 0.0); rc += vec3(1.0, 0.86, 0.66)*(pow(ms, 260.0)*0.9 + pow(ms, 40.0)*0.08)*uMoonK*(1.0 - 0.6*uRain);
   float ga = max(dot(normalize(vec3(r.x, 0.0, r.z)), uGd), 0.0); rc += uG*uGs*pow(ga, 14.0)*exp(-r.y*4.0)*0.16;
   vec3 body = vec3(0.010, 0.075, 0.085); float a = mix(0.26, 0.96, clamp(F*1.35, 0.0, 1.0)), rim = smoothstep(0.93, 1.0, vQ);
   vec3 c = mix(body, rc, clamp(F*1.35 + 0.16, 0.0, 1.0)); c += vec3(0.10, 0.22, 0.22)*rim*0.5; a = mix(a, 0.35, rim*0.6);
@@ -2153,7 +2176,7 @@ void main(){
   M.frustumCulled = false; M.renderOrder = -5; M.visible = false; scene.add(M); SOLIDS.push([M, summerVis]); return M;
 })();
 const summerMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.64 } }, summerVis);
-const summerPts = SUMB.points(summerMat), lilyPts = SLB.points(mat(LILY_VS, { uMax: { value: 22 }, uAlpha: { value: 0.85 }, uLily: LILY }, summerVis));
+const summerPts = SUMB.points(summerMat); thin(summerPts, 0.8); const lilyPts = SLB.points(mat(LILY_VS, { uMax: { value: 22 }, uAlpha: { value: 0.85 }, uLily: LILY }, summerVis));
 // the summer night sky: a deep blue-teal haze, the last gold of sunset low on one side, a big soft moon, and storm clouds that light up
 const MOON = SKYU.uMoon.value, MOONU = { value: MOON }, FLASH = { value: 0 }, CLOUDA = { value: 0 }, RBOW = { value: 0 }, WETU = { value: 0 };
 let summerSkyPts, cloudPts, rainbowPts;
@@ -2472,7 +2495,7 @@ DAISY.aster = { h: [0.35, 0.65], r: 0.055, np: 22, pp: 5, pc: [C('#8a5ae0'), C('
 }
 const fallMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.46 } }, fallVis);
 FAC.mesh(fallVis, 0.34);
-const fallStaticPts = FAB.points(fallMat), berryPts = FBR.points(mat(BERRY_VS, { uMax: { value: 22 }, uAlpha: { value: 0.6 }, uBer: BERU }, fallVis)), pilePts = FPL.points(mat(PILE_VS, { uMax: { value: 22 }, uAlpha: { value: 0.5 }, uPile: PILEU }, fallVis));
+const fallStaticPts = FAB.points(fallMat); thin(fallStaticPts, 0.8); const berryPts = FBR.points(mat(BERRY_VS, { uMax: { value: 22 }, uAlpha: { value: 0.6 }, uBer: BERU }, fallVis)), pilePts = FPL.points(mat(PILE_VS, { uMax: { value: 22 }, uAlpha: { value: 0.5 }, uPile: PILEU }, fallVis));
 const pileK = i => PILEU.value[i];
 // falling leaves: a pool that drifts down on the wind, lies on the ground, then gets swept into the piles
 // ── real leaves: in the crowns, on the ground, on the berry bushes and in the piles
@@ -2614,7 +2637,7 @@ function splashAt(x, z, k = 1) {
   splashSnd(k, x, z);
 }
 // which puppy states may happen in (or on the way through) the pond; anything else first paddles back to the bank
-const WATER_OK = new Set(['swimGo', 'swim', 'dive', 'swimOut', 'wade', 'fetch', 'catch', 'pickup', 'carry', 'keep', 'goto', 'chaseG', 'watch', 'alert', 'barkAt', 'approach', 'drinkGo', 'drink', 'watchFishGo', 'watchFish']);
+const WATER_OK = new Set(['steer', 'swimGo', 'swim', 'dive', 'swimOut', 'wade', 'fetch', 'catch', 'pickup', 'carry', 'keep', 'goto', 'chaseG', 'watch', 'alert', 'barkAt', 'approach', 'drinkGo', 'drink', 'watchFishGo', 'watchFish']);
 const pupInPond = () => world === 'summer' && sMix > 0.5 && pondQ(pup.x, pup.z) < 0.98;
 const SUMMER_GROUP = [summerPts, lilyPts, waterPts, summerSkyPts], FALL_GROUP = [fallStaticPts, berryPts, pilePts];
 for (const p of [...SUMMER_GROUP, ...FALL_GROUP]) p.visible = false;
@@ -2849,36 +2872,37 @@ function solveLeg(L, t, s) {
 }
 
 // ───────────────────────── the ground itself: dark earth, moss, leaf litter or moonlit snow beneath the grass and flowers
-const GWET = { value: 0 }, DRWL = -0.78; // the still water round the island
+const GWET = { value: 0 };
 const groundMesh = (() => {
-  const N = isMobile ? 100 : 146, ext = 13.0, p = [], a = [], b = [], idx = [];
+  const N = isMobile ? 90 : 130, ext = 11.6, p = [], a = [], b = [], idx = [];
   const nrm = (f, x, z) => { const e = 0.12, dx = f(x + e, z) - f(x - e, z), dz = f(x, z + e) - f(x, z - e), l = Math.hypot(dx, 2 * e, dz); return [-dx / l, -dz / l]; };
   const snowY = (x, z) => groundY(x, z) + snowD(x, z);
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
     const x = -ext + 2 * ext * i / N, z = -ext + 2 * ext * j / N, r = Math.hypot(x, z), e = r / edgeR(Math.atan2(z, x)), q = pondQ(x, z), n0 = nrm(groundY, x, z), n1 = nrm(snowY, x, z);
     p.push(x, groundY(x, z), z); a.push(snowD(x, z), sumY(x, z) - groundY(x, z), e, Math.min(q, 9)); b.push(n0[0], n0[1], n1[0], n1[1]);
   }
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; if (a[k * 4 + 2] > 1.17) continue; idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; if (a[k * 4 + 2] > 1.12) continue; idx.push(k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('aA', new THREE.Float32BufferAttribute(a, 4)); G.setAttribute('aB', new THREE.Float32BufferAttribute(b, 4)); G.setIndex(idx);
   const M = new THREE.Mesh(G, new THREE.ShaderMaterial({
-    uniforms: { ...LIT, uFire: U.uFire, uTime: U.uTime, uIntro: U.uIntro, uDent: U.uDent, uShad: SHAD, uW: { value: new THREE.Vector4(1, 0, 0, 0) }, uMixW: { value: new THREE.Vector2() }, uPupL: { value: new THREE.Vector4() }, uRain: RAINU, uWet: GWET }, side: THREE.DoubleSide,
+    uniforms: { ...LIT, uFire: U.uFire, uTime: U.uTime, uIntro: U.uIntro, uDent: U.uDent, uShad: SHAD, uW: { value: new THREE.Vector4(1, 0, 0, 0) }, uMixW: { value: new THREE.Vector2() }, uRain: RAINU, uWet: GWET }, side: THREE.DoubleSide,
     vertexShader: `
 uniform vec2 uMixW; attribute vec4 aA, aB; varying vec4 vA; varying vec3 vW, vN;
-void main(){ vA = aA; vec3 p = position; p.y += aA.x*uMixW.x + aA.y*uMixW.y - 0.03; p.y = mix(p.y, ${(DRWL - 0.35).toFixed(2)}, smoothstep(0.965, 1.10, aA.z)); vW = p; vec2 n = mix(aB.xy, aB.zw, uMixW.x); vN = vec3(n.x, 1.0, n.y); gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.0); }`,
+void main(){ vA = aA; vec3 p = position; p.y += aA.x*uMixW.x + aA.y*uMixW.y - 0.03; vW = p; vec2 n = mix(aB.xy, aB.zw, uMixW.x); vN = vec3(n.x, 1.0, n.y); gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.0); }`,
     fragmentShader: `
-uniform vec3 uKey, uKeyC, uAmb; uniform vec4 uFire, uW, uPupL; uniform vec4 uShad[${NSH}]; uniform float uTime, uIntro, uRain, uWet; uniform sampler2D uDent;
+uniform vec3 uKey, uKeyC, uAmb; uniform vec4 uFire, uW; uniform vec4 uShad[${NSH}]; uniform float uTime, uIntro, uRain, uWet; uniform sampler2D uDent;
 varying vec4 vA; varying vec3 vW, vN;
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
 float dith(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main(){
-  float e = vA.z, q = vA.w, ed = 0.0, bk = smoothstep(0.93, 1.03, e + 0.05*(vn(vW.xz*3.0) - 0.5));
+  float e = vA.z, q = vA.w, ed = smoothstep(0.9, 1.0, e + 0.05*(vn(vW.xz*3.0) - 0.5));
+  if(ed > 0.02 && dith(gl_FragCoord.xy) < ed) discard;
   if(uIntro < 0.35) discard;
-  vec2 gq = vW.xz + vW.y*vec2(0.9, -1.3); float n1 = vn(gq*1.3), n2 = vn(gq*5.0 + 7.0);
-  vec3 sp = mix(vec3(0.012, 0.042, 0.030), vec3(0.034, 0.030, 0.040), smoothstep(0.35, 0.75, n1))*(0.6 + 0.8*n2);
+  float n1 = vn(vW.xz*1.3), n2 = vn(vW.xz*5.0 + 7.0);
+  vec3 sp = mix(vec3(0.030, 0.040, 0.020), vec3(0.055, 0.040, 0.034), smoothstep(0.35, 0.75, n1))*(0.6 + 0.8*n2);
   vec3 su = mix(vec3(0.024, 0.105, 0.045), vec3(0.065, 0.120, 0.034), n1)*(0.6 + 0.8*n2);
-  vec3 fa = mix(vec3(0.056, 0.028, 0.014), vec3(0.030, 0.034, 0.020), n1)*(0.55 + 0.9*n2);
-  vec3 wi = vec3(0.098, 0.116, 0.150)*(0.78 + 0.34*n1);
+  vec3 fa = mix(vec3(0.075, 0.040, 0.016), vec3(0.050, 0.044, 0.018), n1)*(0.55 + 0.9*n2);
+  vec3 wi = vec3(0.095, 0.100, 0.118)*(0.78 + 0.34*n1);
   vec3 c = sp*uW.x + su*uW.y + fa*uW.z + wi*uW.w;
   vec3 n = normalize(vN + 1e-5); float k = 0.5 + 0.5*dot(n, uKey);
   float dent = uW.w > 0.01 ? texture2D(uDent, (vW.xz + 12.0)/24.0).r : 0.0;
@@ -2886,9 +2910,6 @@ void main(){
   float fd = length(vW.xz - uFire.xy);
   vec3 lit = uAmb + uKeyC*(k*k*1.15) + vec3(1.5, 0.62, 0.2)*uFire.z*uFire.w*exp(-fd*fd*0.10);
   c *= lit;
-  { float pl = smoothstep(0.48, 0.80, vn(vW.xz*0.34 + 11.0))*(0.5 + 0.8*n2), pd = length(vW.xz - uPupL.xy), gp = exp(-pd*pd*0.20)*uPupL.z*(0.45 + 0.75*n2);
-    c += (uW.x*vec3(0.003, 0.018, 0.020) + uW.y*vec3(0.006, 0.040, 0.018) + uW.z*vec3(0.026, 0.014, 0.004) + uW.w*vec3(0.014, 0.030, 0.058))*pl;
-    c += (uW.x*vec3(0.034, 0.046, 0.018) + uW.y*vec3(0.030, 0.062, 0.016) + uW.z*vec3(0.058, 0.032, 0.008) + uW.w*vec3(0.060, 0.052, 0.046))*gp; }
   float sh = 0.0; for(int i = 0; i < ${NSH}; i++){ vec4 S = uShad[i]; if(S.w > 0.0){ vec2 d = (vW.xz - S.xy)/S.z; sh = 1.0 - (1.0 - sh)*(1.0 - S.w*exp(-dot(d, d)*1.6)); } }
   c *= 1.0 - 0.88*min(sh, 1.0);
   if(uW.y > 0.01 && q < 1.06){ // the pond bed: pale sand at the rim falling away to deep teal, with light rippling over it
@@ -2904,8 +2925,7 @@ void main(){
     vec3 pc = vec3(0.045, 0.060, 0.095) + vec3(0.25, 0.32, 0.42)*exp(-w*w*900.0)*(1.0 - ph)*uRain;
     c = mix(c, pc*(1.0 - 0.7*min(sh, 1.0)), pd*0.85);
   }
-  { float hw = vW.y - (${DRWL.toFixed(2)}), m = vn(gq*7.0); c = mix(c, c*0.55 + (uW.x*vec3(0.006, 0.018, 0.024) + uW.y*vec3(0.004, 0.026, 0.020) + uW.z*vec3(0.022, 0.012, 0.007) + uW.w*vec3(0.050, 0.070, 0.105))*(0.3 + 1.3*m), bk); c += (uW.x*vec3(0.05, 0.42, 0.42) + uW.y*vec3(0.03, 0.55, 0.40) + uW.z*vec3(0.55, 0.22, 0.06) + uW.w*vec3(0.14, 0.36, 0.62))*0.22*bk*exp(-abs(hw)*13.0)*(0.3 + 1.2*m); }
-  gl_FragColor = vec4(c*smoothstep(0.35, 0.95, uIntro), 1.0);
+  gl_FragColor = vec4(c*(uW.x*0.42 + uW.y*0.46 + uW.z*0.50 + uW.w*0.55)*smoothstep(0.35, 0.95, uIntro)*(1.0 - 0.5*ed), 1.0);
 }` }));
   M.frustumCulled = false; M.renderOrder = -20; scene.add(M); return M;
 })();
@@ -2922,7 +2942,7 @@ function updateGround(dt) {
   for (const [m, v] of SOLIDS) m.visible = v.value > 0.02 && U.uIntro.value > 0.6;
   while (shadN < NSH) SHAD.value[shadN++].w = 0; shadN = 0;
   TENTK.v += ((TENT_STATES.has(pup.state) && Math.hypot(pup.x - TENT.x, pup.z - TENT.z) < 2.2 ? 0.42 : 1) - TENTK.v) * Math.min(1, dt * 2);
-  M.uPupL.value.set(pup.x, pup.z, smooth(0.6, 1, U.uIntro.value), 0); updateOccluders(); PUPSHOW.value = smooth(0.82, 1, U.uIntro.value); pupShell.visible = PUPSHOW.value > 0.01;
+  updateOccluders(); PUPSHOW.value = smooth(0.82, 1, U.uIntro.value); pupShell.visible = PUPSHOW.value > 0.01;
 }
 // ── solid cores for the scenery: snowman, tent logs, tree trunks, pumpkins, stones
 {
@@ -3307,6 +3327,7 @@ function returnPoint() {
 }
 const label = s => s;
 const STATES = {
+  steer: { free: 1, label: 'exploring with you', enter() { pup.dur = 999; }, des(d) { d.tail = 0.5; d.wag = 0.3; d.wagF = 4; if (POV.still > 2.5 && pup.swim < 0.3) { d.sit = 1; d.tail = -0.1; } } },
   idle: { free: 1, label: 'daydreaming', enter() { pup.dur = rr(2.2, 4.5); }, des(d) { d.wag = 0.35; d.wagF = 3; } },
   walk: { free: 1, move: 1, label: 'wandering around', enter() { wanderTarget(3, 8); pup.spd = 0.55; pup.dur = 16; }, des(d) { d.wag = 0.3; d.wagF = 2.6; } },
   trot: { free: 1, move: 1, label: 'trotting along', enter() { wanderTarget(4, 10); pup.spd = 1.35; pup.dur = 14; }, des(d) { d.tail = 0.55; d.wag = 0.25; } },
@@ -3498,7 +3519,7 @@ function updatePuppy(dt, t) {
       pup.spd = dist > 4 ? 3.0 : dist > 1.5 ? 2.0 : 0.9;
       if (ty.state === 'air' && md < 0.6 && hy > 0.3 && hy < 1.35 && ty.v.y < 2.5 && pup.swim < 0.5) setState('catch');
       else if ((ty.state === 'ground' && md < 0.3) || (ty.state === 'float' && md < 0.42)) setState(ty.type === 'treat' ? 'eat' : 'pickup');
-      else if (ty.landOut && dist < 0.5) setState('watch', { focus: () => ty.p, label: 'watching it drift away on the still water', dur: 3, sit: true });
+      else if (ty.landOut && dist < 0.5) setState('watch', { focus: () => ty.p, label: 'watching it fall into the dreamy void', dur: 3, sit: true });
       if (pup.state === 'eat') grabToy(ty);
     }
   }
@@ -3558,8 +3579,9 @@ function updatePuppy(dt, t) {
     if (!STn.noArrive && dist < 0.45) done = true;
     vt *= 1 - 0.45 * pup.swim;
   }
+  if (pup.state === 'steer') turnRate = povDrive(dt); else {
   if (STn.leap) pup.v = pup.leapV; else pup.v += clamp(vt - pup.v, -4 * dt, 2.6 * dt);
-  pup.x += Math.sin(pup.h) * pup.v * dt; pup.z += Math.cos(pup.h) * pup.v * dt;
+  pup.x += Math.sin(pup.h) * pup.v * dt; pup.z += Math.cos(pup.h) * pup.v * dt; }
   if (!inside(pup.x, pup.z, 0.7)) { const r = Math.hypot(pup.x, pup.z); pup.x *= (r - 0.06) / r; pup.z *= (r - 0.06) / r; if (STn.move && !STn.noArrive && pup.state !== 'carry') wanderTarget(2, 6); }
   if (sMix > 0.5 && !WATER_OK.has(pup.state) && pondQ(pup.x, pup.z) < 1.04) { const [x2, z2] = pondPt(pondTh(pup.x, pup.z), 1.04); pup.x = x2; pup.z = z2; }
   for (const o of OB()) { if ((o.tent && tentFree) || o.pond) continue; const ox = pup.x - o.x, oz = pup.z - o.z, d = Math.hypot(ox, oz); if (d < o.r) { pup.x = o.x + ox / (d || 1) * o.r; pup.z = o.z + oz / (d || 1) * o.r; } }
@@ -3567,7 +3589,7 @@ function updatePuppy(dt, t) {
   pup.turn = lerp(pup.turn, turnRate, 1 - Math.exp(-dt * 6));
   if (done && pup.state === pup.stateAtStart) finishState();
   // turn toward focus when stationary
-  const F = pup.focusFn ? pup.focusFn() : null;
+  let F = pup.focusFn ? pup.focusFn() : null; if (F && POV.on && Math.hypot(F.x - pup.x, F.z - pup.z) < 1.2) F = null; // it cannot look at itself
   const STc = STATES[pup.state];
   if (F && !STc.move && !STc.leap && pose.lie < 0.5 && pose.roll < 0.1 && pup.state !== 'spin') { const rel = wrapA(Math.atan2(F.x - pup.x, F.z - pup.z) - pup.h), pet = PET_STATES.has(pup.state); if (Math.abs(rel) > (pet ? 0.25 : 0.7)) pup.h += clamp(rel, -1, 1) * dt * (pet ? 2.6 : 1.6); }
   if (pup.state === 'fireRest') { const rel = wrapA(Math.atan2(FIRE.x - pup.x, FIRE.z - pup.z) - pup.h); pup.h += clamp(rel, -1, 1) * dt * 1.4; }
@@ -3594,8 +3616,8 @@ function pupPose(dt, t, STc, F, winter) {
   const prance = (pup.state === 'carry' || pup.state === 'carryChew') ? 1 : 0;
   pdy += prance * moveW * 0.012 * Math.abs(Math.sin(ph * 2));
   const chestPitch = 0.34 * P.sit - moveW * wG * 0.15 * Math.sin(ph + 0.3);
-  let lift = 0, roll = 0, shake = 0, shakeEnv = 0;
-  if (STc.leap) { const q = clamp(pup.t / pup.dur, 0, 1); lift = pup.leapH * Math.sin(Math.PI * q); ppitch += -0.35 * Math.cos(Math.PI * q) * (pup.state === 'leap' ? 1 : 0.6); }
+  let lift = OW.on ? 0 : POV.y, roll = 0, shake = 0, shakeEnv = 0;
+  if (STc.leap) { const q = clamp(pup.t / pup.dur, 0, 1); lift += pup.leapH * Math.sin(Math.PI * q); ppitch += -0.35 * Math.cos(Math.PI * q) * (pup.state === 'leap' ? 1 : 0.6); }
   if (pup.state === 'roll') {
     const rt = pup.t;
     roll = rt < 0.45 ? 0 : rt < 1.25 ? Math.PI * ease((rt - 0.45) / 0.8) : rt < 2.4 ? Math.PI + 0.22 * Math.sin((rt - 1.25) * 9) * Math.sin(Math.PI * (rt - 1.25) / 1.15) : rt < 3.0 ? Math.PI * (1 + ease((rt - 2.4) / 0.6)) : TAU;
@@ -3823,6 +3845,7 @@ function afterGrab() {
   const ty = pup.held;
   if (!ty) return setState('idle');
   if (ty.type === 'treat') { setState('eat'); return; }
+  if (POV.on && POV.m > 0.02) return setState('steer'); // you carry it wherever you like
   const r = rnd();
   if (ty.type === 'stick' && r < 0.35) return setState('carryChew');
   if (ty.type === 'ball' && r < 0.15) return setState('keep');
@@ -3861,7 +3884,7 @@ function updateToys(dt) {
               ty.land = predictLand(ty.p, ty.v);
             } else { ty.v.y = 0; ty.state = 'ground'; }
           }
-        } else if (DRM.visible && ty.p.y < DRWL + 0.03) { moatToy(ty); break; } else if (ty.p.y < -3.5 && !ty.fade) ty.fade = 1e-3;
+        } else if (ty.p.y < -3.5 && !ty.fade) ty.fade = 1e-3;
       }
       _ax.copy(ty.w); const wl = _ax.length(); if (wl > 0) { _dq.setFromAxisAngle(_ax.divideScalar(wl), wl * dt); ty.q.premultiply(_dq); }
     } else if (ty.state === 'ground') {
@@ -3876,7 +3899,7 @@ function updateToys(dt) {
         ty.w.multiplyScalar(0.9);
       }
       if (pup.toy !== ty && ty.fadeAt === Infinity) ty.fadeAt = T + rr(3, 5);
-    } else if (ty.state === 'moat') moatStep(ty, dt); else if (ty.state === 'float' || ty.state === 'sink') toyWaterStep(ty, dt);
+    } else if (ty.state === 'float' || ty.state === 'sink') toyWaterStep(ty, dt);
     else if (ty.state === 'held') { if (ty.t > 12) { releaseToy(); } }
     if (!ty.fade && T > ty.fadeAt && pup.toy !== ty) ty.fade = 1e-3;
     if (ty.fade > 0) {
@@ -5511,7 +5534,7 @@ function updateSeasonGuests(dt, t) {
 function seasonWorldChange(w, from) {
   if (FROG.active) { FROG.active = false; FROG.c.pts.visible = false; }
   if (DUCKS.active) ducksFly(true);
-  if (GEESE.active) { GEESE.active = false; GEESE.pts.P.visible = false; }
+  if (GEESE.active) { GEESE.active = false; for (const c of GBIRDS) c.pts.visible = false; }
   for (const ty of toys) if ((ty.state === 'float' || ty.state === 'sink') && !ty.fade) ty.fade = 1e-3;
   for (const b of BFS) if (b.state === 'rest' || b.state === 'land') { b.state = 'fly'; b.retarget = 0; }
   if (w === 'fall') FALL.gustT = rr(3, 7);
@@ -6700,7 +6723,7 @@ function setXmas(on, quiet) {
   if (!quiet) savePrefs();
 }
 function setWorld(w) {
-  if (w === world || !VISU[w] || veilBusy) return;
+  if (w === world || !VISU[w] || veilBusy) return; if (!POVW.has(w)) povSet(false, true);
   if (SPW[w] || SPW[world]) ktGo(w); else if (w === 'sea' || world === 'sea') seaDive(w); else switchWorld(w);
 }
 const snapVis = () => { trans = false; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); };
@@ -6759,7 +6782,7 @@ function resize() {
   if (KT.on) queueMicrotask(() => ktLens(true));
   const w = innerWidth, h = innerHeight;
   renderer.setPixelRatio(DPR); renderer.setSize(w, h); composer.setPixelRatio(DPR); composer.setSize(w, h);
-  if (bloomHalf) bloom.resolution.set(w / 2, h / 2);
+  if (bloomHalf) bloom.setSize(w * DPR / 2, h * DPR / 2); // the glow is soft anyway: half the size looks the same
   camera.aspect = w / h; camera.updateProjectionMatrix();
   U.uScale.value = h * DPR / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
 }
@@ -7334,7 +7357,7 @@ function hearts(P, s = 1) {
 }
 const PET_SPH = [[BI.head, V3(0, 0.03, 0.08), 0.24, 'head'], [BI.chest, V3(0, -0.02, 0), 0.31, 'body'], [BI.pelvis, V3(0, 0, -0.03), 0.29, 'body']];
 function hitPuppy(cx, cy, touch) {
-  if (gate !== 'done') return null;
+  if (gate !== 'done' || POV.on) return null;
   ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   let best = null, bd = 1e9;
   for (const [bi, off, r, name] of PET_SPH) {
@@ -8550,7 +8573,7 @@ async function owBuild() {
   await run(owTerrain(), 0, 0.2, 'raising the hills…'); await run(owGround(), 0.2, 0.26, 'pouring the sea around them…'); await run((function* () { for (const [v, l] of [['spring', 1]]) { void v; void l; } yield* owPlaces(); })(), 0.26, 0.72, 'planting spring, summer, fall and winter…'); await run((function* () { owLayers(); yield 0.2; if (!SP.built) { SP.built = true; buildPlaces(); yield 0.4; buildJelly(); yield 0.6; for (const k in BEASTS) { beastPool(k); yield 0.8; } } for (const s of SEAFIX) s[0].visible = false; for (const m of seaGroup) m.visible = false; yield 1; })(), 0.72, 0.84, 'waking the reef…'); await run(owFinish(), 0.84, 0.94, 'hanging every leaf…'); await run((function* () { owBones(); yield 0.4; owLive(); yield 0.6; owBeasts(); yield 1; })(), 0.94, 1, 'calling the animals…'); HEADS.length = heads0; OW.built = true;
 }
 async function owEnter() {
-  if (owBusy || OW.on || trans || gate !== 'done') return; owBusy = true; o$('owLoad').hidden = false; requestAnimationFrame(() => o$('owLoad').classList.add('on')); await owNap(450); OW.loading = true; const kt0 = KT.on; if (kt0) ktLeave(); try { if (!OW.built) await owBuild(); else await owNap(120); } catch (e) { OW.loading = false; owBusy = false; o$('owLoad').classList.remove('on'); setTimeout(() => { o$('owLoad').hidden = true; }, 600); owSay('', ''); console.error(e); return; }
+  if (owBusy || OW.on || trans || gate !== 'done') return; povSet(false, true); if (POV.k) povOut(); owBusy = true; o$('owLoad').hidden = false; requestAnimationFrame(() => o$('owLoad').classList.add('on')); await owNap(450); OW.loading = true; const kt0 = KT.on; if (kt0) ktLeave(); try { if (!OW.built) await owBuild(); else await owNap(120); } catch (e) { OW.loading = false; owBusy = false; o$('owLoad').classList.remove('on'); setTimeout(() => { o$('owLoad').hidden = true; }, 600); owSay('', ''); console.error(e); return; }
   if (GAME.HS && GAME.HS.on) GAME.HS.on = false; if (GAME.BR && GAME.BR.on) GAME.breathe(false); if (armed) arm(armed); if (pup.held) releaseToy(); for (const ty of [...toys]) killToy(ty); pup.toy = null; owPrev = { w: world, x: pup.x, z: pup.z, h: pup.h, land: SP.land.slice(), cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, far: camera.far }; if (world === 'sea') { seaLeave(); } trans = false; for (const k in VISU) VISU[k].value = 0; wMix = sMix = 0; world = 'spring'; updateWorld(0.001); updateGround(0.001);
   owHid.length = 0; CHUNKS.clear(); SEA.cx = 1e9; const keep = new Set([skyDome, OWG, PUPPTS, pupShell, FX.P, owBonePts, root, ...BODIES.find(b => b.M === pupShell).pts]); for (const B of OWBS) keep.add(B.c.pts); for (const c of scene.children) if (c.visible && !keep.has(c)) { owHid.push(c); c.visible = false; }
   OW.on = true; document.body.classList.add('ow'); o$('ow').hidden = false; controls.enabled = false; WETU.value = 0; for (let i = 0; i < NX; i++) fxL[i] = Math.min(fxL[i], 0); camera.fov = innerWidth < innerHeight ? 76 : 66; camera.far = 700; resize(); OWG.visible = true; RAINU.value = 0; pup.inTent = false; pupDive = 0; TOD.w = 0;
@@ -9331,109 +9354,9 @@ SPW.mush = { G: MUG, day: 0, body: 0.50, wl: MUWL, veil: 'dusk', mirror: 1, far:
 SPW.cabin = { G: CBG, day: 1, wl: CBWL, veil: 'wood', mirror: 1, far: 17, lens: [0.25, 0.19], aim: [2.6, -1.8], cam: [[82, -1.7, 4.6, 12.2], [62, 1.6, 3.7, 12.6]], start: [-2.2, 3.4, 2.6], gate: { x: 1.5, z: 23 }, box: [-52, 52, -72, 40], ready: async () => true, build: () => cbBuild(), h: (x, z) => CBS.h(x, z), d: (x, z) => CBS.d(x, z), get sob() { return CBS.sob || (CBS.sob = CBS.ob.filter(o => Math.hypot(o.x, o.z) < 11 && o.h < 90).map(o => ({ ...o, cr: o.r * 0.85 }))); },
   inside: (x, z, m) => x * x + z * z < (8.4 - m) * (8.4 - m) && CBS.d(x, z) > 0.35 + m * 0.7, tick: dt => cbTick(dt), block: () => CBS.ob, say: ['Cabin lake', 'emerald water, old trees, and someone left the lamps on'], edge: ['The forest goes on and on', 'but the lake is this way'],
   enter() { setState('watch', { dur: 6, sit: true, label: 'looking out over the lake' }); }, leave() { CBOAT.on = 0; if (CBOAT.M) CBOAT.M.visible = false; } };
-// ───────────────────────── the four small islands lie in still dark water, with a forest standing round it in layers of mist
-const DRM = new THREE.Group(); DRM.visible = false; scene.add(DRM);
-const DRU = { uTime: U.uTime, uWind: U.uWind, uScale: U.uScale, uY0: { value: 0 }, uPup: { value: new THREE.Vector4() }, uRef: PWM.T, uRefM: PWM.M, uDpr: { value: 1 }, uView: { value: new THREE.Vector4(0, -1, -99, 1) }, uWk: { value: new THREE.Vector4(1, 0, 0, 0) }, uMist: { value: C('#1a2a52') }, uMist2: { value: C('#0a1024') }, uDeep: { value: C('#06101c') }, uGlow: { value: C('#40e0c0') }, uGlow2: { value: C('#a0d850') }, uCapA: { value: C('#fff0c0') }, uCapB: { value: C('#ffffff') }, uDrop: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, -99, 0)) } }; let drDropI = 0, drDropT = 3; const drDrop = (x, z, k) => DRU.uDrop.value[drDropI++ % 5].set(x, z, T, k);
-function moatToy(ty) { ty.state = 'moat'; ty.mt = 0; ty.v.multiplyScalar(0.18); ty.p.y = DRWL + 0.02; drDrop(ty.p.x, ty.p.z, 1.1); splashSnd(0.35, ty.p.x, ty.p.z); for (let i = 0; i < 16; i++) emit(ty.p.x + gauss() * 0.06, DRWL + 0.04, ty.p.z + gauss() * 0.06, gauss() * 0.5, rr(0.7, 1.9), gauss() * 0.5, pick(DUST), 0.03, rr(0.5, 1), 1); }
-function moatStep(ty, dt) { ty.mt += dt; const s = ty.type === 'treat' ? 0.16 : 0; ty.p.x += ty.v.x * dt; ty.p.z += ty.v.z * dt; ty.v.x *= 1 - dt * 0.5; ty.v.z *= 1 - dt * 0.5; ty.p.y = DRWL + 0.03 * Math.exp(-ty.mt) * Math.sin(ty.mt * 7) + 0.012 * Math.sin(ty.mt * 2) - s * ty.mt; ty.w.multiplyScalar(1 - dt * 2); if (ty.mt > 3.4 && !ty.fade) ty.fade = 1e-3; if (Math.random() < dt * 0.5) drDrop(ty.p.x, ty.p.z, 0.45); }
-//            far mist   dark above  deep water  light on water  second light  mushroom rim, crown
-const DRP = {
-  spring: ['#22305e', '#0a0e26', '#070f20', '#3cc8c8', '#c88ae0', '#ffc8e4', '#fff6ec'],
-  summer: ['#123f50', '#061322', '#04121a', '#2ee6c4', '#9ad848', '#fff0b8', '#fffdf0'],
-  fall: ['#3c2636', '#120a14', '#0c0a14', '#e0924a', '#4ab0a0', '#ffb060', '#ffe8b8'],
-  winter: ['#22406e', '#081024', '#07132a', '#6cc4ff', '#b8a8ff', '#bfe4ff', '#ffffff'],
-}, DRC = Object.fromEntries(Object.entries(DRP).map(([k, v]) => [k, v.map(C)])), DRK = ['uMist', 'uMist2', 'uDeep', 'uGlow', 'uGlow2', 'uCapA', 'uCapB'], DRV = { spring: springVis, summer: summerVis, fall: fallVis, winter: winterVis }, DRS = {};
+// ── small helpers for the painted parts of the sea
+const DRU = { uTime: U.uTime, uWind: U.uWind, uScale: U.uScale, uY0: { value: 0 }, uPup: { value: new THREE.Vector4() }, uRef: PWM.T, uRefM: PWM.M, uDpr: { value: 1 }, uView: { value: new THREE.Vector4(0, -1, -99, 1) }, uWk: { value: new THREE.Vector4(1, 0, 0, 0) }, uMist: { value: C('#1a2a52') }, uMist2: { value: C('#0a1024') }, uDeep: { value: C('#06101c') }, uGlow: { value: C('#40e0c0') }, uGlow2: { value: C('#a0d850') }, uCapA: { value: C('#fff0c0') }, uCapB: { value: C('#ffffff') }, uDrop: { value: Array.from({ length: 5 }, () => new THREE.Vector4(0, 0, -99, 0)) } };
 let drRnd = pwRnd(31); const dr = (a, b) => a + (b - a) * drRnd(), dgs = () => (drRnd() + drRnd() + drRnd() - 1.5) * 1.15, dpick = a => a[(drRnd() * a.length) | 0];
-const drShore = a => 15.6 + 2.6 * (ktVn(Math.cos(a) * 2.1 + 9, Math.sin(a) * 2.1 + 5) - 0.5) + 1.2 * (ktVn(Math.cos(a) * 6 + 30, Math.sin(a) * 6 + 5) - 0.5);
-const drBank = (x, z) => lerp(groundY(x, z), DRWL - 0.35, smooth(0.965, 1.10, Math.hypot(x, z) / edgeR(Math.atan2(z, x)))), drFar = (x, z) => { const r = Math.hypot(x, z), d = r - drShore(Math.atan2(z, x)); return DRWL - 0.25 + 0.42 * smooth(-0.3, 0.6, d) + smooth(1, 22, d) * 2.2 + (ktVn(x * 0.2 + 4, z * 0.2 + 9) - 0.5) * smooth(1, 6, d); };
-// what every piece of the setting shares: it dissolves on the side nearest to the eye, and sinks into mist with distance
-const DR_H = `uniform vec4 uView, uWk; uniform vec3 uMist, uMist2, uGlow, uGlow2; uniform float uVis;
-float ign(vec2 p){ return fract(52.9829189*fract(dot(p, vec2(0.06711056, 0.00583715)))); }
-void veil(vec3 b){ if (length(b.xz) < 11.9 && uVis > 0.999) return; float s = dot(b.xz - cameraPosition.xz, uView.xy), a = smoothstep(uView.z, uView.z + 1.1, s)*uVis; if (a < 0.999 && a <= ign(gl_FragCoord.xy)) discard; }
-/* light rises from the water and from the island, and dies away quickly */
-float rise(vec3 p){ return exp(-max(p.y - ${DRWL.toFixed(2)}, 0.0)*0.30)*exp(-max(length(p.xz) - 13.0, 0.0)*0.13); }
-vec3 mist(vec3 c, vec3 p){ float r = length(p.xz), h = p.y - ${DRWL.toFixed(2)}, f = 1.0 - exp(-max(r - 15.0, 0.0)*0.060); vec3 m = mix(uMist2, uMist, exp(-max(h, 0.0)*0.105))*(0.86 + 0.28*n2(vec2(atan(p.x, p.z)*5.0 + uTime*0.012, h*0.22 - uTime*0.01))); return mix(c, m, f*0.93); }
-`;
-const DR_PL = DR_H + `void main(){ veil(vB0); ` + PWCUT + ` float t = tx.r, e = vS.y, L = rise(vP), k = clamp(t*(0.45 + 0.75*e) + 0.10*e, 0.0, 1.0); vec3 dk = vA*vec3(0.20, 0.26, 0.42), c = k < 0.5 ? mix(dk, vA, k*2.0) : mix(vA, vB, k*2.0 - 1.0); if (tx.g > 0.75) c = mix(vB, vec3(1.0), 0.35)*(0.55 + 0.45*t); c *= 0.26 + 0.98*L; c += mix(uGlow, uGlow2, step(0.62, vS.x))*L*L*0.20*smoothstep(0.35, 0.95, t); c *= 1.0 - 0.6*tx.b; c = mix(c, vec3(0.62, 0.74, 0.92)*(0.10 + 0.62*L), uWk.w*smoothstep(0.52, 0.85, t + 0.25*(vS.z - 0.5))*0.75); gl_FragColor = vec4(mist(c, vP), 1.0); }`;
-const DR_TR = DR_H + `void main(){ veil(vP); float a = vQ.y*6.2831853, up = clamp(vN.y*0.5 + 0.5, 0.0, 1.0), L = rise(vP), kd = vQ.z; float st = fb(vec2(vQ.x*0.6 + 0.3*n2(vec2(a, vQ.x)), a*4.0 + vQ.w*5.0)), g = n2(vec2(vQ.x*1.6 + vQ.w, a*1.4)); vec3 bark = mix(vec3(0.010, 0.013, 0.026), vec3(0.045, 0.052, 0.080), st), moss = mix(uGlow, uGlow2, 0.55 + 0.3*g)*mix(0.03, 0.16, st); vec3 c = mix(bark, moss, smoothstep(0.42, 0.62, g*0.55 + up*0.55)*(1.0 - 0.6*uWk.z)*(1.0 - uWk.w)); c = mix(c, vec3(0.48, 0.60, 0.82), uWk.w*smoothstep(0.66, 0.80, up + 0.2*(st - 0.5))); if (kd > 1.5) c = mix(uGlow, uGlow2, g)*(0.10 + 0.20*st); vec3 V = normalize(cameraPosition - vP); float rim = pow(1.0 - abs(dot(normalize(vN + 1e-5), V)), 2.5); c *= 0.40 + 1.7*L; c += uGlow*rim*(0.02 + 0.20*L); gl_FragColor = vec4(mist(c, vP), 1.0); }`;
-const DR_LF = DR_H + `void main(){ veil(vB); float a = vQ.z, r = vQ.y, sd = vQ.w, t, L = rise(vP); vec3 V = normalize(cameraPosition - vP); float top = step(0.0, dot(vN, V)); if (vQ.x > 0.5) t = 0.45; else { float d = abs(a - 3.14159265), x = (3.14159265 - d)/3.14159265*4.5, fr = abs(fract(x + 0.5) - 0.5), vein = smoothstep(0.075/max(r, 0.12)*0.35 + 0.02, 0.0, fr/(0.6 + r)), side = smoothstep(-0.06, 0.06, sin(a + 0.25*r)), br = fb(vec2(a*2.6 + sd*9.0, r*5.0)); t = 0.36 + 0.24*side + 0.34*(br - 0.5) + 0.12*abs(fract(x) - 0.5) + vein*0.30 + 0.16*smoothstep(0.90, 1.0, r); t = mix(t*0.62, t, top); }
-  vec3 cool = mix(vC*0.22, vC*1.25, t*t*1.4), warm = mix(uGlow*0.16, mix(uGlow, uGlow2, smoothstep(0.5, 0.9, t + 0.3*(sd - 0.5)))*0.75, t); vec3 c = mix(cool*(0.45 + 0.9*L), warm*(0.35 + 0.95*L), smoothstep(0.25, 0.85, L*(0.5 + 1.0*t))); c = mix(c, vec3(0.55, 0.68, 0.90)*(0.2 + 0.6*L), uWk.w*top*smoothstep(0.35, 0.6, t)*0.8); gl_FragColor = vec4(mist(c, vP), 1.0); }`;
-const DR_SH = DR_H + `uniform vec3 uCapA, uCapB; varying vec4 vQ, vK; varying float vY; varying vec3 vP; void main(){ veil(vP); float s = vQ.y, a = vQ.z, sd = vQ.w, g = vK.x*(0.90 + 0.10*sin(uTime*0.9 + sd*5.0)); vec3 c = vQ.x < 0.5 ? mix(uCapB, uCapA, smoothstep(0.1, 1.0, s))*(0.62 + 0.38*s) : vQ.x < 1.5 ? mix(uCapB*1.15, uCapA*0.85, s)*(0.75 + 0.25*abs(sin(a*14.0))) : mix(uCapA, uCapB, 0.5 + 0.5*cos(a - 0.9))*(0.42 + 0.45*s); gl_FragColor = vec4(mist(c*g*mix(0.50, 0.80, smoothstep(5.0, 18.0, distance(vP, cameraPosition))), vP), 1.0); }`;
-// the far bank, and the water between
-const DR_GR = DR_H + `varying vec3 vP; void main(){ veil(vP); vec2 p = vP.xz; float L = rise(vP), a = fb(p*1.1), b = n2(p*5.0), h = vP.y - (${DRWL.toFixed(2)}); vec3 c = mix(uMist2*0.5, mix(uGlow, uGlow2, a)*0.10, smoothstep(0.35, 0.75, a*0.7 + b*0.3)*(0.25 + 1.2*L)); c = mix(c, vec3(0.30, 0.38, 0.56)*(0.5 + 0.5*a), uWk.w*0.75); c = mix(c, mix(vec3(0.20, 0.07, 0.03), vec3(0.42, 0.20, 0.05), b)*(0.25 + L), uWk.z*0.65*step(0.35, a)); c += uGlow*0.35*exp(-abs(h - 0.02)*22.0)*L; gl_FragColor = vec4(mist(c, vP), 1.0); }`;
-const DR_WA = DR_H + `uniform sampler2D uRef; uniform mat4 uRefM; uniform vec3 uDeep; uniform vec4 uDrop[5]; varying vec3 vP; varying vec2 vE;
-void main(){ vec2 p = vP.xz; float t = uTime, d = distance(vP, cameraPosition), ex = exp(-d*0.04), ang = atan(p.y, p.x), rr = length(p); vec2 pr = vec2(ang*9.0, rr);
-  float a = n2(vec2(p.x*0.6 + t*0.05, p.y*0.6 - t*0.06)) - 0.5, b = n2(vec2(p.x*2.1 - t*0.12, p.y*2.1 + t*0.10)) - 0.5, wn = sin(vE.x*7.0 - t*1.5 + 3.0*a)*exp(-vE.x*1.1)*step(0.0, vE.x); vec2 o = vec2(a*0.012 + b*0.006, a*0.014 + b*0.012 + wn*0.004)*(0.4 + ex);
-  float ring = 0.0; for (int i = 0; i < 5; i++) { vec4 q = uDrop[i]; float ag = t - q.z; if (ag < 0.0 || ag > 7.0) continue; vec2 e = p - q.xy; float l = length(e), w = l - ag*0.55; if (abs(w) > 0.9) continue; float g = sin(w*26.0)*exp(-w*w*9.0)*(1.0 - ag/7.0)*q.w*smoothstep(0.0, 0.25, l); ring += g; o += e/max(l, 0.01)*g*0.018; }
-  vec4 R = uRefM*vec4(vP, 1.0); vec2 uv = R.xy/R.w + o; vec3 r = texture2D(uRef, uv).rgb*0.66 + texture2D(uRef, uv + vec2(0.0, 0.012)).rgb*0.34; vec3 V = normalize(cameraPosition - vP); float fr = mix(0.92, 0.50, smoothstep(0.05, 0.60, V.y));
-  float dp = n2(p*0.23 + 8.0), sd = smoothstep(uView.z - 0.5, uView.z + 3.0, dot(p - cameraPosition.xz, uView.xy)); vec3 c = uDeep*(0.6 + 0.9*dp) + r*vec3(0.86, 0.98, 1.0)*fr;
-  /* light lying on the water in long flat strokes that follow the shore, broken up where the water moves */
-  float near = exp(-max(vE.x, 0.0)*1.25), far = exp(-max(vE.y, 0.0)*0.85)*sd, pool = smoothstep(0.34, 0.76, n2(vec2(ang*3.0, 4.0)))*near + smoothstep(0.36, 0.74, n2(vec2(ang*4.0, 9.0)))*far, st = n2(vec2(ang*11.0 + 0.8*a, rr*6.5 - t*0.10)), s2 = n2(vec2(ang*26.0 + 9.0, rr*15.0 + t*0.16)); float s = smoothstep(0.50, 0.70, st*0.62 + s2*0.38 + 0.12*pool)*(0.12 + 0.88*smoothstep(6.0, 17.0, d)); vec3 gl = mix(uGlow, uGlow2, smoothstep(0.52, 0.66, n2(vec2(ang*2.4, 21.0)))); c += gl*(s*(0.012 + 0.46*pool*pool + 0.16*pool) + 0.035*pool);
-  c += (uGlow*0.4 + 0.4)*smoothstep(0.82, 0.88, n2(vec2(ang*60.0, rr*13.0 + t*0.35)))*pool*0.4*smoothstep(8.0, 17.0, d); c += gl*max(wn, 0.0)*0.05; c += (uGlow*0.6 + 0.4)*max(ring, 0.0)*(0.10 + 0.30*(1.0 - V.y));
-  if (uWk.w > 0.01) { vec3 v = vo(p*0.62 + 3.0), q = vo(p*1.9 + 9.0); float ic = smoothstep(0.10, 0.02, vE.x - 1.6*n2(vec2(ang*4.0, 2.0)) - 0.35 - 0.4*b) + smoothstep(0.10, 0.02, vE.y - 1.5*n2(vec2(ang*5.0, 7.0)) - 0.2) + step(0.72, v.x)*smoothstep(0.06, 0.30, v.z + 0.12*b); ic = clamp(ic, 0.0, 1.0)*uWk.w; vec3 ice = vec3(0.115, 0.185, 0.300)*(0.75 + 0.5*n2(p*1.7)) + r*0.35 + vec3(0.35, 0.50, 0.70)*0.5*smoothstep(0.035, 0.0, q.z)*step(0.5, q.x); c = mix(c, ice, ic*0.85); }
-  vec2 g = p*1.7, gi = floor(g); float hs = h1(gi); vec2 sf = fract(g) - 0.5 - (h2(gi + 3.0) - 0.5)*0.6; c += (0.5 + 0.5*uGlow)*step(0.94, hs)*exp(-dot(sf, sf)*mix(2600.0, 900.0, smoothstep(5.0, 16.0, d)))*(0.5 + 0.5*sin(t*1.3 + hs*80.0))*0.9;
-  gl_FragColor = vec4(mist(c, vec3(p.x, ${DRWL.toFixed(2)}, p.y)), 1.0); }`;
-const DR_BD = DR_H + `varying vec3 vP;
-void main(){ float a = atan(vP.x, vP.z), h = vP.y - (${DRWL.toFixed(2)}), H = h/34.0, s = dot(vP.xz - cameraPosition.xz, uView.xy); vec3 c = mix(uMist2, uMist, exp(-h*0.085)); c += uGlow*0.030*exp(-h*0.22); float cover = exp(-h*0.050);
-  for (int i = ${isMobile ? 1 : 0}; i < 3; i++) { float f = float(i), N = 58.0 - 14.0*f, x = a/6.2831853*N + f*7.3, id = floor(x), r0 = h1(vec2(id, f)), r1 = h1(vec2(id, f + 9.0)), u = fract(x) - 0.5 - (r0 - 0.5)*0.5 - (r1 - 0.5)*0.35*H, wd = (0.045 + 0.05*r1)*(1.0 + 0.9*exp(-h*0.9) - 0.5*H), m = 0.0, top = 15.0 + 12.0*r0 + 3.0*f; vec3 q = mix(mix(uMist, uMist2, 0.25 + 0.22*f)*0.80, mix(uMist*1.25, uGlow*0.16, 0.25), 0.0);
-    if (uWk.w < 0.5) { m = smoothstep(wd, wd*0.72, abs(u)); float n = fb(vec2(x*1.7 + f*3.0, h*0.34 + f*5.0)), n3 = n2(vec2(x*7.0, h*1.5)); float lf = smoothstep(0.50, 0.56, n*0.86 + n3*0.16 + 0.10*smoothstep(8.0, 17.0, h) - 0.34*smoothstep(5.5, 2.0, h)*step(1.8, h) - 0.12); q = mix(q, mix(uMist*1.35, uMist*0.72, smoothstep(0.35, 0.7, n3)), lf*0.85); m = max(m, lf); float bs = smoothstep(0.42, 0.50, n2(vec2(x*2.6, f*4.0)) + 0.30*n2(vec2(x*11.0, h*2.0)) - h*0.16); q = mix(q, uMist*(1.05 + 0.3*n3), bs*(1.0 - lf)); m = max(m, bs); }
-    else { float k = clamp(1.0 - h/top, 0.0, 1.0), tier = fract(h*(0.52 + 0.16*r1) + r0), sw = 0.40*k*(1.10 - 0.52*tier) + 0.05*(n2(vec2(u*20.0 + id*7.0, h*3.0)) - 0.5)*k; m = smoothstep(sw + 0.025, sw - 0.025, abs(u))*step(0.02, k); q = mix(q*0.62, uMist*1.05, 0.30*smoothstep(0.8, 0.0, tier)*smoothstep(0.0, 0.12, abs(u))); }
-    c = mix(c, mix(q, uMist, 0.45*exp(-h*0.16)), m*(0.42 + 0.22*f)); cover = max(cover, m*smoothstep(33.0, 17.0, h)*0.96); }
-  cover *= smoothstep(uView.z - 2.0, uView.z + 8.0, s)*uVis*smoothstep(33.5, 20.0, h); gl_FragColor = vec4(c, clamp(cover, 0.0, 1.0)); }`;
-// sparks sitting on leaves and vines, breathing slowly
-const DR_SV = `uniform vec4 uView; uniform float uVis, uScale; attribute vec4 aP; attribute vec3 aC; varying vec3 vC; void main(){ float t = uTime, sd = aP.w; vec3 p = position; p.x += 0.05*sin(t*0.8 + sd*40.0); p.y += 0.04*sin(t*0.6 + sd*70.0); if (sd > 0.86) { p.x += 1.4*sin(t*0.17 + sd*90.0); p.y += 0.6*sin(t*0.23 + sd*50.0) + 0.4; p.z += 1.4*cos(t*0.14 + sd*130.0); } vec4 m = viewMatrix*vec4(p, 1.0); float s = dot(p.xz - cameraPosition.xz, uView.xy), a = length(p.xz) < 11.9 ? uVis : smoothstep(uView.z, uView.z + 2.6, s)*uVis, tw = 0.35 + 0.65*pow(0.5 + 0.5*sin(t*(0.7 + 1.6*fract(sd*17.0)) + sd*60.0), 2.0); vC = aC*a*tw*(0.35 + 0.9*exp(-max(length(p.xz) - 14.0, 0.0)*0.09)); gl_Position = projectionMatrix*m; gl_PointSize = clamp(aP.x*uScale/max(-m.z, 0.1), 1.0, 18.0)*step(0.01, a); }`;
-// ── plants and trunks of one season
-const DR_PAL = {
-  spring: { low: [['#1c3a6e', '#4fb0a8'], ['#243a7a', '#7a9ae0'], ['#1a4a5e', '#5fd0a0'], ['#33307a', '#a88af0']], tree: [['#4a2a6e', '#e08ac8'], ['#3a2c7a', '#a88af0'], ['#5a2c64', '#f4a8d0'], ['#1e3466', '#5a90c8']], leaf: ['#2c4c9a', '#24608e', '#3a4aa0', '#1f6a80'], ivy: [['#2a6a7a', '#7ae0b8'], ['#5a4aa0', '#c0a8ff']], cells: ['fern', 'sprout', 'flowers', 'pads', 'grassA', 'spray', 'flowers', 'umbrella'] },
-  summer: { low: [['#0f4a4e', '#4fe0a0'], ['#1a4a6e', '#5ab8c8'], ['#1a5a44', '#a0dc58'], ['#143c5a', '#48a8a0']], tree: [['#0f3a48', '#2f9a80'], ['#143a5a', '#3f88a0'], ['#12483e', '#5ab060'], ['#10304a', '#2f6a90']], leaf: ['#1f5aa0', '#1a7088', '#2a4c9a', '#1c7a72'], ivy: [['#1a6a5a', '#7af0a0'], ['#1a5a6a', '#5ad8c0']], cells: ['fern', 'sprout', 'umbrella', 'pads', 'grassA', 'reed', 'grassB', 'umbrella'] },
-  fall: { low: [['#4a2a20', '#d08a3c'], ['#3a2a3c', '#a86a4a'], ['#5a2c1a', '#f0a848'], ['#24383c', '#5aa090']], tree: [['#5a2418', '#e0702c'], ['#5c3a16', '#f0b040'], ['#4a1c20', '#c8443a'], ['#3a2430', '#8a4a40']], leaf: ['#5a4038', '#6a3a28', '#3c4450', '#5c4a24'], ivy: [['#6a3a1c', '#f0a04a'], ['#5a2420', '#d86038']], cells: ['fern', 'grassB', 'reed', 'spray', 'grassA', 'grassB', 'fern', 'pads'] },
-  winter: { low: [['#1a3460', '#6a98d0'], ['#1c3a5c', '#88b4e0'], ['#24305e', '#7a8cd0']], tree: [['#122a4c', '#4a7ab0'], ['#16305a', '#5a88c0'], ['#142848', '#3f6a9c']], leaf: ['#3a5a98', '#34609a'], ivy: [['#5a80b8', '#d8ecff'], ['#4a70b0', '#b8d8ff']], cells: ['spray', 'grassB', 'spray', 'fern', 'reed'] },
-};
-function drBuild(w) {
-  if (DRS[w]) return; pwAtlas(); const Q = isMobile ? 0.5 : 1, P0 = DR_PAL[w], hx = L => L.map(p => p.map(hexl)), low = hx(P0.low), tree = hx(P0.tree), ivy = hx(P0.ivy), lf = P0.leaf.map(hexl), G = new THREE.Group(), vis = { value: 0 }, uni = { ...DRU, uVis: vis }, U1 = new PwCrowd(1), K = new PwCrowd(0), T0 = new PwTubes(), LV = [], win = w === 'winter'; drRnd = pwRnd({ spring: 11, summer: 22, fall: 33, winter: 44 }[w]); DRS[w] = { G, vis }; DRM.add(G); const SPK = [], SPC0 = { spring: ['#9fe8ff', '#ffb8e8', '#d8c0ff', '#fff0c8'], summer: ['#8affd0', '#d8ff90', '#7ae0ff', '#fff6c0'], fall: ['#ffd080', '#ffa050', '#ffe8b0', '#80e0d0'], winter: ['#d8ecff', '#a8d0ff', '#ffffff', '#c8c0ff'] }[w].map(hexl), spark = (x, y, z, s = 1) => SPK.push([x, y, z, s * dr(0.010, 0.030), dpick(SPC0)]);
-  const at = (a, r) => [Math.cos(a) * r, Math.sin(a) * r], add = (M, o) => { M.frustumCulled = false; M.renderOrder = o; M.layers.enable(1); G.add(M); return M; }, plant = (c, x, z, s, pal, e) => { const [a, b] = dpick(pal); U1.put(c, x, drFar(x, z) - 0.06 * s, z, s, a, b, { w: drRnd() < 0.5 ? -1 : 1, e, sway: 0.7, seed: drRnd() }); for (let k = 0; k < 3; k++) spark(x + dgs() * s * 0.5, drFar(x, z) + s * dr(0.1, 0.9), z + dgs() * s * 0.5); }, puff = (x, y, z, s, pal, e) => { const [a, b] = dpick(pal); K.put(dpick(['leafA', 'leafB', 'leafC']), x, y, z, s, a, b, { w: (drRnd() < 0.5 ? -1 : 1) * dr(0.9, 1.2), rot: dgs() * 0.5, e, sway: 0.4, seed: drRnd() }); };
-  // low plants on the far bank, thick at the water, then taller ones behind
-  for (let i = 0; i < 300 * Q; i++) { const a = drRnd() * TAU, r = drShore(a) + 0.25 + Math.pow(drRnd(), 1.6) * 5.5, [x, z] = at(a, r); plant(dpick(P0.cells), x, z, dr(0.9, 1.9) * (1 + (r - 15) * 0.10), low, dr(0.35, 1)); }
-  for (let i = 0; i < 150 * Q; i++) { const a = drRnd() * TAU, r = drShore(a) + dr(4, 15), [x, z] = at(a, r); plant(dpick(P0.cells), x, z, dr(2.0, 4.2), low, dr(0.1, 0.7)); }
-  // great leaves reaching over the water
-  if (!win) for (let i = 0; i < (w === 'fall' ? 7 : 15); i++) { const a = (i + drRnd() * 0.7) / (w === 'fall' ? 7 : 15) * TAU, s0 = dr(0.9, 1.7), n = 4 + (drRnd() * 4 | 0); for (let k = 0; k < n; k++) { const [x, z] = at(a + dgs() * 0.09, drShore(a) + dr(0.2, 1.8)), yaw = Math.atan2(-x, -z) + dgs() * 1.1, s = s0 * dr(0.6, 1.15); LV.push({ x, y: drFar(x, z) - 0.1, z, s, ox: Math.sin(yaw) * s * 0.4, oy: s * dr(0.7, 2.3), oz: Math.cos(yaw) * s * 0.4, yaw, pit: dr(0.25, 0.8), cup: 0.24, c: dpick(lf) }); } }
-  // trunks: some straight and far, some old ones that lean out over the water with vines on them
-  const vine = (a, b, sag, dens, s, r = 0.022) => { const n = 7, P = []; for (let i = 0; i <= n; i++) { const t = i / n, o = 0.16 * Math.sin(t * 7 + a[0] * 3); P.push([lerp(a[0], b[0], t) + o * (1 - Math.abs(2 * t - 1)), lerp(a[1], b[1], t) - sag * 4 * t * (1 - t), lerp(a[2], b[2], t) + o * 0.6]); } const c = T0.add(P, r, 2, { n: 12, k: 3, seed: drRnd() * 9 }), L = c.getLength(), v = V3(); for (let k = 0; k < L * dens * Q; k++) { c.getPointAt(drRnd(), v); const [p, q] = dpick(ivy); K.put('ivy', v.x + dgs() * 0.05, v.y - 0.02, v.z + dgs() * 0.05, s * dr(0.6, 1.3), p, q, { rot: drRnd() * TAU, e: 1, sway: 0.5, seed: drRnd() }); if (k % 4 === 0) spark(v.x, v.y, v.z, 0.9); } };
-  const lean = win ? [] : w === 'fall' ? [0.7, 3.9] : [0.35, 1.9, 3.35, 5.0]; for (const a0 of lean) { const a = a0 + dgs() * 0.2, sd = drRnd() < 0.5 ? 1 : -1, f = (t, h, i) => { const [x, z] = at(a + sd * t, drShore(a) + i); return [x, h, z]; }, C1 = T0.add([f(-0.30, -1.2, 1.6), f(-0.16, 1.6, 0.6), f(0.02, 4.0, -0.4), f(0.24, 6.6, -0.6), f(0.50, 9.0, 0.8), f(0.80, 11.6, 4)], t => 0.62 - 0.40 * t + 0.07 * Math.sin(t * 17), 0, { n: 34, k: 10, seed: a0 * 3, rough: 0.16 }), v = V3(), B1 = []; for (const [t, q] of [[0.36, 1], [0.55, -1]]) { C1.getPointAt(t, v); const r = Math.hypot(v.x, v.z), a1 = Math.atan2(v.z, v.x); B1.push(T0.add([[v.x, v.y, v.z], [...at(a1 + sd * 0.10, r - 0.6 * q)].flatMap((c, i) => i ? [v.y + 0.7, c] : [c]), [...at(a1 + sd * 0.24, r - 1.6 * q)].flatMap((c, i) => i ? [v.y + 1.2, c] : [c]), [...at(a1 + sd * 0.40, r - 2.0 * q)].flatMap((c, i) => i ? [v.y + 2.4, c] : [c])], t1 => 0.17 * (1 - 0.75 * t1), 0, { n: 14, k: 6, seed: a0 + q, rough: 0.2 })); }
-    for (let i = 0; i < 9; i++) { C1.getPointAt(0.24 + 0.60 * (i + drRnd()) / 9, v); const L = Math.min(v.y + 0.2, dr(1.6, 5.4)); vine([v.x, v.y - 0.3, v.z], [v.x + dgs() * 0.5, v.y - 0.3 - L, v.z + dgs() * 0.5], 0, w === 'fall' ? 5 : 9, 0.24); } for (const b of B1) for (let i = 0; i < 4; i++) { b.getPointAt(0.25 + 0.2 * i, v); vine([v.x, v.y, v.z], [v.x + dgs() * 0.3, v.y - dr(1, 3.6), v.z + dgs() * 0.3], 0, 8, 0.19); } { const p = V3(), q = V3(); C1.getPointAt(0.34, p); C1.getPointAt(0.74, q); vine([p.x, p.y, p.z], [q.x * 0.97, q.y, q.z * 0.97], 1.8, 8, 0.2); }
-    for (let i = 0; i < 26 * Q; i++) { C1.getPointAt(0.10 + 0.85 * drRnd(), v); const [p, q] = dpick(low); U1.put(dpick(['spray', 'fern', 'grassC', 'padsLow']), v.x, v.y + 0.25, v.z, dr(0.5, 1.3), p, q, { e: dr(0.4, 1), sway: 0.6, seed: drRnd() }); } for (let i = 0; i < 9; i++) { C1.getPointAt(0.72 + 0.28 * drRnd(), v); puff(v.x + dgs() * 2.4, v.y + 0.8 + dgs() * 1.6, v.z + dgs() * 2.4, dr(2.6, 4.4), tree, dr(0.3, 1)); } }
-  // standing trees with their crowns, layer behind layer
-  const n = isMobile ? 30 : 46; for (let i = 0; i < n; i++) { const a = (i * 0.618034 + drRnd() * 0.02) % 1 * TAU, ly = i % 3, r = drShore(a) + [dr(2.6, 5), dr(7, 12), dr(14, 24)][ly], [x, z] = at(a, r), y = drFar(x, z); if (lean.some(q => Math.abs(wrapA(a - q)) < 0.5) && ly === 0) continue;
-    if (win && i % 5) { const H = dr(6, 11) * (1 + ly * 0.35), R0 = H * dr(0.20, 0.27), m = Math.round((26 + H * 2) * Math.sqrt(Q)); T0.add([[x, y - 0.5, z], [x, y + H * 0.9, z]], t => 0.20 * (1 - 0.8 * t), 0, { n: 4, k: 6, seed: i }); for (let k = 0; k < m; k++) { const t = Math.pow(drRnd(), 0.75), b = drRnd() * TAU, q = R0 * t * dr(0.3, 1) * (0.84 + 0.3 * Math.sin(t * 26)), [p, c] = dpick(tree); K.put('bough', x + Math.cos(b) * q, y + H * (1 - 0.92 * t) + 0.2, z + Math.sin(b) * q, lerp(0.8, 2.9, t) * (H / 8), p, c, { rot: dgs() * 0.2, e: clamp(0.75 - 0.2 * t + dgs() * 0.25, 0, 1), sway: 0.2, seed: drRnd() }); } }
-    else { const H = dr(7, 12) * (1 + ly * 0.4), R0 = dr(0.18, 0.42) * (1 + ly * 0.3), lx = dgs() * 1.6, lz = dgs() * 1.6; T0.add([[x, y - 0.6, z], [x + lx * 0.15, y + H * 0.35, z + lz * 0.15], [x + lx, y + H, z + lz]], t => R0 * (1 - 0.55 * t + 0.6 * Math.exp(-t * 12)), 0, { n: 9, k: 7, seed: i, rough: 0.14 }); for (let k = 0; k < 4; k++) { const t = dr(0.45, 0.9), b = drRnd() * TAU, l = dr(1.4, 3.2); T0.add([[x + lx * t * t, y + H * t, z + lz * t * t], [x + lx * t * t + Math.cos(b) * l * 0.5, y + H * t + 0.7, z + lz * t * t + Math.sin(b) * l * 0.5], [x + lx * t * t + Math.cos(b) * l, y + H * t + 1.6, z + lz * t * t + Math.sin(b) * l]], q => R0 * 0.34 * (1 - 0.8 * q), 0, { n: 5, k: 4, seed: i + k }); }
-      if (!win) { const m = Math.round(15 * Math.sqrt(Q)), W = dr(1.8, 3.0) * (1 + ly * 0.3); for (let k = 0; k < m; k++) { const b = drRnd() * TAU, q = Math.sqrt(drRnd()) * W, h = dgs() * W * 0.55; puff(x + lx + Math.cos(b) * q, y + H + h + 0.4, z + lz + Math.sin(b) * q, dr(2.0, 3.8) * (1 + ly * 0.25), tree, clamp(0.5 + h / W * 0.6 + dgs() * 0.3, 0, 1)); } } if (ly < 2 && !win) for (let k = 0; k < 2; k++) { const b = drRnd() * TAU, q = dr(0.8, 2); vine([x + lx + Math.cos(b) * q, y + H - 0.2, z + lz + Math.sin(b) * q], [x + lx + Math.cos(b) * q, y + H - dr(2, 5.5), z + lz + Math.sin(b) * q], 0, 4, 0.3); } } }
-    // the island's own edge: low tufts leaning over the water
-  for (let i = 0; i < 260 * Q; i++) { const a = drRnd() * TAU, r = edgeR(a) * dr(0.985, 1.045), [x, z] = at(a, r), [p, q] = dpick(low); U1.put(dpick(win ? ['spray', 'grassC', 'grassC'] : ['grassC', 'grassC', 'fern', 'padsLow', 'grassA', 'spray']), x, drBank(x, z) - 0.05, z, dr(0.28, 0.62), p, q, { w: drRnd() < 0.5 ? -1 : 1, e: dr(0.0, 0.55), sway: 0.8, seed: drRnd() }); if (i % 2) spark(x + dgs() * 0.2, drBank(x, z) + dr(0.05, 0.4), z + dgs() * 0.2, 0.7); }
-  add(T0.mesh(uni, null, DR_TR), -13); if (LV.length) add(muLeaves(LV, uni, DR_LF), -13); add(K.mesh(uni, DR_PL, [0, 0]), -12); add(U1.mesh(uni, DR_PL, [0, 0]), -12);
-  { const n = SPK.length, g = new THREE.BufferGeometry(), P = new Float32Array(n * 3), A = new Float32Array(n * 4), B = new Float32Array(n * 3); SPK.forEach((s, i) => { P.set(s.slice(0, 3), i * 3); A.set([s[3], 0, 0, drRnd()], i * 4); B.set(s[4], i * 3); }); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aP', new THREE.BufferAttribute(A, 4)); g.setAttribute('aC', new THREE.BufferAttribute(B, 3)); const M = add(new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: uni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PWH + DR_SV, fragmentShader: 'varying vec3 vC; void main(){ vec2 q = gl_PointCoord - 0.5; float r = length(q)*2.0; float a = smoothstep(1.0, 0.0, r); gl_FragColor = vec4(vC*(a*a*0.9 + smoothstep(0.35, 0.0, r)*0.8), 1.0); }' })), 1); M.layers.disable(1); }
-  // small lamps along both shores: mushrooms, white as paper
-  { const S = [], put = (x, y, z, H) => S.push([x, y, z, H]); for (let i = 0; i < 60 && S.length < 26; i++) { const c = drRnd() * TAU, m = 1 + (drRnd() * 4 | 0); for (let k = 0; k < m; k++) { const a = c + dgs() * 0.13, r = edgeR(a) * dr(1.015, 1.058), [x, z] = at(a, r), H = dr(0.16, 0.5) * (k ? 0.75 : 1); if (S.some(s => Math.hypot(s[0] - x, s[2] - z) < 0.28)) continue; put(x, drBank(x, z) - 0.03, z, H); } } for (let i = 0; i < 34; i++) { const a = drRnd() * TAU, [x, z] = at(a, drShore(a) + dr(0.15, 0.8)); if (S.some(s => Math.hypot(s[0] - x, s[2] - z) < 0.5)) continue; put(x, drFar(x, z) - 0.04, z, dr(0.3, 0.85)); }
-    const q = S.length, g = muShroomGeo(isMobile ? 12 : 18, 0), A = new Float32Array(q * 4), M0 = new Float32Array(q * 4), T1 = new Float32Array(q * 4), K0 = new Float32Array(q * 2); S.forEach(([x, y, z, H], i) => { const R0 = H * dr(0.40, 0.58); A.set([x, y, z, drRnd()], i * 4); M0.set([H, R0, H * 0.075, R0 * 0.55], i * 4); T1.set([dgs() * 0.14, dgs() * 0.14, 1, 0.12], i * 4); K0.set([3, 0], i * 2); }); g.setAttribute('iP', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iM', new THREE.InstancedBufferAttribute(M0, 4)); g.setAttribute('iT', new THREE.InstancedBufferAttribute(T1, 4)); g.setAttribute('iK', new THREE.InstancedBufferAttribute(K0, 2)); g.instanceCount = q; add(new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni, vertexShader: PWH + MU_VS.replace('attribute vec4 iP, iM, iT, iK;', 'attribute vec4 iP, iM, iT; attribute vec2 iK;'), fragmentShader: PWH + DR_SH })), -12); }
-}
-{ // the water and the far bank are the same for every season
-  const vs = PWH + 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*viewMatrix*vec4(position, 1.0); }', uni = { ...DRU, uVis: { value: 1 } }; DRS.uni = uni;
-  { const R1 = [-1.4, -0.7, -0.2, 0.3, 1, 2, 3.2, 4.6, 6.5, 9, 14, 24, 46], n = isMobile ? 96 : 150, P = [], E = [], I = []; for (const q of R1) for (let i = 0; i <= n; i++) { const a = i / n * TAU, r = edgeR(a) * 1.06 + q; P.push(Math.cos(a) * r, DRWL, Math.sin(a) * r); E.push(q, drShore(a) - r); } for (let j = 0; j < R1.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('aE', new THREE.Float32BufferAttribute(E, 2)); G.setIndex(I); const M = new THREE.Mesh(G, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni, vertexShader: PWH + 'attribute vec2 aE; varying vec3 vP; varying vec2 vE; void main(){ vP = position; vE = aE; gl_Position = projectionMatrix*viewMatrix*vec4(position, 1.0); }', fragmentShader: PWH + DR_WA.replace('veil(vP);', '') })); M.frustumCulled = false; M.renderOrder = -10; DRM.add(M); DRS.W = M; }
-  { const R1 = [14]; for (let r = 14.4, s = 0.4; r < 62; s *= 1.14, r += s) R1.push(r); const M = new THREE.Mesh(pwGround(R1, isMobile ? 90 : 130, 0, 0, drFar), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni, vertexShader: vs, fragmentShader: PWH + DR_GR })); M.frustumCulled = false; M.renderOrder = -11; M.layers.enable(1); DRM.add(M); }
-  { const g = new THREE.CylinderGeometry(42, 42, 36, isMobile ? 40 : 64, 1, true); g.translate(0, DRWL + 17.5, 0); const M = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: uni, vertexShader: vs, fragmentShader: PWH + DR_BD })); M.frustumCulled = false; M.renderOrder = -30; M.layers.enable(1); DRM.add(M); }
-}
-const PONDU = pondMesh.material.uniforms; PONDU.uRef = PWM.T; PONDU.uRefM = PWM.M;
-// each frame: which season, which side of the forest to dissolve, how much light, and the picture in the water
-const _drf = V3();
-// the setting is made while the login page is up, and the other seasons one at a time later on, so nothing stutters
-function drWarm() { try { const w = DRV[world] ? world : 'spring'; drBuild(w); const v = DRM.visible; DRM.visible = DRS[w].G.visible = true; renderer.compile(DRM, camera, scene); DRM.visible = v; } catch (e) { /* it will be made when it is first seen */ } const next = () => { const L = Object.keys(DRV).filter(w => !DRS[w]); if (!L.length) return; if (gate === 'done' && !trans && !OW.on && !OW.loading && document.visibilityState === 'visible') drBuild(L[0]); setTimeout(next, 4000); }; setTimeout(next, 14000); }
-function drTick(dt, snap) {
-  const intro = smooth(0.30, 0.95, U.uIntro.value), S = DRC[world] || DRC.spring; let any = 0; if (KT.on || OW.on || world === 'sea' && seaVis.value > 0.5) { DRM.visible = false; return; }
-  for (const w in DRV) { const v = DRV[w].value; if (v > 0.01 && !DRS[w]) drBuild(w); const D = DRS[w]; if (!D) continue; D.vis.value = v * intro; D.G.visible = v * intro > 0.01; any = Math.max(any, v * intro); } DRM.visible = any > 0.01; if (!DRM.visible) return;
-  if ((drDropT -= dt) < 0) { drDropT = 1.6 + Math.random() * 3.5; const a = Math.random() * TAU, r = lerp(edgeR(a) * 1.06, drShore(a), 0.2 + 0.6 * Math.random()); drDrop(Math.cos(a) * r, Math.sin(a) * r, 0.35 + 0.35 * Math.random()); } // drops falling from the vines
-  const k = snap ? 1 : 1 - Math.exp(-dt * 1.6); DRK.forEach((n, i) => DRU[n].value.lerp(S[i], k)); DRU.uWk.value.set(springVis.value, summerVis.value, fallVis.value, winterVis.value); DRS.uni.uVis.value = any; DRU.uPup.value.set(pup.x, pupY(pup.x, pup.z), pup.z, 1); DRU.uDpr.value = DPR;
-  camera.getWorldDirection(_drf); const l = Math.hypot(_drf.x, _drf.z) || 1, c = camera.position, D = Math.hypot(c.x, c.z); DRU.uView.value.set(_drf.x / l, _drf.z / l, lerp(0.6, Math.max(0.6, -(c.x * _drf.x + c.z * _drf.z) / l + 1.5), smooth(7.5, 11.5, D)), 0);
-  PONDU.uDrK.value = PWM.rt ? any : 0; PWM.sky = DRU.uMist2.value; camera.updateMatrixWorld(); pwMirror(DRWL, isMobile ? 0.36 : 0.46);
-}
 // ── under the sea: kelp and rock standing far away in the blue, great weeds that loom out of it, and long beams of light from above
 const DSG = new THREE.Group(); DSG.visible = false; scene.add(DSG);
 const DSU = { ...DRU, ...LIT, uScale: U.uScale, uDark: SDK, uFl: { value: -4 }, uK: { value: 0 }, uFar: { value: isMobile ? 26 : 30 } }; let dsBuilt = false;
@@ -9460,16 +9383,86 @@ function dsTick(dt) {
   const on = world === 'sea' && !OW.on && !KT.on; DSG.visible = on; if (!on) { DSU.uK.value = 0; return; } dsBuild(); const c = camera.position; DSU.uK.value = Math.min(1, DSU.uK.value + dt * 0.7);
   const fl = seaY0(c.x, c.z) - 1.5; DSU.uFl.value += (fl - DSU.uFl.value) * (1 - Math.exp(-dt * 0.8)); DSG.R.position.set(c.x, DSU.uFl.value + 26, c.z);
 }
+// ───────────────────────── through the puppy's eyes, on the four small islands: steer it yourself, or let go and ride along
+const POV = { on: false, k: 0, yaw: 0, pitch: 0, look: -9, still: 0, m: 0, f: 0, r: 0, run: false, vx: 0, vz: 0, y: 0, vy: 0, ey: 0, pick: 0, K: {}, J: { x: 0, y: 0 }, st: -1, lk: -1, sx: 0, sy: 0, lx: 0, ly: 0, p: V3(), q: new THREE.Quaternion(), fp: V3(), fq: new THREE.Quaternion(), ff: 45, sp: V3(), st0: V3(), fov: 45 };
+const POVW = new Set(['spring', 'summer', 'fall', 'winter']), POVKEEP = new Set(['pickup', 'eat', 'catch', 'hid', 'steer']), povB = $('povB'), povStick = $('povStick'), _pe = new THREE.Euler(0, 0, 0, 'YXZ');
+const povFov = f => { camera.fov = f; camera.updateProjectionMatrix(); U.uScale.value = innerHeight * DPR / (2 * Math.tan(THREE.MathUtils.degToRad(f) / 2)); };
+function povSet(on, snap) {
+  if (on === POV.on || (on && (gate !== 'done' || FL || !POVW.has(world) || OW.on || KT.on || veilBusy || GAME.HS.on))) return;
+  if (armed) arm(armed); for (const c in POV.K) POV.K[c] = 0; povUp();
+  POV.fp.copy(camera.position); POV.fq.copy(camera.quaternion); POV.ff = camera.fov;
+  if (on) { if (!POV.k) { POV.sp.copy(camera.position); POV.st0.copy(controls.target); POV.fov = camera.fov; } POV.yaw = pup.h; POV.pitch = -0.04; POV.look = -9; POV.still = 0; POV.y = POV.vy = 0; POV.ey = 1.15; controls.enabled = false; hintEl.textContent = matchMedia('(pointer:coarse)').matches ? 'Left thumb walks, right thumb looks · let go and the puppy wanders by itself' : 'WASD to walk, Shift to run, Space to jump · drag to look · let go and the puppy wanders by itself'; }
+  else { hintEl.textContent = HINT0; }
+  POV.on = on; POV.k = 1e-3; if (snap || reduceMotion) POV.k = 1; hintEl.classList.remove('dim'); clearTimeout(POV.ht); POV.ht = setTimeout(() => hintEl.classList.add('dim'), 9000);
+  document.body.classList.toggle('pov', on); povB.setAttribute('aria-pressed', on); povB.lastElementChild.textContent = on ? 'Step back' : 'Puppy’s eyes';
+  if (!on && POV.k === 1) povOut();
+}
+function povOut() { POV.k = 0; PUPFP.value = 0; U.uLow.value = 0; camera.position.copy(POV.sp); controls.target.copy(POV.st0); povFov(POV.fov); controls.enabled = true; controls.update(); lastInteract = T; if (pup.state === 'steer') setState('idle'); }
+// what the hands ask for, read once a frame before the puppy decides anything
+function povPre(dt) {
+  if (!POV.on) return; const K = POV.K, J = POV.J; let f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) - J.y, r = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0) + J.x; const l = Math.hypot(f, r), tn = (K.ArrowLeft ? 1 : 0) - (K.ArrowRight ? 1 : 0);
+  if (tn) { POV.yaw += tn * 1.9 * dt; POV.look = T; } POV.m = Math.min(1, l); if (l > 1) { f /= l; r /= l; } POV.f = f; POV.r = r; POV.run = !!(K.ShiftLeft || K.ShiftRight) || Math.hypot(J.x, J.y) > 0.93;
+  if (POV.m > 0.02) { POV.still = 0; if (!POVKEEP.has(pup.state) && !STATES[pup.state].leap) { if (!pup.held) pup.toy = null; pup.after = null; POV.vx = Math.sin(pup.h) * pup.v; POV.vz = Math.cos(pup.h) * pup.v; setState('steer'); } } else { POV.still += dt; if (pup.state === 'steer' && POV.still > 6 && T - POV.look > 5) setState('idle'); }
+  if (pup.state !== 'steer') { if (POV.y > 0 || POV.vy) povFall(dt); return; }
+  povFall(dt);
+  if (!pup.held && T > POV.pick) for (const ty of toys) if ((ty.state === 'ground' || ty.state === 'float') && !ty.fade && Math.hypot(ty.p.x - pup.mouth.x, ty.p.z - pup.mouth.z) < 0.5) { POV.pick = T + 16; pup.toy = ty; setState(ty.type === 'treat' ? 'eat' : 'pickup'); if (ty.type === 'treat') grabToy(ty); break; }
+}
+function povFall(dt) { if (POV.y > 0 || POV.vy > 0) { POV.vy -= 9.5 * dt; POV.y += POV.vy * dt; if (POV.y <= 0) { POV.y = POV.vy = 0; if (isWinter()) puff(pup.x, pup.z, 10, 0.2); } } }
+const povJump = () => { if (POV.on && POV.y <= 0 && pup.swim < 0.4 && !STATES[pup.state].leap && !pup.inTent) { POV.vy = 2.9; POV.y = 1e-3; POV.look = T; if (pup.state !== 'steer' && !POVKEEP.has(pup.state)) setState('steer'); POV.still = 0; } };
+// moving the puppy where the hands say; the usual walls, trees and shore still hold it afterwards
+function povDrive(dt) {
+  const fx = Math.sin(POV.yaw), fz = Math.cos(POV.yaw), top = (pup.swim > 0.4 ? 1.05 : POV.run ? 3.2 : 1.55) * POV.m * (POV.f < -0.2 ? 0.55 : 1), wx = (fx * POV.f - fz * POV.r) * top, wz = (fz * POV.f + fx * POV.r) * top, q = 1 - Math.exp(-dt * (POV.m > 0.02 ? 6 : 9)); POV.vx += (wx - POV.vx) * q; POV.vz += (wz - POV.vz) * q;
+  let v = Math.hypot(POV.vx, POV.vz); if (v < 0.02) v = POV.vx = POV.vz = 0; pup.v = v; pup.x += POV.vx * dt; pup.z += POV.vz * dt;
+  const a = Math.atan2(pup.z, pup.x), R1 = edgeR(a) - 0.75, r = Math.hypot(pup.x, pup.z); if (r > R1) { pup.x *= R1 / r; pup.z *= R1 / r; }
+  const mv = POV.yaw + (v > 0.2 && POV.f > -0.2 ? clamp(wrapA(Math.atan2(POV.vx, POV.vz) - POV.yaw), -0.6, 0.6) : 0), d = wrapA(mv - pup.h), h0 = pup.h; if (v > 0.2 || Math.abs(d) > 0.45) pup.h += d * (1 - Math.exp(-dt * 7)); return wrapA(pup.h - h0) / Math.max(dt, 1e-3);
+}
+const POVSTILL = new Set(['spin', 'roll', 'belly', 'scratch', 'shake']);
+function povCamera(dt) { // true while it has the camera
+  if (!POV.on && !POV.k) return false;
+  if (POV.k < 1) POV.k = Math.min(1, POV.k + dt / 1.1); const e = POV.k * POV.k * (3 - 2 * POV.k);
+  if (POV.on) {
+    if (pup.state !== 'steer' && T - POV.look > 1.6 && !POVSTILL.has(pup.state) && POV.lk < 0) { const d = wrapA(pup.h + pup.lookYaw * 0.7 - POV.yaw); POV.yaw += clamp(d * 2.2, -1.7, 1.7) * dt; POV.pitch += (clamp(-pup.lookPitch * 0.5 - 0.35 * pose.sniff - 0.04, -0.6, 0.45) - POV.pitch) * (1 - Math.exp(-dt * 1.8)); }
+    const P = pose, sH = Math.sin(pup.h), cH = Math.cos(pup.h), fw = 0.56 - 0.12 * P.sit, ex = pup.x + sH * fw, ez = pup.z + cH * fw, v = pup.v, mv = reduceMotion ? 0 : smooth(0.2, 1.4, v) * (1 - pup.swim), ph = pup.phase * TAU, bob = mv * (0.014 + 0.016 * smooth(1.8, 3, v)) * Math.sin(ph * (v > 2.3 ? 1 : 2) + 0.6);
+    const tg = lerp(1.17, 1.10, pup.swim) - 0.05 * P.sit - 0.32 * Math.max(P.sniff, 0) - 0.42 * P.lie - 0.5 * P.roll - 0.25 * P.bow - 0.18 * P.crouch - 0.2 * P.dig; POV.ey += (tg - POV.ey) * (1 - Math.exp(-dt * 6));
+    const lift = Math.max(0, root.position.y - pupY(pup.x, pup.z)); POV.p.set(ex, Math.max(pupY(pup.x, pup.z) + POV.ey + bob + lift, topY(ex, ez) + 0.22), ez); _pe.set(POV.pitch, POV.yaw + Math.PI, mv * 0.007 * Math.sin(ph)); POV.q.setFromEuler(_pe);
+    camera.position.lerpVectors(POV.fp, POV.p, e); camera.quaternion.slerpQuaternions(POV.fq, POV.q, e); const fv = innerWidth < innerHeight ? 74 : 62; if (Math.abs(camera.fov - fv) > 0.01) povFov(lerp(POV.ff, fv, e));
+    camera.updateMatrixWorld(); camera.getWorldDirection(_w); controls.target.copy(camera.position).addScaledVector(_w, 5); U.uFocus.value = lerp(U.uFocus.value, 7, e);
+  } else { camera.position.copy(POV.sp); camera.lookAt(POV.st0); POV.q.copy(camera.quaternion); camera.position.lerpVectors(POV.fp, POV.sp, e); camera.quaternion.slerpQuaternions(POV.fq, POV.q, e); povFov(lerp(POV.ff, POV.fov, e)); if (POV.k >= 1) povOut(); }
+  const near = POV.on && POV.k > 0.8 ? 1 : 0; PUPFP.value = near; U.uLow.value = POV.on ? e : 1 - e; if (!POV.on && !POV.k) U.uLow.value = 0;
+  return true;
+}
+function povAfter() { if (PUPFP.value > 0.5 && POV.on) for (const L of Object.values(GAME.WO)) for (const o of L) o.M.visible = false; }
+// ── hands: left thumb walks, right thumb or mouse looks
+const povUp = () => { POV.st = POV.lk = -1; POV.J.x = POV.J.y = 0; povStick.classList.remove('on'); povStick.firstElementChild.style.transform = ''; };
+canvas.addEventListener('pointerdown', e => {
+  if (!POV.on || armed) return; canvas.focus({ preventScroll: true });
+  if (e.pointerType === 'touch' && e.clientX < innerWidth * 0.45 && POV.st < 0) { POV.st = e.pointerId; POV.sx = clamp(e.clientX, 70, innerWidth); POV.sy = Math.min(e.clientY, innerHeight - 70); povStick.style.left = POV.sx + 'px'; povStick.style.top = POV.sy + 'px'; } else if (POV.lk < 0) { POV.lk = e.pointerId; POV.lx = e.clientX; POV.ly = e.clientY; }
+  try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!POV.on) return;
+  if (e.pointerId === POV.st) { let dx = e.clientX - POV.sx, dy = e.clientY - POV.sy; const l = Math.hypot(dx, dy), m = 52; if (l > m) { dx *= m / l; dy *= m / l; } const n = Math.min(1, l / m), z = n < 0.16 ? 0 : (n - 0.16) / 0.84; if (z) povStick.classList.add('on'); povStick.firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; const u = Math.max(1, Math.hypot(dx, dy)); POV.J.x = dx / u * z; POV.J.y = dy / u * z; }
+  else if (e.pointerId === POV.lk && !armed) { const k = e.pointerType === 'touch' ? 0.0062 : 0.0042; POV.yaw -= (e.clientX - POV.lx) * k; POV.pitch = clamp(POV.pitch - (e.clientY - POV.ly) * k, -1.2, 1.2); POV.lx = e.clientX; POV.ly = e.clientY; POV.look = T; }
+});
+for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(q, e => { if (e.pointerId === POV.st) { POV.st = -1; POV.J.x = POV.J.y = 0; povStick.classList.remove('on'); povStick.firstElementChild.style.transform = ''; } if (e.pointerId === POV.lk) POV.lk = -1; });
+const povBusy = e => OW.on || !!document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '') || e.ctrlKey || e.metaKey || e.altKey;
+addEventListener('keydown', e => {
+  if (gate !== 'done' || povBusy(e)) return; if (e.code === 'KeyV' && !e.repeat) { povSet(!POV.on); return; } if (!POV.on) return;
+  if (/^(Enter|Space)$/.test(e.code) && (e.target || {}).tagName === 'BUTTON' && e.target.matches(':focus-visible')) return;
+  POV.K[e.code] = 1; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (e.code === 'Space') povJump(); else if (e.code === 'KeyF') bark(); else if (e.code === 'Escape' && !armed) povSet(false);
+});
+addEventListener('keyup', e => { POV.K[e.code] = 0; }); addEventListener('blur', () => { for (const c in POV.K) POV.K[c] = 0; });
+povB.onclick = () => { povSet(!POV.on); povB.blur(); }; $('povBark').onclick = () => { bark(); POV.look = T; }; $('povJump').onclick = povJump;
 
 // ───────────────────────── loop
 let T = 0, last = performance.now(), introStart = -1, fpsT = 0, fpsN = 0, goodWin = 0, warmed = false;
 setState('sit');
 function advance(dt) {
-  if (OW.on) { owAdvance(dt); return; }
+  if (OW.on) { SKYU.uPlain.value = 0; owAdvance(dt); return; }
   updateWorld(dt);
   pup.stateAtStart = pup.state;
   if (world === 'sea') { seaSteer(); updateSeaPup(dt, T); updateSeaToys(dt); updateSea(dt, T); } else {
-  updatePuppy(dt, T);
+  povPre(dt); updatePuppy(dt, T);
   updateToys(dt);
   updateButterflies(dt, T);
   updateVisitors(dt, T);
@@ -9484,23 +9477,24 @@ function advance(dt) {
   if (gate === 'done') {
     if (KT.on) ktTick(dt);
     if (world === 'sea') seaFollow(dt);
-    else if (follow) {
-      _w.set(pup.x, pupY(pup.x, pup.z) + 0.6 + 1.5 * smooth(8, 17, camera.position.distanceTo(controls.target)), pup.z).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 2.5));
+    else if (follow && !POV.on && !POV.k) {
+      _w.set(pup.x, pupY(pup.x, pup.z) + 0.6, pup.z).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 2.5));
       controls.target.add(_w); camera.position.add(_w);
     }
     controls.autoRotate = autoRot && !KT.on && !armed && T - lastInteract > 6;
-    controls.update(); keepCameraUp();
-    U.uFocus.value = camera.position.distanceTo(controls.target);
+    if (!povCamera(dt)) { controls.update(); keepCameraUp();
+    U.uFocus.value = camera.position.distanceTo(controls.target); }
   } else U.uFocus.value = Math.max(8, camera.position.length() * 0.85);
   updateAudio(dt);
   updateXmas(dt);
-  if (world === 'sea') seaWater(); updateShadows(); updateGround(dt); updateSky(dt); GAME.update(dt, T); sortBodies(); drTick(dt); dsTick(dt);
+  if (world === 'sea') seaWater(); updateShadows(); updateGround(dt); SKYU.uPlain.value = world === 'sea' || KT.on || OW.on ? 0 : 1; updateSky(dt); GAME.update(dt, T); povAfter(); sortBodies(); dsTick(dt);
 }
 
 function frame(now) {
   requestAnimationFrame(frame);
-  if (gate === 'login') { last = now; if (!warmed) { warmed = true; composer.render(); setTimeout(drWarm, 250); } return; }
+  if (gate === 'login') { last = now; if (!warmed) { warmed = true; composer.render(); } return; }
   if (OW.loading) { last = now; return; }
+  if (now - last < 10) return; // very fast screens: every other picture is plenty
   const raw = clamp((now - last) / 1000, 0.001, 0.3), dt = Math.min(0.05, raw); last = now; T += dt; U.uTime.value = T;
   if (introStart < 0) introStart = T;
   if (!reduceMotion) U.uIntro.value = Math.min(1, (T - introStart) / (gate === 'flight' || FL ? 7 : 4.5));
@@ -9512,7 +9506,8 @@ function frame(now) {
     if (fpsT > 2) {
       const fps = fpsN / fpsT; fpsT = 0; fpsN = 0;
       if (fps < 45 && DPR > DPR_MIN) { DPR = Math.max(DPR_MIN, DPR - (fps < 24 ? 0.5 : 0.25)); resize(); goodWin = 0; }
-      else if (fps < 28 && !bloomHalf) { bloomHalf = true; resize(); grassPts.geometry.setDrawRange(0, Math.floor(GR.n * (isMobile ? 0.45 : 0.6))); }
+      else if (fps < 28 && !bloomHalf) { bloomHalf = true; resize(); }
+      else if (fps < 34 && densQ > 0.5) densSet(densQ - 0.2);
       else if (fps > 58) { if (++goodWin > 2 && DPR < DPR_MAX) { DPR = Math.min(DPR_MAX, DPR + 0.25); resize(); goodWin = 0; } }
       else goodWin = 0;
     }
@@ -9524,7 +9519,7 @@ if (typeof PREF.lily === 'number') LILY.value = clamp(PREF.lily, 0.3, 1);
 for (const b of document.querySelectorAll('#seaPad button')) { const k = b.dataset.k, on = v => e => { if (v) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } } SPAD[k] = v; b.classList.toggle('dn', !!v); }; b.addEventListener('pointerdown', on(1)); for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(q, on(0)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { SPAD[k] = 1; e.preventDefault(); } }); b.addEventListener('keyup', on(0)); b.addEventListener('blur', on(0)); }
 window.__onEnter = enterWorld; if (window.__entered) enterWorld();
 document.body.classList.add('ready');
-window.__meadow = { OWLC: owlC, edgeR, inside, BIRDC, geeseFocus, GBIRDS, drBuild, dsBuild, pwAtlas, grassPts, GR, drShore, DSG, DSU, DRM, DRS, DRU, drTick, OWI, OWX2, OWP, ktThrough, KTGATE, SPW, SPS, MSW, PWM, camera, controls, pup, OW, KT, KTL, KTU, uDay, uDayK, uDayC, ktLaunch, renderer, bloom,  settle() { trans = false; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }, GAME, STATES, render() { composer.render(); }, sim(sec, dt = 0.04) { for (let i = 0; i < sec / dt; i++) { T += dt; U.uTime.value = T; advance(dt); } last = performance.now(); return pup.state; }, get T() { return T; }, set T(v) { T = v; }, get world() { return world; }, HEADS, tickSea(dt) { T += dt; updateSeaPup(dt, T); updateSea(dt, T); }, scene, SEA, SP, SPAD, SKEY, SCHOOLS, BLIVE, BEASTS, JELLY, SEAPL, SEABED, SCARD, SPTS, PROPS, CHUNKS, seaY, seaSet, seaGoto, spawnBeast, bubbleRing, FISH, FS, SKYT, SKYU, LIT, groundMesh, SOLIDS, PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
+window.__meadow = { POV, povSet, U, DENS, densSet, OWLC: owlC, edgeR, inside, BIRDC, geeseFocus, GBIRDS, dsBuild, pwAtlas, grassPts, GR, DSG, DSU, OWI, OWX2, OWP, ktThrough, KTGATE, SPW, SPS, MSW, PWM, camera, controls, pup, OW, KT, KTL, KTU, uDay, uDayK, uDayC, ktLaunch, renderer, bloom,  settle() { trans = false; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }, GAME, STATES, render() { composer.render(); }, sim(sec, dt = 0.04) { for (let i = 0; i < sec / dt; i++) { T += dt; U.uTime.value = T; advance(dt); } last = performance.now(); return pup.state; }, get T() { return T; }, set T(v) { T = v; }, get world() { return world; }, HEADS, tickSea(dt) { T += dt; updateSeaPup(dt, T); updateSea(dt, T); }, scene, SEA, SP, SPAD, SKEY, SCHOOLS, BLIVE, BEASTS, JELLY, SEAPL, SEABED, SCARD, SPTS, PROPS, CHUNKS, seaY, seaSet, seaGoto, spawnBeast, bubbleRing, FISH, FS, SKYT, SKYU, LIT, groundMesh, SOLIDS, PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
 }
 </script>
 </body>
