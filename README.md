@@ -43,7 +43,9 @@ The **Together** button opens a room for up to six puppies. Share the link or th
 - **Follow** a friend to the world they are in
 - The player who opened the room can remove someone, which also changes the code
 
-Weather, wild animals and the open world's star bones stay separate for each player. Players' devices connect directly to each other, so people in a room could see each other's internet address. Share the code only with people you know. [MULTIPLAYER.md](MULTIPLAYER.md) explains how it works.
+Weather, wild animals and the open world's star bones stay separate for each player. After sending the link, go back to the game and keep it open on your screen so your friends can get in.
+
+Players' devices connect directly when they can, so people in a room could see each other's internet address. When a network does not allow that, such as many mobile networks, the game goes through a public relay, scrambled with a key made from the room code. Share the code only with people you know. [MULTIPLAYER.md](MULTIPLAYER.md) explains how it works.
 
 ## Open world
 
