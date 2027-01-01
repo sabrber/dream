@@ -276,6 +276,16 @@ body.day #hint{color:#fff;background:rgba(16,38,66,.72);border-radius:12px;paddi
 #povAct kbd{font:500 12px/1 'Josefin Sans',system-ui,sans-serif;padding:5px 7px 3px;border-radius:6px;background:rgba(255,255,255,.12)}
 body.pov #povAct{display:flex}body.pov .title,body.pov #hideB,body.pov #nameC{display:none!important}body.pov #status{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 62px)}
 body.ow #povAct,.calm #povAct{display:none}
+#nyCtl{display:none;flex-direction:column;gap:6px}.ny #nyCtl,.ny #snowCtl{display:flex}.ny #xmas{display:none}
+#nyCtl .tg{white-space:nowrap;letter-spacing:.02em}#nyCtl .row2 .tg{padding:0 4px;justify-content:center;font-size:13px}#nyCtl .row2 .tg::before{display:none}#nyCtl input:disabled{opacity:.35}#nyCd{font-size:13.5px}
+.ny .title h1{color:rgba(255,236,206,.95);text-shadow:0 0 22px rgba(255,80,60,.6),0 0 44px rgba(255,180,70,.3)}.ny .title p{color:rgba(255,214,170,.72)}
+.ny #status{color:rgba(255,226,200,.85)}.ny #status b{color:#ffb26a}.ny #panel input[type=range]{accent-color:#ff7a5a}
+.ny .tg[aria-pressed=true]{border-color:rgba(255,120,90,.5);background:rgba(230,50,50,.13)}.ny .tg[aria-pressed=true]::before{background:#ffc46b;box-shadow:0 0 10px #ff5a3a}.ny .tg.plain::before{background:#ffc46b;box-shadow:0 0 10px rgba(255,90,60,.8)}
+.ny .seg button[aria-pressed=true]{background:rgba(230,50,50,.24);box-shadow:inset 0 0 0 1px rgba(255,150,100,.5)}
+#nyBig{position:fixed;left:0;right:0;top:15vh;z-index:11;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s;color:#fff0d0;text-shadow:0 0 26px rgba(255,90,60,.75),0 0 60px rgba(255,190,80,.4),0 2px 10px rgba(0,0,0,.6)}
+#nyBig.on{opacity:1}#nyBig b{display:block;font:300 clamp(64px,13vw,120px)/1.05 'Josefin Sans',system-ui,sans-serif}#nyBig.end{top:6vh}@media(max-width:700px){#nyBig.end{top:15.5vh}}#nyBig.end b{font:400 clamp(40px,7vw,72px)/1.15 'Ma Shan Zheng','Kaiti SC','STKaiti','KaiTi','Songti SC',serif;letter-spacing:.12em}#nyBig span{display:block;margin-top:4px;font:400 clamp(30px,5vw,46px)/1.15 'Great Vibes',cursive}
+#nyBig.pop b{animation:nyPop .9s cubic-bezier(.2,.9,.3,1)}@keyframes nyPop{from{transform:scale(1.45);opacity:.1}45%{opacity:1}to{transform:none}}.nycd #hint,.nycd #note{opacity:0!important}
+@media(prefers-reduced-motion:reduce){#nyBig.pop b{animation:none}}
 @media(pointer:coarse){#povAct kbd{display:none}}
 @media(max-width:700px){#gameBar{flex-wrap:wrap;max-width:240px;pointer-events:none}#gameBar button{pointer-events:auto}#gameBar #povB{padding:0 12px;font-size:13.5px;letter-spacing:0;gap:7px}#hint{top:120px}#povAct{left:auto;right:14px}body.pov #povAct{flex-direction:row}body.pov #status{left:18px;right:90px;text-align:left;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px)}}
 </style>
@@ -300,6 +310,7 @@ body.ow #povAct,.calm #povAct{display:none}
       <button id="wKite" type="button" aria-pressed="false" aria-label="Kite meadow">Kites</button>
       <button id="wMush" type="button" aria-pressed="false" aria-label="Mushroom land">Mushrooms</button>
       <button id="wCabin" type="button" aria-pressed="false" aria-label="Cabin lake">Cabin</button>
+      <button id="wNy" type="button" aria-pressed="false" aria-label="Chinese New Year’s Eve">New Year</button>
     </div>
     <label for="wind"><span>Wind <em id="windv">0.6</em></span><input id="wind" type="range" min="0" max="1.5" step="0.01" value="0.6"></label>
     <div id="wxCtl"><button id="rain" class="tg" type="button" aria-pressed="false">Rain shower</button></div>
@@ -307,6 +318,12 @@ body.ow #povAct,.calm #povAct{display:none}
       <button id="xmas" class="tg xm" type="button" aria-pressed="false">Christmas mode</button>
       <button id="snowOn" class="tg" type="button" aria-pressed="true">Snowfall</button>
       <label for="snowAmt"><span>Snow amount <em id="snowv">45%</em></span><input id="snowAmt" type="range" min="0.05" max="1" step="0.01" value="0.45"></label>
+    </div>
+    <div id="nyCtl">
+      <button id="nySky" class="tg" type="button" aria-pressed="true">Constant fireworks</button>
+      <label for="nyAmt"><span>How many <em id="nyAmtV">some</em></span><input id="nyAmt" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+      <div class="row2"><button id="nyOne" class="tg plain" type="button">Light one</button><button id="nyCrk" class="tg plain" type="button">Crackers</button></div>
+      <button id="nyCd" class="tg plain" type="button">Midnight countdown</button>
     </div>
     <button id="brB" class="tg plain" type="button">Breathe together</button>
     <button id="todB" class="tg" type="button" aria-pressed="false">Sky follows my day</button>
@@ -327,6 +344,7 @@ body.ow #povAct,.calm #povAct{display:none}
 <header class="title fadein"><h1 id="ttl">Dream Meadow</h1><p id="sub">a golden puppy in a field of light</p></header>
 <div id="seaPad" class="glass" role="group" aria-label="Swim"><button type="button" data-k="up" aria-label="Swim up">Up</button><button type="button" data-k="go" aria-label="Swim the way you are looking">Swim</button><button type="button" data-k="dn" aria-label="Dive down">Dive</button></div>
 <div id="veil" aria-hidden="true"></div>
+<div id="nyBig" role="status" aria-live="polite"><b></b><span></span></div>
 <div id="gameBar" class="fadein" role="group" aria-label="Journal and photo">
   <button type="button" id="bookB" class="glass" aria-label="Open the dream journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 6.4C10 4.8 7 4.4 3.5 4.8v13.4c3.500-.4 6.500 0 8.500 1.600 2-1.600 5-2 8.500-1.600V4.800C17 4.400 14 4.800 12 6.400Zm0 0v13.400"/></svg><span class="jt">Journal</span><span id="bookN"></span></button>
   <button type="button" id="owOpen" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.400-2.200 5-5 2.200 2.200-5Z"/></svg>Open world</button>
@@ -496,10 +514,12 @@ const seaVis = { value: 0 }, ONE = { value: 1 }, springVis = { value: 1 }, winte
 const kiteVis = { value: 0 }, mushVis = { value: 0 }, cabinVis = { value: 0 }, VISU = { mush: mushVis, cabin: cabinVis, spring: springVis, summer: summerVis, fall: fallVis, winter: winterVis, sea: seaVis, kite: kiteVis };
 let world = 'spring';
 const isWinter = () => world === 'winter';
+// Christmas and New Year's Eve are both winter: the same snow, with different things standing on it
+const NY = { on: false, want: false, k: 0 }, nyVis = { value: 0 }, campVis = { value: 0 }, NYFW = { value: V3() }, wKey = () => NY.on && !OW.on && world === 'winter' ? 'ny' : world;
 // obstacles per world: the camp in winter, rocks (and the pond, for anyone who does not swim) in summer, tree trunks in fall
 const SOBST = [], FOBST = [], NOOB = [];
 for (const [lx, r] of [[-1.98, 1.75], [0, 2.6], [1.98, 1.75]]) SOBST.push({ x: POND.x + lx * POND.c, z: POND.z + lx * POND.s, r, cr: r * 0.9, h: -1, pond: 1 });
-const OB = (w = world) => OW.on ? NOOB : KT.on ? SPC.sob : w === 'winter' ? OBST : w === 'fall' ? FOBST : w === 'summer' ? SOBST : NOOB;
+const OB = (w = world) => OW.on ? NOOB : KT.on ? SPC.sob : w === 'winter' ? (NY.on ? NYOB : OBST) : w === 'fall' ? FOBST : w === 'summer' ? SOBST : NOOB;
 const okSpot = (x, z, m = 1.2) => inside(x, z, m) && OB().every(o => o.pond || Math.hypot(x - o.x, z - o.z) > o.r + 0.5) && (world !== 'summer' || pondQ(x, z) > 1.12);
 // shaders tint and dim whatever is below the summer waterline inside the pond
 const UW_GLSL = `uniform float uWLv;
@@ -544,7 +564,7 @@ hTex.magFilter = hTex.minFilter = THREE.LinearFilter; hTex.needsUpdate = true;
 const U = {
   uTime: { value: 0 }, uScale: { value: 1 }, uIntro: { value: reduceMotion ? 1 : 0 }, uWind: { value: 0.6 }, uWindDir: { value: new THREE.Vector2(1, 0) },
   uFocus: { value: 15 }, uField: { value: fTex }, uFieldInfo: { value: new THREE.Vector4(FMIN, FSIZE, FN, 0) },
-  uLow: { value: 0 }, uFire: { value: new THREE.Vector4(FIRE.x, FIRE.z, 0, 1) }, uDent: { value: dentTex }, uHeight: { value: hTex }, uDay, uDayK
+  uLow: { value: 0 }, uFire: { value: new THREE.Vector4(FIRE.x, FIRE.z, 0, 1) }, uDent: { value: dentTex }, uHeight: { value: hTex }, uDay, uDayK, uFw: NYFW
 };
 const GLOWB = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 const FRAG = `
@@ -615,7 +635,7 @@ void main(){
 }`;
 const SNOW_VS = `
 uniform float uTime, uScale, uIntro, uFocus;
-uniform sampler2D uDent; uniform vec4 uFire;
+uniform sampler2D uDent; uniform vec4 uFire; uniform vec3 uFw;
 attribute vec3 aColor; attribute vec4 aMisc;
 varying vec3 vColor; varying float vAlpha;
 ${INTRO}
@@ -634,7 +654,7 @@ void main(){
   float sp = aMisc.z*pow(max(0.0, sin(uTime*(0.5+r*1.7) + r*80.0)), 14.0)*1.2;
   vAlpha = (aMisc.w*(1.0 - d*0.35) + sp*0.6)*dof*clamp(sz/1.6, 0.12, 1.0)*(0.2+0.8*e);
   gl_PointSize = clamp(sz, 1.0, aMisc.x > 0.2 ? 70.0 : 13.0);
-  vColor = aColor*(1.0 - d*0.4) + vec3(1.0,0.5,0.18)*glow*1.2;
+  vColor = aColor*(1.0 - d*0.4)*(1.0 + uFw*0.9) + vec3(1.0,0.5,0.18)*glow*1.2;
   gl_Position = projectionMatrix*mv;
 }`;
 const FIRE_VS = `
@@ -970,7 +990,7 @@ for (let i = 0; i < 700; i++) {
 const sunP = SUN.clone().multiplyScalar(120);
 const SUNB = new PB(128); SUNB.add(sunP.x, sunP.y, sunP.z, 0, 0, 0, 1, C('#ffd2a0'), 9, 0, 0.5);
 for (let i = 0; i < 80; i++) { const o = V3(gauss(), gauss() * 0.6, gauss()).multiplyScalar(4); SUNB.add(sunP.x + o.x, sunP.y + o.y, sunP.z + o.z, 0, 0, 0, 1, C('#ff9a6a'), rr(5, 10), 0, 0.02); }
-const TRAILC = C('#ffcf6b');
+const TRAILC = C('#ffcf6b'), TRAIL0 = SB.n;
 for (let tr = 0; tr < 3; tr++) {
   const a0 = rr(0, TAU), span = rr(2, 3.2), rad = rr(6, 11), h0 = rr(3.5, 6.5), n = 260;
   for (let i = 0; i < n; i++) {
@@ -1145,8 +1165,8 @@ for (let i = 0; i < Math.round(140 * Q + 30); i++) { // icicles under the rim
     }
   }
 }
-const winterMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.5 } }, winterVis);
-const propPts = WP.points(winterMat), auroraPts = AU.points(mat(PLANT_VS, { uMax: { value: 120 }, uAlpha: { value: 1 } }, winterVis));
+const winterMat = mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.5 } }, campVis);
+const propPts = WP.points(winterMat), auroraPts = AU.points(mat(PLANT_VS, { uMax: { value: 120 }, uAlpha: { value: 1 } }, campVis));
 let snowPts, firePts, fallPts, NSF;
 { // snow surface
   const nS = Math.round(70000 * Q), nG = Math.round(7000 * (isMobile ? 0.5 : 1)), n = nS + nG, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), misc = new Float32Array(n * 4); let k = 0;
@@ -1179,7 +1199,7 @@ let snowPts, firePts, fallPts, NSF;
   }
   const G = new THREE.BufferGeometry();
   G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('aMisc', new THREE.BufferAttribute(misc, 4));
-  firePts = new THREE.Points(G, mat(FIRE_VS, {}, winterVis)); firePts.frustumCulled = false; scene.add(firePts);
+  firePts = new THREE.Points(G, mat(FIRE_VS, {}, campVis)); firePts.frustumCulled = false; scene.add(firePts);
   firePts.position.set(FIRE.x, baseY(FIRE.x, FIRE.z), FIRE.z);
 }
 { // snowfall (GPU animated, amount = draw range)
@@ -1190,8 +1210,8 @@ let snowPts, firePts, fallPts, NSF;
   G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('aMisc', new THREE.BufferAttribute(misc, 4));
   fallPts = new THREE.Points(G, mat(SNOWFALL_VS, {}, winterVis)); fallPts.frustumCulled = false; scene.add(fallPts);
 }
-const WINTER_GROUP = [propPts, auroraPts, snowPts, firePts, fallPts];
-WINTER_GROUP.forEach(p => p.visible = false);
+const WINTER_GROUP = [snowPts, fallPts], CAMP_GROUP = [propPts, auroraPts, firePts];
+for (const p of [...WINTER_GROUP, ...CAMP_GROUP]) p.visible = false;
 // ───────────────────────── christmas mode (winter only): a decorated tree, presents, string lights, candy canes, a santa hat
 const xmasVis = { value: 0 }, knitVis = { value: 0 };
 let xmasOn = false, xmasK = 0;
@@ -1386,8 +1406,283 @@ for (let i = 0; i < NFF; i++) {
   for (let k = 0; k < TR; k++) FF.pos.set([x, y, z], (i * TR + k) * 3);
 }
 const XFFC = [C('#ff5a5a'), C('#5aff8a'), C('#ffd36a'), C('#fff2d0'), C('#ffd36a')];
-function paintFireflies(w) { for (let i = 0; i < NFF; i++) { const c = w === 2 ? XFFC[i % XFFC.length] : ffCol[i][w === 1 ? 1 : w === 3 ? 2 : w === 4 ? 3 : 0]; for (let k = 0; k < TR; k++) FF.col.set([c.r, c.g, c.b], (i * TR + k) * 3); } FF.G.attributes.aColor.needsUpdate = true; }
+function paintFireflies(w) { for (let i = 0; i < NFF; i++) { const c = w === 5 ? [NYC.gold[0], NYC.red[2], NYC.gold[1], NYC.gold[2]][i % 4] : w === 2 ? XFFC[i % XFFC.length] : ffCol[i][w === 1 ? 1 : w === 3 ? 2 : w === 4 ? 3 : 0]; for (let k = 0; k < TR; k++) FF.col.set([c.r, c.g, c.b], (i * TR + k) * 3); } FF.G.attributes.aColor.needsUpdate = true; }
 paintFireflies(0);
+
+// ───────────────────────── Chinese New Year's Eve: a courtyard home under the snow, a family making dumplings, and a sky for fireworks
+// r = to the right, f = toward the start view; the house stands at the back, so the first look takes in everything
+const NYBARK = [C('#7a6470'), C('#8a7480'), C('#6a5662')], NYBLO = [C('#ff6a92'), C('#ff8aac'), C('#ffb0c8'), C('#ff5078')];
+const NYA = Math.atan2(11.5, 13.5), nyP = (r, f) => rotXZ(r, f, NYA), NYF = -4.8, NYPB = new PB(1 << 16), NYOB = [], NYT = { y: 0, top: 1.3, R: 1.5, tray: [] };
+const NYGL = {"临":"AAAAAA4QAADhwAAOPAAA44AADDjgAMf/AAx/8DDP/gPdwAA92QADnx4AOcHwA5gPADOAcAM4P/gDj//gOc4fBxDh8HEOHg4Y4eDhjh4cCfvDwP/8OA8PhgBAcMAEAAgAAAA=","乐":"AAIAAABwAAAPAAAD4AAA8AAACAAAAIQAAAhgAACHAAAIcAABhzgAGP/AAf8YADxgAAMGAAAAYAAAhgAAGGeAA4Y+AHBh8A8GDwBwYGAADgAAG+AAAP4AAAfgAAA8AAABgAA=","乾":"AAAAADgMAAOA4AA4HgAD+cAB/xwAP4HAADA4AAPz+AD//4A4PgADO8AAPzwAAYeeAB/34AH3TgALAMAAO4wAB/nAI/gcAvMBgCwwHAcDAeHwMA//AwB/4DAD/AMAAAAAAAA=","五":"AAAAAAAAAAAAAAAAfwAA//AAD/8AAHAAAAGAAAAYAAADgAAAOAAAA/4AAP/wAB8PAABw8AAHDwAAYeAADh4AAMPAABw8AAP//+D///5/////8AAPcAAAAAAAAAAAAAAAAAA=","人":"AAAAAAAAAAAAAAAAAAAAAAAAAMAAAB4AAAPAAAA8AAAHgAAAcAAADwAAAPgAAB3gAAOPAAB4eAAHA+AA4B8AHAD8AYAH8DAAP8YAAP+AAAfgAAAQAAAAAAAAAAAAAAAAAAA=","坤":"AADgAAAOAAEA8AAYDgADgPAAOH/wA+znwH+OPB+I+8D4/7wDj+PAOc58A7z/gD7/+APG/wA4TvAHgOQB4A4APADgA4AOADAA4AAADgAAAOAAAAwAAADAAAAMAAAAwAAADAA=","增":"AAAGAAAAcAADjwAAPeADAbwAOB/wA4//wDzG3APvb8D+/7gPhPOAeGf4A4f/ADh4YAPgAAA+H8AHw44B+DDgPwP+A8A/4BgDzgAAMOAAAw4AAD/gAAP+AAA54AABHAAAAMA=","天":"AAGAAAD8AAH/wAAf+AAACAAAAMAAAAwAAADAAAAeeAAD/8AB//wAf8AABxwAAAHAAAA+AAAD8AAAfwAABzgAAPPAAA4+AAHB8AA4D8AHAP4A4AfwPAA/xwAB/gAAD+AAADA=","寿":"AAIAAAAwAAAHAAAAf4AAf/gAB+AAAA5AAAH/AAA/8AADwAAAHAAAAf/4Af//gH+AGAMwYAAHB4AA5/wAD+4AAcBgADjGAAceYADA5gAIAmAAAAYAAADgAAB+AAADwAAAGAA=","岁":"AAQAAADgAAAOAAAA4AABjhgAGOHAAY/8ABv/wAP+PAA8AcADBggAIOAAAA4AAAHeAAA74AAHHgAAwcAAGDwAAT+AAAHwAAAPAAAB+AAAHwAAA4AAAGAAAAwAAAGAAAAgAAA=","年":"AGAAAAYAAADh4AAP/wAB3gAAODAAAwMAAGAwAAjHwAAP/gAA/4AADHAAAMcAAAxwGAD//+D//34/xwADgHAAAAcAAABwAAAHAAAAcAAABwAAAHAAAAcAAABgAAAGAAAAIAA=","快":"AAAAAAAQAAADgABgOAAHA4AAYD+ABg/8AGH7wCfjvAZuO4D2BzgOYHOA5g//7mf//MbngABgfAAGD8AAYO4ADgzwAOHHgA4YfADjg+AOMB+A5gD+DsAH8OgAPgwAAIAAAAA=","新":"AMAAAAYAAABwDgAP4eABxjwAAGcAAA7AABnQAACYwAAD/PwB///B/g/8PCDuAQPM4AD+zgA/DOACcc4AB9zgBH+OAMdwwAx3DADOYMAA7AwADoDAAEAMAAAAwAAACAAAAIA=","春":"AAgAAAHAAAAcAAA//4AP/fAA4YAAAD8AAB/wAAH4AAAHYAAAf+AAP34AA+OAABwcAAH/wAA//wAHwfgA5B/gHHmfgweY/mBhh/AEGBgAyYAAD5gAAPuAAAx4AABDgAAAMAA=","月":"AAP4AADB4AAAHgAAgcAADBwAAMHAAAwcAAD9wAAP/AAA+cAAHBwAAcHAABwcAAH/wAAf/AAD+cAAOBwAAwHAADAcAAYBwADgHAAcAcADgDwAIAPAAAH8AAAHwAAAPAAAA4A=","满":"AAAYAAABwAAAPAAwQ4ADxjgAHH/8AJ//wAHjgAACMAAANgA4AmADwD/gPA++AcAjgAAD+AAI//gBOz/AMyc+BjdzwGN//Aw9n8PDEHw8EAPBwYB4HBg/gACB8AAADwAAAMA=","福":"AQA8ADwf4AHj/gAeHAAA4AAAAB/wAGf/gD5g8A/mDgPMYcAxx/wAGD/gA+OAAH8QAAfz/8D4/j4PmGDxuYeOM4n85ji/DkOI8eA4zh4DjPHgMP+8Awf/wAAA+AAADwAAAGA=","羊":"AAAgAACHAAB44AADnAAAMQAAAH8AAH/wAB/wAACHAAAAfAAAH+AAA/wAAAcAAABgAAAP/gAf//AP/w8A8PAAAA8AAADwAAAPAAAA8AAADgAAAGAAAAYAAABgAAAEAAAAQAA=","门":"AcAAAB4AAADz/AAPf/AAYAeAAAB4BAAHAGAAcAYABwBgAHAEAAcAwABwDAAHAMAAeAwAB4DAAHgMAAeAwAB4DAAHgcAAeBwAB4HAAHgcAAeAgA/4AAB/AAAD8AAADgAAAMA="};
+const nyBits = ch => { const b = atob(NYGL[ch]), o = []; for (let i = 0; i < 784; i++) if (b.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1) o.push([(i % 28) / 27 - 0.5, 0.5 - Math.floor(i / 28) / 27]); return o; };
+const nyHas = (ch, u, v) => { if (Math.abs(u) > 0.5 || Math.abs(v) > 0.5) return false; const i = Math.round((0.5 - v) * 27) * 28 + Math.round((u + 0.5) * 27); return !!(atob(NYGL[ch]).charCodeAt(i >> 3) >> (7 - (i & 7)) & 1); };
+const NYDIG = { 2: ['01110', '10001', '00001', '00110', '01000', '10000', '11111'], 0: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'], 7: ['11111', '00001', '00010', '00100', '00100', '01000', '01000'] };
+const ny2027 = (() => { const o = []; [2, 0, 2, 7].forEach((d, k) => NYDIG[d].forEach((row, j) => { for (let i = 0; i < 5; i++) if (row[i] === '1') o.push([(k * 6.2 + i - 11.3) / 7, (3 - j) / 7]); })); return o; })(); // one digit is one unit tall
+const NYC = { red: [C('#ff2a3a'), C('#f01c30'), C('#ff4a50')], gold: [C('#ffd36a'), C('#ffbf3a'), C('#fff0b0')], wood: [C('#b8503a'), C('#a04030')], brick: [C('#7c86a8'), C('#6a7496'), C('#8e98ba')], tile: [C('#5c6a9a'), C('#4e5c8a'), C('#6c7aac')], snow: [C('#dfe9ff'), C('#c4d6ff'), C('#f4f8ff')], skin: [C('#ffc49a'), C('#ffb88c'), C('#ffd0aa')], dough: [C('#fff0d8'), C('#fff8ea'), C('#ffe6c4')], green: [C('#3ad07a'), C('#2aa85a'), C('#7ae89a')], bam: [C('#e8c078'), C('#d8a860'), C('#f4d898')] };
+const nyAdd = (x, y, z, c, s, a, fl = 0, rx = x, ry = y - 1, rz = z, H = 1) => NYPB.add(x, y, z, rx, ry, rz, H, c, s, fl, a);
+// a red silk lantern: ribs, a warm heart, gold caps and a tassel that sways
+function nyLantern(x, y, z, R, q = 1) {
+  const n = Math.round(300 * XQ * q), top = y + R * 1.5, hang = (px, py, pz, c, s, a) => NYPB.add(px, py, pz, x, top, z, 1, c, s, 0.05 * clamp((top - py) / (R * 3), 0, 1), a);
+  for (let i = 0; i < n; i++) { const rib = rnd() < 0.62, th = rib ? Math.floor(rnd() * 14) / 14 * TAU : rnd() * TAU, ph = Math.acos(rr(-0.9, 0.9)), q2 = Math.sin(ph); hang(x + Math.cos(th) * q2 * R, y + Math.cos(ph) * R * 0.8, z + Math.sin(th) * q2 * R, rib ? pick(NYC.red) : C('#ff5a30'), 0.034, rib ? 0.5 : 0.24); }
+  for (let i = 0; i < 5; i++) hang(x + gauss() * R * 0.12, y + gauss() * R * 0.12, z + gauss() * R * 0.12, C(i ? '#ff4a20' : '#ffc060'), i ? R * 2.1 : R * 1.1, i ? 0.07 : 0.2);
+  for (const sy of [1, -1]) for (let i = 0; i < 34 * XQ * q + 6; i++) { const th = rnd() * TAU; hang(x + Math.cos(th) * R * 0.44, y + sy * R * (0.74 + rnd() * 0.12), z + Math.sin(th) * R * 0.44, pick(NYC.gold), 0.03, 0.62); }
+  for (let i = 0; i < 46 * XQ * q + 8; i++) { const t = rnd(); hang(x + gauss() * 0.02 * (1 + t * 2), y - R * (0.86 + t * 1.15), z + gauss() * 0.02 * (1 + t * 2), t < 0.16 ? NYC.gold[1] : pick(NYC.red), 0.026, 0.6); }
+  for (let i = 0; i < 8; i++) hang(x, y + R * (0.86 + i / 8 * 0.64), z, NYC.gold[1], 0.022, 0.5);
+}
+function nyStrand(A, B, sag, n, R) { const L = A.distanceTo(B); for (let i = 0; i < L * 20 * XQ; i++) { const t = rnd(), s = sag * 4 * t * (1 - t); nyAdd(lerp(A.x, B.x, t), lerp(A.y, B.y, t) - s, lerp(A.z, B.z, t), NYC.gold[1], 0.02, 0.3); } for (let k = 1; k <= n; k++) { const t = k / (n + 1), s = sag * 4 * t * (1 - t); nyLantern(lerp(A.x, B.x, t), lerp(A.y, B.y, t) - s - R * 1.5, lerp(A.z, B.z, t), R, 0.5); } }
+{
+  const s0 = seed; seed = 20270206;
+  // ── the house
+  let hy = -9; for (let r = -4.6; r <= 4.6; r += 1.15) { const [x, z] = nyP(r, NYF + 0.4); hy = Math.max(hy, groundY(x, z) + 0.05); }
+  const h = (r, y, f, c, s, a, fl) => { const [x, z] = nyP(r, f); nyAdd(x, hy + y, z, c, s, a, fl); }, N = n => Math.round(n * XQ), W = NYF;
+  NYT.hy = hy;
+  const warm = (c, r, y) => { const k = Math.exp(-((Math.abs(r) - 1.0) ** 2 + (y - 3.6) ** 2) * 0.35) + 0.6 * Math.exp(-((Math.abs(r) - 3.05) ** 2 + (y - 2.4) ** 2) * 0.5); return c.clone().lerp(C('#ffa860'), clamp(k, 0, 0.8)); };
+  for (let i = 0; i < N(900); i++) { const r = rr(-4.9, 4.9), top = rnd() < 0.4; h(r, top ? 0.26 : rr(-0.5, 0.26), top ? W + rr(0, 0.75) : W + 0.75, pick(NYC.brick), 0.036, 0.3); } // stone step
+  for (let k = 0; k < 2; k++) for (let i = 0; i < N(150); i++) { const e = rnd() < 0.5; h(rr(-1.5, 1.5), e ? 0.17 - k * 0.12 : rr(-0.1, 0.17 - k * 0.12), W + 0.75 + (k + 1) * 0.28 - (e ? rnd() * 0.28 : 0), pick(NYC.brick), 0.034, 0.34); }
+  const win = (r, y) => Math.abs(Math.abs(r) - 3.05) < 0.92 && y > 1.4 && y < 3.55;
+  for (let i = 0; i < N(5400); i++) { // grey bricks: the mortar lines catch the light
+    let r = rr(-4.6, 4.6), y = rr(0.28, 4.95); const m = rnd(); if (m < 0.55) y = Math.round(y / 0.25) * 0.25; else if (m < 0.8) { const row = Math.floor(y / 0.25); r = (Math.round(r / 0.6 + (row % 2) * 0.5) - (row % 2) * 0.5) * 0.6; }
+    if ((Math.abs(r) < 1.22 && y < 4.3) || win(r, y) || y < 0.28 || Math.abs(r) > 4.62) continue; h(r, y, W + rnd() * 0.02, warm(pick(NYC.brick), r, y), 0.034, m < 0.8 ? 0.42 : 0.2);
+  }
+  for (const sd of [1, -1]) for (let i = 0; i < N(620); i++) { const f = -rnd() * 2.9, y = rr(0.2, 4.9); h(sd * 4.6, y, W + f, pick(NYC.brick), 0.034, 0.2); }
+  for (const px of [1.38, -1.38, 4.5, -4.5]) for (let i = 0; i < N(330); i++) { const a = rnd() * Math.PI, y = rr(0.28, 4.8); h(px + Math.cos(a) * 0.13, y, W + 0.16 + Math.sin(a) * 0.13, y < 0.45 || y > 4.66 ? pick(NYC.gold) : pick(NYC.red), 0.034, 0.34); } // red pillars
+  for (let i = 0; i < N(800); i++) { const r = rr(-4.9, 4.9), y = rr(4.62, 4.86), g = Math.floor((r + 9) / 0.6) % 2; h(r, y, W + 0.22, rnd() < 0.16 ? pick(NYC.gold) : g ? C('#2a9a8a') : pick(NYC.red), 0.034, 0.36); } // painted beam
+  // the double doors: studs, ring handles, and 福 hung upside down because "upside down" sounds like "has arrived"
+  for (let i = 0; i < N(1500); i++) { let r = rr(-1.2, 1.2), y = rr(0.3, 4.15); const m = rnd(); if (m < 0.34) r = pick([-1.2, -0.03, 0.03, 1.2]); else if (m < 0.46) y = pick([0.3, 4.15]); const d = Math.abs(Math.abs(r) - 0.6) + Math.abs(y - 2.95); if (d < 0.5) continue; h(r, y, W + 0.05, m < 0.46 ? NYC.red[2] : C('#c01828'), 0.034, m < 0.46 ? 0.42 : 0.2); }
+  for (const sd of [1, -1]) for (let a = 0; a < 4; a++) for (let b = 0; b < 8; b++) { const r = sd * (0.21 + a * 0.26), y = 0.62 + b * 0.47; if (Math.abs(r - sd * 0.6) + Math.abs(y - 2.95) < 0.6) continue; for (let i = 0; i < 4; i++) h(r + gauss() * 0.018, y + gauss() * 0.018, W + 0.09, pick(NYC.gold), 0.036, 0.6); }
+  for (const sd of [1, -1]) { for (let i = 0; i < N(70); i++) { const a = rnd() * TAU; h(sd * 0.24 + Math.cos(a) * 0.1, 1.98 + Math.sin(a) * 0.12, W + 0.13, pick(NYC.gold), 0.03, 0.7); }
+    for (let i = 0; i < N(520); i++) { const u = rr(-0.48, 0.48), v = rr(-0.48, 0.48); if (Math.abs(u) + Math.abs(v) > 0.48 || nyHas('福', -u / 0.56, -v / 0.56)) continue; const e = Math.abs(u) + Math.abs(v) > 0.44; h(sd * 0.6 + u, 2.95 + v, W + 0.1, e ? NYC.gold[0] : pick(NYC.red), 0.03, e ? 0.6 : 0.4); }
+    for (const [u, v] of nyBits('福')) if (rnd() < (isMobile ? 0.55 : 0.9)) h(sd * 0.6 - u * 0.56, 2.95 - v * 0.56, W + 0.11, pick(NYC.gold), 0.026, 0.8); }
+  // couplets: the first line hangs on the right, the second on the left, four characters across the top
+  const strip = (r, y, w, hh, chars, vert, s) => { const at = k => vert ? [0, (chars.length / 2 - k - 0.5) * s * 1.06] : [(chars.length / 2 - k - 0.5) * s * 1.12, 0];
+    for (let i = 0; i < N(w * hh * 420); i++) { const u = rr(-w / 2, w / 2), v = rr(-hh / 2, hh / 2); let on = false; for (let k = 0; k < chars.length && !on; k++) { const [a, b] = at(k); on = nyHas(chars[k], (u - a) / s, (v - b) / s); } if (on) continue; const e = Math.abs(u) > w / 2 - 0.03 || Math.abs(v) > hh / 2 - 0.03; h(r + u, y + v, W + 0.12, e ? NYC.gold[1] : pick(NYC.red), 0.032, e ? 0.5 : 0.36); }
+    [...chars].forEach((c, k) => { const [a, b] = at(k); for (const [u, v] of nyBits(c)) if (rnd() < (isMobile ? 0.55 : 0.85)) h(r + a + u * s, y + b + v * s, W + 0.13, pick(NYC.gold), 0.026, 0.85); }); };
+  strip(1.82, 2.3, 0.62, 3.9, '天增岁月人增寿', true, 0.51); strip(-1.82, 2.3, 0.62, 3.9, '春满乾坤福满门', true, 0.51); strip(0, 4.42, 2.5, 0.42, '五福临门', false, 0.42);
+  // lit windows with lattice and a round red paper-cut
+  for (const sd of [1, -1]) { const cx = sd * 3.05, cy = 2.47;
+    for (let i = 0; i < N(150); i++) h(cx + rr(-0.85, 0.85), cy + rr(-1.0, 1.0), W - 0.05, C(rnd() < 0.5 ? '#ffb45a' : '#ff9a40'), 0.34, 0.05);
+    for (let i = 0; i < N(1100); i++) { let u = rr(-0.9, 0.9), v = rr(-1.07, 1.07); const m = rnd(); if (m < 0.25) { if (rnd() < 0.5) u = 0.9 * Math.sign(u); else v = 1.07 * Math.sign(v); } else if (m < 0.65) u = Math.round(u / 0.3) * 0.3; else v = Math.round(v / 0.305) * 0.305; if (m >= 0.25 && Math.hypot(u, v) < 0.5) continue; h(cx + u, cy + v, W + 0.03, m < 0.25 ? pick(NYC.red) : C('#d86a3a'), 0.03, m < 0.25 ? 0.45 : 0.3); }
+    for (let i = 0; i < N(620); i++) { const a = rnd() * TAU, q = Math.sqrt(rnd()) * 0.48, pet = 0.5 + 0.5 * Math.cos(a * 8), keep = q > 0.43 || (q > 0.17 && q < 0.2 + 0.2 * pet && q > 0.14 + 0.13 * (1 - pet)) || q < 0.09 || (q > 0.36 && Math.cos(a * 24) > 0.2); if (keep) h(cx + Math.cos(a) * q, cy + Math.sin(a) * q, W + 0.05, pick(NYC.red), 0.03, 0.62); } }
+  // strings of corn and chillies drying under the eaves
+  for (const sd of [1, -1]) { for (let i = 0; i < N(260); i++) { const k = Math.floor(rnd() * 7), t = rnd(); h(sd * 4.2 + gauss() * 0.045 + (k % 2 ? 0.07 : -0.07), 4.2 - k * 0.2 - t * 0.24, W + 0.2 + gauss() * 0.04, C(rnd() < 0.7 ? '#ffc93a' : '#ffe48a'), 0.032, 0.5, 0.01); } for (let i = 0; i < N(200); i++) { const k = Math.floor(rnd() * 12), t = rnd(); h(sd * 2.1 + (k % 2 ? 1 : -1) * t * 0.11, 4.2 - k * 0.11 - t * 0.12, W + 0.24, pick(NYC.red), 0.026, 0.55, 0.01); } }
+  // the curved tile roof, with snow lying on it, lights along the eave and curled ridge ends
+  const RL = 5.15, roof = (r, s) => [4.86 + 2.3 * (0.42 * s + 0.58 * s * s) + 0.62 * Math.pow(Math.abs(r) / RL, 5) * (1 - s), W + 0.98 - s * 2.55];
+  for (let i = 0; i < N(7600); i++) { const s = rnd(), tube = rnd() < 0.68; let r = rr(-RL, RL); if (tube) r = Math.round(r / 0.27) * 0.27 + gauss() * 0.03; if (Math.abs(r) > RL - 0.02) continue; const [y, f] = roof(r, s), sn = vnoise(r * 1.1 + 20, s * 4 + 7) + 0.25 * s > 0.52; h(r, y + (sn ? 0.07 : tube ? 0.05 : 0), f, sn ? pick(NYC.snow) : pick(NYC.tile), 0.036, sn ? 0.42 : tube ? 0.5 : 0.22); }
+  for (let i = 0; i < N(900); i++) { const s = rnd(), r = rr(-RL, RL), [y] = roof(r, s); h(r, y, W - 1.57 - (1 - s) * 1.7, pick(NYC.tile), 0.034, 0.16); }
+  for (let r = -RL + 0.14; r < RL; r += 0.27) { const [y, f] = roof(r, 0); for (let i = 0; i < 7; i++) { const a = rnd() * TAU; h(r + Math.cos(a) * 0.07, y - 0.02 + Math.sin(a) * 0.07, f, rnd() < 0.3 ? NYC.gold[1] : pick(NYC.tile), 0.03, 0.5); } }
+  { let k = 0; for (let r = -RL + 0.1; r < RL; r += isMobile ? 0.36 : 0.27, k++) { const [y, f] = roof(r, 0), [x, z] = nyP(r, f + 0.04); nyAdd(x, hy + y - 0.16, z, k % 3 ? pick(NYC.gold) : NYC.red[2], 0.085, 1.95); } }
+  for (let i = 0; i < N(1100); i++) { const r = rr(-RL, RL), lift = 0.42 * Math.pow(Math.abs(r) / RL, 6); h(r, 7.16 + lift + rnd() * 0.26, W - 1.57 + gauss() * 0.05, rnd() < 0.35 ? pick(NYC.snow) : pick(NYC.tile), 0.036, 0.4); }
+  for (const sd of [1, -1]) for (let i = 0; i < N(190); i++) { const t = rnd(), a = t * 4.4; h(sd * (RL + 0.1 - Math.cos(a) * 0.26 * (1 - t * 0.62)), 7.72 + Math.sin(a) * 0.3 * (1 - t * 0.6) + t * 0.1, W - 1.57 + gauss() * 0.03, t > 0.85 ? NYC.gold[0] : pick(NYC.tile), 0.036, 0.5); }
+  for (const sd of [1, -1]) for (let i = 0; i < N(260); i++) { const f = rr(-1, 1), y = 4.9 + rnd() * 2.25 * (1 - Math.abs(f)); h(sd * 4.62, y, W - 1.57 + f * 1.55, pick(NYC.brick), 0.034, 0.2); }
+  // big door lanterns, and a pair at the ends
+  for (const [r, R] of [[1.12, 0.46], [-1.12, 0.46], [4.1, 0.38], [-4.1, 0.38]]) { const [x, z] = nyP(r, W + 0.92); nyLantern(x, hy + 4.42 - R * 0.7, z, R, 1.25); }
+  // a swept stone path from the door, and the paved circle under the family table
+  for (let i = 0; i < N(900); i++) { const t = rnd(), f = lerp(W + 1.3, -1.9, t); let r = rr(-0.85, 0.85); if (rnd() < 0.3) r = 0.85 * Math.sign(r); const [x, z] = nyP(r, f); nyAdd(x, baseY(x, z) + 0.06, z, pick(NYC.brick), 0.036, Math.sin(f * 11) > 0.72 || Math.abs(r) > 0.84 ? 0.4 : 0.13); }
+  NYT.y = baseY(0, 0) + 0.05; const T0 = NYT.y;
+  for (let i = 0; i < N(1900); i++) { let q = 1.85 * Math.sqrt(rnd()), a = rnd() * TAU; const m = rnd(); if (m < 0.35) q = pick([0.62, 1.22, 1.85]); else if (m < 0.6) { const ring = q < 0.62 ? 6 : q < 1.22 ? 11 : 17; a = Math.round(a / TAU * ring) / ring * TAU; } const x = Math.cos(a) * q, z = Math.sin(a) * q; nyAdd(x, baseY(x, z) + 0.03, z, warmPave(q), 0.036, m < 0.6 ? 0.34 : 0.14); }
+  for (let i = 0; i < N(1500); i++) { const [lx, lz] = [rr(-1.45, 1.45), rr(-1.8, 1.8)], [x, z] = tentWorld(lx, lz); nyAdd(x, groundY(x, z) + snowD(x, z) * rnd() + 0.02, z, pick(SNOWC), 0.034, 0.2); } // plain snow where the winter tent stands on other days
+
+  // ── plum trees: bare dark boughs, snow along the top, and the first blossom of the year
+  const plum = (r, f, H, lean, sd) => { const s1 = seed; seed = sd; const [bx, bz] = nyP(r, f), by = baseY(bx, bz), tips = [], V = (x, y, z) => new THREE.Vector3(x, y, z), put = (p, c, s, a) => NYPB.add(p.x, p.y, p.z, bx, by, bz, H, c, s, 0.05 * Math.pow(clamp((p.y - by) / H, 0, 1.2), 2), a);
+    const grow = (p, d, L, R, lv) => { const q = p.clone(), dir = d.clone(), n = 5; for (let k = 0; k < n; k++) { const q0 = q.clone(); dir.x += gauss() * 0.24; dir.y += gauss() * 0.16 + (lv ? 0.05 : 0); dir.z += gauss() * 0.24; dir.normalize(); q.addScaledVector(dir, L / n); const [u, v] = basis(dir), rr0 = R * (1 - 0.5 * k / n);
+        for (let i = 0; i < L / n * (lv ? 110 : 240) * XQ + 2; i++) { const t = rnd(), a = rnd() * TAU, e = q0.clone().lerp(q, t).addScaledVector(u, Math.cos(a) * rr0).addScaledVector(v, Math.sin(a) * rr0), sn = Math.cos(a) * u.y + Math.sin(a) * v.y > 0.45 && rnd() < 0.75; put(e, sn ? pick(NYC.snow) : pick(NYBARK), 0.03, sn ? 0.42 : 0.36); }
+        if (lv < 3 && k >= (lv ? 1 : 2)) { const m = lv ? 1 : 2; for (let j = 0; j < m; j++) { const a = rnd() * TAU, nd = dir.clone().multiplyScalar(0.55).add(V(Math.cos(a), rr(0.05, 0.55), Math.sin(a)).multiplyScalar(0.85)).normalize(); grow(q.clone(), nd, L * rr(0.5, 0.66), rr0 * 0.55, lv + 1); } }
+        if (lv > 0) for (let j = 0; j < 2; j++) if (rnd() < 0.62) tips.push([q0.clone().lerp(q, rnd()).addScaledVector(u, gauss() * 0.05), lv]); } tips.push([q.clone(), 4]); };
+    grow(V(bx, by - 0.1, bz), V(lean * Math.cos(NYA), 1, -lean * Math.sin(NYA)).normalize(), H * 0.62, 0.2, 0);
+    const nb = Math.min(tips.length, isMobile ? 130 : 250); for (let i = tips.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [tips[i], tips[j]] = [tips[j], tips[i]]; }
+    for (let b = 0; b < nb; b++) { const p = tips[b][0], [nx, ny, nz] = randDir(), [u, v] = basis(V(nx, ny, nz)), R = rr(0.07, 0.11), c = pick(NYBLO); for (let k = 0; k < 5; k++) for (let j = 0; j < (isMobile ? 2 : 3); j++) { const a = k / 5 * TAU + gauss() * 0.16, q = R * (0.45 + 0.6 * rnd()); put(p.clone().addScaledVector(u, Math.cos(a) * q).addScaledVector(v, Math.sin(a) * q), c, 0.036, 0.55); } put(p, NYC.gold[0], 0.03, 0.8); }
+    for (let b = nb; b < Math.min(tips.length, nb + 9); b++) { const p = tips[b][0]; for (let i = 0; i < 26; i++) { const t = rnd(); put(p.clone().add(V(gauss() * 0.015 + (t < 0.35 ? Math.sin(t * 36) * 0.05 : 0), -t * 0.42, gauss() * 0.015)), t > 0.35 && t < 0.42 ? NYC.gold[0] : pick(NYC.red), 0.028, 0.66); } } // red knots for luck
+    let top = tips[0][0]; for (const [p] of tips) if (p.y > top.y) top = p; seed = s1; return { x: bx, y: by, z: bz, H, top: top.clone(), tips: tips.map(t => t[0]) }; };
+  const P1 = plum(6.2, -3.0, 5.4, -0.16, 77101), P2 = plum(-7.0, -2.5, 4.3, 0.2, 77102); NYT.plum = [P1, P2];
+  const eave = r => { const [y, f] = roof(r, 0), [x, z] = nyP(r, f); return V3(x, hy + y - 0.1, z); }, hook = P => { let b = null, bd = 1e9; for (const t of P.tips) { const d = Math.abs(t.y - (P.y + P.H * 0.78)) + 0.3 * Math.hypot(t.x - P.x, t.z - P.z); if (d < bd) { bd = d; b = t; } } return b; };
+  nyStrand(eave(4.9), hook(P1), 0.35, 1, 0.2); nyStrand(eave(-4.9), hook(P2), 0.35, 1, 0.2);
+  for (const P of [P1, P2]) { const L = P.tips.filter(t => t.y > P.y + P.H * 0.42 && t.y < P.y + P.H * 0.75); for (let k = 0; k < 4 && L.length; k++) { const t = L.splice(rnd() * L.length | 0, 1)[0]; nyLantern(t.x, t.y - 0.34, t.z, 0.17, 0.45); } }
+
+  // ── two kumquat trees by the door, hung with red envelopes
+  NYT.kum = [2.95, -2.95].map(r => { const [x, z] = nyP(r, W + 1.35), y = Math.max(baseY(x, z), hy - 0.3);
+    for (let i = 0; i < N(420); i++) { const t = rnd(), a = rnd() * TAU, R = 0.3 + 0.12 * Math.sin(t * 2.6), ln = Math.abs(Math.sin(a * 3 + t * 9)) < 0.3; nyAdd(x + Math.cos(a) * R, y + t * 0.55, z + Math.sin(a) * R, t > 0.94 ? C('#9ac8ff') : ln ? C('#3a70ff') : C('#dfeaff'), 0.03, t > 0.94 ? 0.6 : ln ? 0.5 : 0.26); }
+    for (let i = 0; i < N(900); i++) { const [a, b, c] = randDir(), q = 0.58 * (0.8 + 0.2 * rnd()); nyAdd(x + a * q, y + 1.28 + b * q * 1.12, z + c * q, pick(NYC.green), 0.04, 0.26); }
+    for (let k = 0; k < (isMobile ? 26 : 42); k++) { const [a, b, c] = randDir(), q = 0.6, fx = x + a * q, fy = y + 1.28 + b * q * 1.1, fz = z + c * q; for (let i = 0; i < (isMobile ? 7 : 12); i++) { const [u, v, w] = randDir(); nyAdd(fx + u * 0.055, fy + v * 0.055, fz + w * 0.055, C(rnd() < 0.3 ? '#ffd070' : '#ff9a28'), 0.03, 0.6); } }
+    for (let k = 0; k < 9; k++) { const a = NYA + Math.PI / 2 - rr(-1.5, 1.5), b = rr(-0.5, 0.6), q = 0.66, ex = x + Math.cos(a) * q * Math.sqrt(1 - b * b * 0.8), ey = y + 1.28 + b * 0.7, ez = z + Math.sin(a) * q * Math.sqrt(1 - b * b * 0.8); for (let i = 0; i < 24; i++) { const u = rr(-0.055, 0.055), v = rr(-0.1, 0.1), g = Math.hypot(u, v) < 0.03; nyAdd(ex - Math.sin(a) * u, ey + v, ez + Math.cos(a) * u, g ? NYC.gold[0] : pick(NYC.red), 0.028, 0.66); } }
+    return { x, y, z }; });
+
+  // ── 2027 is the year of the goat: a paper goat lantern on a little red cart, the year stitched on its blanket
+  { const [gx, gz] = nyP(4.2, 0.1), gy = baseY(gx, gz) + 0.05, ga = NYA - 1.05, k = 1.25, G = (x, y, z, c, s, a) => { const [u, v] = rotXZ(x * k, z * k, ga); nyAdd(gx + u, gy + y * k, gz + v, c, s, a); }, WH = [C('#fff4dc'), C('#ffe8c0'), C('#fffaf0')]; NYT.goat = { x: gx, y: gy, z: gz, a: ga, k };
+    const blob = (cx, cy, cz, rx, ry, rz, n, c, al, rib) => { for (let i = 0; i < N(n); i++) { let [a, b, d] = randDir(); if (rib && rnd() < 0.55) { const q = Math.round(d * 5) / 5, m = Math.sqrt(Math.max(0, 1 - q * q)) / Math.max(1e-3, Math.hypot(a, b)); a *= m; b *= m; d = q; } if (rib && Math.abs(d * rz) < 0.35 && b > -0.3) continue; G(cx + a * rx, cy + b * ry, cz + d * rz, pick(c), 0.032, al); } };
+    blob(0, 0.86, 0, 0.27, 0.27, 0.44, 900, WH, 0.34, true); for (let i = 0; i < 6; i++) G(gauss() * 0.05, 0.86, gauss() * 0.16, C('#ffb050'), 0.62, 0.07);
+    for (let i = 0; i < N(200); i++) { const t = rnd(), a = rnd() * TAU; G(Math.cos(a) * 0.12, lerp(0.96, 1.22, t) + Math.sin(a) * 0.06, lerp(0.34, 0.5, t), pick(WH), 0.032, 0.36); }
+    blob(0, 1.32, 0.58, 0.125, 0.14, 0.2, 330, WH, 0.42); for (const s of [1, -1]) { for (let i = 0; i < N(120); i++) { const t = rnd(), a = t * 5.2; G(s * (0.1 + t * 0.13) + gauss() * 0.014, 1.43 + Math.sin(a + 0.5) * 0.15 * (1 - t * 0.3), 0.5 - 0.02 - Math.cos(a + 0.5) * 0.14 * (1 - t * 0.35), pick(NYC.gold), 0.032, 0.7); } for (let i = 0; i < N(50); i++) { const t = rnd(); G(s * (0.12 + t * 0.13), 1.34 - t * 0.05 + gauss() * 0.02, 0.5, C('#ffc0a8'), 0.028, 0.5); } for (let i = 0; i < 7; i++) G(s * 0.115, 1.35 + gauss() * 0.012, 0.66 + gauss() * 0.012, C('#5a2a10'), 0.03, 0.9); }
+    for (let i = 0; i < N(60); i++) { const t = rnd(); G(gauss() * 0.02 * (1 - t), 1.2 - t * 0.17, 0.68 - t * 0.02, pick(WH), 0.028, 0.5); } blob(0, 1.0, -0.46, 0.05, 0.09, 0.05, 50, WH, 0.5); for (let i = 0; i < N(50); i++) { const a = rnd() * TAU; G(Math.cos(a) * 0.15, 1.1 + Math.sin(a) * 0.05, 0.46 + Math.sin(a) * 0.1, pick(NYC.red), 0.034, 0.6); } for (let i = 0; i < 9; i++) G(gauss() * 0.02, 0.99, 0.57 + gauss() * 0.02, NYC.gold[0], 0.036, 0.8);
+    for (const [lx, lz] of [[0.14, 0.27], [-0.14, 0.27], [0.14, -0.27], [-0.14, -0.27]]) for (let i = 0; i < N(80); i++) { const t = rnd(), a = rnd() * TAU; G(lx + Math.cos(a) * 0.045, lerp(0.66, 0.24, t), lz + Math.sin(a) * 0.045, t > 0.86 ? NYC.gold[1] : pick(WH), 0.03, 0.42); }
+    for (let i = 0; i < N(1100); i++) { const s = rnd() < 0.5 ? 1 : -1, z = rr(-0.36, 0.36), t = rnd(), a = lerp(0, 1.9, t); if (Math.abs(z) < 0.33 && a > 0.55 && a < 1.66 && rnd() < (s < 0 ? 0.8 : 1)) continue; G(s * Math.sin(a) * 0.3, 0.86 + Math.cos(a) * 0.3, z, a > 1.78 || Math.abs(z) > 0.34 ? NYC.gold[1] : pick(NYC.red), 0.032, 0.48); }
+    for (const [u, v] of ny2027) for (let i = 0; i < 9; i++) { const a = 1.1 - v * 0.95 + ((i / 3 | 0) - 1) * 0.045; G(Math.sin(a) * 0.315, 0.86 + Math.cos(a) * 0.315, -u * 0.185 + (i % 3 - 1) * 0.0088, NYC.gold[i % 2 ? 0 : 2], 0.02, 0.95); }
+    for (let i = 0; i < N(330); i++) { const e = rnd() < 0.5; G(e ? 0.24 * pick([1, -1]) : rr(-0.24, 0.24), rr(0.17, 0.24), e ? rr(-0.44, 0.44) : 0.44 * pick([1, -1]), pick(NYC.red), 0.032, 0.5); } for (const [wx, wz] of [[0.26, 0.3], [-0.26, 0.3], [0.26, -0.3], [-0.26, -0.3]]) for (let i = 0; i < N(60); i++) { const a = rnd() * TAU, q = rnd() < 0.7 ? 0.11 : rnd() * 0.11; G(wx, 0.11 + Math.cos(a) * q, wz + Math.sin(a) * q, pick(NYC.gold), 0.028, 0.6); } }
+
+  // ── the clay stove with the dumpling pot, and a stack of bamboo steamers
+  { const [sx, sz] = nyP(-4.3, -0.3), sy = baseY(sx, sz) - 0.05, fa = Math.atan2(camera.position.x - sx, camera.position.z - sz); NYT.stove = { x: sx, y: sy, z: sz, a: fa, top: sy + 1.28 };
+    for (let i = 0; i < N(1300); i++) { const a = rnd() * TAU, t = rnd(), d = wrapA(Math.atan2(Math.cos(a), Math.sin(a)) - fa); if (Math.abs(d) < 0.42 && t < 0.5) continue; const row = rnd() < 0.5, y = (row ? Math.round(t * 5) / 5 : t) * 0.95; nyAdd(sx + Math.cos(a) * 0.64, sy + y, sz + Math.sin(a) * 0.64, C(rnd() < 0.6 ? '#d8805a' : '#b8603e'), 0.035, row ? 0.4 : 0.24); }
+    for (let i = 0; i < N(120); i++) { const a = fa + rr(-0.4, 0.4); nyAdd(sx + Math.sin(a) * 0.5, sy + rnd() * 0.3, sz + Math.cos(a) * 0.5, C(rnd() < 0.5 ? '#ff8a30' : '#ffb050'), rr(0.05, 0.3), 0.14); }
+    for (let i = 0; i < N(900); i++) { const a = rnd() * TAU, t = rnd(), q = 0.72 * Math.sqrt(1 - (1 - t) * 0.5), rim = rnd() < 0.3; nyAdd(sx + Math.cos(a) * (rim ? 0.74 : q), sy + (rim ? 1.3 : 0.95 + t * 0.34), sz + Math.sin(a) * (rim ? 0.74 : q), C(rim ? '#c8d4f0' : '#6a78a0'), 0.033, rim ? 0.55 : 0.32); }
+    for (let i = 0; i < N(330); i++) { const a = rnd() * TAU, q = 0.68 * Math.sqrt(rnd()); nyAdd(sx + Math.cos(a) * q, sy + 1.22 + rnd() * 0.03, sz + Math.sin(a) * q, C(rnd() < 0.5 ? '#fff4e0' : '#ffe0b0'), 0.04, 0.3); }
+    const [bx, bz] = nyP(-5.35, 0.25), b0 = baseY(bx, bz); NYT.steam2 = [bx, b0 + 1.1, bz]; for (let k = 0; k < 3; k++) for (let i = 0; i < N(260); i++) { const a = rnd() * TAU, t = rnd(), rim = rnd() < 0.5; nyAdd(bx + Math.cos(a) * 0.46, b0 + k * 0.32 + (rim ? pick([0, 0.27]) : t * 0.27), bz + Math.sin(a) * 0.46, pick(NYC.bam), 0.032, rim ? 0.5 : 0.24); } for (let i = 0; i < N(260); i++) { const a = rnd() * TAU, q = 0.46 * Math.sqrt(rnd()); nyAdd(bx + Math.cos(a) * q, b0 + 0.95 + 0.1 * (1 - q * q * 4.7), bz + Math.sin(a) * q, pick(NYC.bam), 0.032, 0.34); } }
+
+  // ── firework boxes and two little cone fountains
+  const box = (r, f, w, hh, col, al) => { const [x, z] = nyP(r, f), y = baseY(x, z) + 0.06, a = NYA + rr(-0.3, 0.3), put = (u, v, t, c, s, al2) => { const [p, q] = rotXZ(u, t, a); nyAdd(x + p, y + v, z + q, c, s, al2); }; for (let i = 0; i < N(520); i++) { const fc = rnd() * 4 | 0, u = rr(-w, w), v = rnd() * hh, e = Math.abs(u) > w - 0.03 || v < 0.03 || v > hh - 0.03, c = e ? NYC.gold[1] : pick(col), [p, q] = fc === 0 ? [u, w] : fc === 1 ? [u, -w] : fc === 2 ? [w, u] : [-w, u]; put(p, v, q, c, 0.032, e ? 0.55 : al); } for (let a2 = -1; a2 < 2; a2++) for (let b = -1; b < 2; b++) for (let i = 0; i < N(26); i++) { const t = rnd() * TAU; put(a2 * w * 0.62 + Math.cos(t) * w * 0.24, hh + 0.03, b * w * 0.62 + Math.sin(t) * w * 0.24, pick(NYC.gold), 0.028, 0.6); } for (let i = 0; i < N(90); i++) { const t = rnd() * TAU, s = rnd(); put(Math.cos(t) * w * 0.5 * s, hh * 0.5 + Math.sin(t) * w * 0.5 * s, w + 0.01, NYC.gold[0], 0.03, 0.6); } return { x, y, z, h: hh, w }; };
+  NYT.boxes = [box(6.0, 3.1, 0.42, 0.62, NYC.red, 0.34), box(7.0, 2.5, 0.36, 0.5, [C('#6a5aff'), C('#8a7aff')], 0.34), box(6.9, 3.6, 0.3, 0.42, [C('#1fa890'), C('#3ad0b0')], 0.34)];
+  NYT.cones = [[5.3, 4.5], [7.5, 1.1]].map(([r, f]) => { const [x, z] = nyP(r, f), y = baseY(x, z) + 0.05; for (let i = 0; i < N(260); i++) { const t = rnd(), a = rnd() * TAU, q = 0.2 * (1 - t * 0.82), st = Math.floor((a / TAU * 2 + t * 2.5) * 2) % 2; nyAdd(x + Math.cos(a) * q, y + t * 0.5, z + Math.sin(a) * q, st ? pick(NYC.gold) : pick(NYC.red), 0.03, 0.46); } return { x, y: y + 0.5, z }; });
+
+  // ── the low round table under a red cloth, and what is on it
+  { const Y = T0 + NYT.top, R = NYT.R, on = (r, f, y, c, s, a) => { const [x, z] = nyP(r, f); nyAdd(x, Y + y, z, c, s, a); };
+    for (let i = 0; i < N(1500); i++) { const q = R * Math.sqrt(rnd()), a = rnd() * TAU, mo1 = Math.abs(Math.sin(a * 6)) < 0.12 && q > 0.9 && q < 1.3; nyAdd(Math.cos(a) * q, Y, Math.sin(a) * q, mo1 ? NYC.gold[1] : pick(NYC.red), 0.034, mo1 ? 0.4 : 0.2); }
+    for (let i = 0; i < N(700); i++) { const a = rnd() * TAU; nyAdd(Math.cos(a) * R, Y + gauss() * 0.01, Math.sin(a) * R, pick(NYC.gold), 0.032, 0.5); }
+    for (let i = 0; i < N(1300); i++) { const a = rnd() * TAU, t = rnd(), q = R + 0.03 + t * 0.06 * (1 + Math.sin(a * 18)); nyAdd(Math.cos(a) * q, Y - t * 0.52, Math.sin(a) * q, t > 0.93 ? NYC.gold[0] : pick(NYC.red), 0.034, t > 0.93 ? 0.55 : 0.24 + 0.12 * Math.sin(a * 18)); }
+    for (let i = 0; i < N(260); i++) { const a = rnd() * TAU, t = rnd(), q = 0.16 + 0.4 * (1 - t) ** 3; nyAdd(Math.cos(a) * q, T0 + t * 0.85, Math.sin(a) * q, pick(NYC.wood), 0.034, 0.3); }
+    for (let i = 0; i < N(620); i++) { const a = rnd() * TAU, rim = rnd() < 0.55, q = rim ? 0.66 : 0.64 * Math.sqrt(rnd()); nyAdd(Math.cos(a) * q, Y + (rim ? 0.03 + rnd() * 0.08 : 0.035), Math.sin(a) * q, pick(NYC.bam), 0.03, rim ? 0.6 : 0.22); }
+    for (let k = 0; k < 19; k++) { const a = k ? (k < 7 ? (k - 1) / 6 : (k - 7) / 12) * TAU : 0, q = k ? k < 7 ? 0.235 : 0.475 : 0; NYT.tray.push([Math.cos(a) * q, Y + 0.05, Math.sin(a) * q, a + Math.PI / 2]); }
+    const dish = (r, f, w, c) => { for (let i = 0; i < N(130); i++) { const a = rnd() * TAU, q = rnd() < 0.6 ? w : w * Math.sqrt(rnd()); on(r + Math.cos(a) * q, f + Math.sin(a) * q, 0.03 + (q / w) * 0.05, c, 0.027, q === w ? 0.6 : 0.22); } }, PW = C('#dfeaff');
+    dish(0.95, -0.55, 0.26, PW); for (const [u, v, w] of [[0, 0, 0.17], [0.13, 0, 0.1], [-0.1, 0.1, 0.1], [-0.05, -0.12, 0.1], [0.1, 0.12, 0.1]]) for (let i = 0; i < N(70); i++) { const [a, b, c] = randDir(); on(0.95 + u + a * 0.085, -0.55 + v + c * 0.085, w + 0.03 + b * 0.085, C(b > 0.9 ? '#5ad07a' : rnd() < 0.3 ? '#ffc860' : '#ff8a1c'), 0.026, 0.6); } // mandarins, for luck
+    dish(-1.02, -0.38, 0.24, PW); for (let i = 0; i < N(330); i++) { const [a, b, c] = randDir(), t = (a + 1) / 2; on(-1.02 + (t - 0.5) * 0.52, -0.38 + c * 0.075 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.1)), 0.1 + b * 0.05, C(rnd() < 0.3 ? '#ffb080' : '#ffd8b0'), 0.024, 0.5); } for (let i = 0; i < N(70); i++) { const t = rnd(); on(-1.28 - t * 0.09, -0.38 + gauss() * 0.05 * (0.5 + t), 0.1, C('#ffb080'), 0.024, 0.5); on(-1.0 + gauss() * 0.14, -0.38 + gauss() * 0.05, 0.16, pick(NYC.green), 0.022, 0.6); } // a whole fish: "may there be some left every year"
+    dish(0.05, 1.08, 0.2, PW); for (let k = 0; k < 6; k++) for (let i = 0; i < N(34); i++) { const a = k / 6 * TAU, u = rr(-0.065, 0.065), v = rr(-0.065, 0.065); on(0.05 + Math.cos(a) * 0.1 + u, 1.08 + Math.sin(a) * 0.1 + v, 0.1 + rnd() * 0.06, C(rnd() < 0.2 ? '#ff5a5a' : '#ffcf8a'), 0.024, 0.5); } // new year cake
+    for (const [r, f, c] of [[0.62, 0.78, [C('#8ae08a'), C('#ffb0a0'), C('#5ac070')]], [-0.6, 0.82, NYC.dough]]) { for (let i = 0; i < N(240); i++) { const a = rnd() * TAU, t = rnd(), q = 0.13 + 0.1 * t; on(r + Math.cos(a) * q, f + Math.sin(a) * q, t * 0.17, t > 0.9 ? PW : C(Math.sin(a * 8) > 0.5 ? '#4a7aff' : '#dfeaff'), 0.026, t > 0.9 ? 0.65 : 0.36); } for (let i = 0; i < N(150); i++) { const a = rnd() * TAU, q = 0.2 * Math.sqrt(rnd()); on(r + Math.cos(a) * q, f + Math.sin(a) * q, 0.15 + 0.06 * (1 - q * 4), pick(c), 0.028, 0.5); } }
+    for (let i = 0; i < N(210); i++) { const [a, b, c] = randDir(); on(-0.1 + a * 0.12, -1.02 + c * 0.12, 0.13 + b * 0.1, C(Math.sin(a * 9) > 0.6 ? '#ff5a5a' : '#e0f0ff'), 0.026, 0.44); } for (let i = 0; i < N(50); i++) { const t = rnd(); on(-0.22 - t * 0.12, -1.02, 0.12 + t * 0.1, PW, 0.024, 0.5); } for (const [r, f] of [[0.18, -1.14], [0.3, -0.98], [-0.38, -1.2]]) for (let i = 0; i < N(44); i++) { const a = rnd() * TAU; on(r + Math.cos(a) * 0.05, f + Math.sin(a) * 0.05, rnd() * 0.09, PW, 0.024, 0.5); } }
+
+  NYOB.push({ x: 0, z: 0, r: 1.72, cr: 1.5, h: 1.4, table: 1 }); const ob = (o, r, cr, hh) => NYOB.push({ x: o.x, z: o.z, r, cr, h: hh });
+  ob(NYT.stove, 0.98, 0.74, 1.3); { const [x, z] = nyP(-5.35, 0.25); ob({ x, z }, 0.66, 0.48, 1); } ob(P1, 0.5, 0.24, 5); ob(P2, 0.5, 0.24, 4); ob(NYT.goat, 0.78, 0.55, 1.9); for (const k of NYT.kum) ob(k, 0.72, 0.46, 1.9); { const [x, z] = nyP(6.6, 3.05); ob({ x, z }, 1.15, 0.85, 0.6); } for (const k of NYT.cones) ob(k, 0.4, 0.2, 0.5); for (const r of [-3.9, -1.95, 0, 1.95, 3.9]) { const [x, z] = nyP(r, NYF - 1.35); NYOB.push({ x, z, r: 2.1, cr: 1.85, h: 7, house: 1 }); }
+  seed = s0;
+}
+function warmPave(q) { return C('#8a92b0').lerp(C('#ffb070'), clamp(0.9 - q * 0.45, 0, 0.7)); }
+// ── the family. Each person is two rigid pieces (body, head) and two jointed arms, all posed every frame
+const NYFAM = [], NYJ = [], NYM = []; // joints (shoulder, elbow, hand for each side) and body / head matrices
+const NYWHO = [ // where they sit round the table (degrees from the open side), size, and what they are doing
+  { id: 'Grandma', off: 180, k: 0.95, job: 'wrap', coat: ['#a85ad0', '#b46ae0', '#9448bc'], trim: '#ffd36a', hair: '#dfe4f4', bun: 1, face: 'old' },
+  { id: 'Grandpa', off: -120, k: 1, job: 'roll', coat: ['#4a6ae0', '#5a7af0', '#3a58c8'], trim: '#ffd36a', hair: '#e8ecf8', bald: 1, beard: 1 },
+  { id: 'Mum', off: 120, k: 0.98, job: 'wrap', coat: ['#f02a3c', '#ff4450', '#d81c30'], trim: '#ffe0a0', hair: '#6a4438', bun: 1, fur: 1 },
+  { id: 'Dad', off: 62, k: 1.05, job: 'knead', coat: ['#1f9a80', '#2ab090', '#188068'], trim: '#ffd36a', hair: '#5a3c34', apron: 1 },
+  { id: 'Mei', off: -62, k: 0.8, job: 'help', coat: ['#ff6a9a', '#ff82ac', '#f05488'], trim: '#fff0c8', hair: '#6a4438', pig: 1, kid: 1 },
+  { id: 'Bao', stand: [2.25, 3.35], k: 0.78, job: 'spark', coat: ['#ff8a2a', '#ffa040', '#f07018'], trim: '#ffe48a', hair: '#5a3c34', tiger: 1, kid: 1 },
+];
+const nyLife = (() => {
+  const pos = [], kk = [], col = [], misc = [], s0 = seed; seed = 8888;
+  const add = (p, k, c, s, a) => { pos.push(...p); kk.push(...k); const b = 0.82 + 0.34 * rnd(); col.push(c.r * b, c.g * b, c.b * b); misc.push(s * (0.75 + 0.5 * rnd()), rnd(), a); };
+  NYWHO.forEach((P, i) => {
+    const k = P.k, N = n => Math.round(n * XQ * (P.kid ? 0.9 : 1)), B = [i * 2, 0, 0, 0], Hd = [i * 2 + 1, 0, 0, 0], coat = P.coat.map(C), trim = C(P.trim), hair = C(P.hair), x0 = P.stand ? nyP(...P.stand) : nyP(Math.sin(P.off * Math.PI / 180) * 2.2, Math.cos(P.off * Math.PI / 180) * 2.2);
+    P.i = i; [P.x, P.z] = x0; P.gy = baseY(P.x, P.z) * (P.stand ? 1 : 0.5) + (P.stand ? 0.03 : NYT.y * 0.5); P.h = P.stand ? NYA - 0.35 : Math.atan2(-P.x, -P.z); P.hip = P.stand ? 1.02 : P.kid ? 1.02 : 0.92; P.look = 0; P.ph = rnd() * 9; P.cd = rr(2, 6); P.act = null; P.at = 0;
+    NYOB.push({ x: P.x, z: P.z, r: P.stand ? 0.5 : 0.72, cr: P.stand ? 0.34 : 0.55, h: 2.6, fam: 1 });
+    const body = (x, y, z, c, s, a) => add([x * k, y * k, z * k], B, c, s, a), head = (x, y, z, c, s, a) => add([x * k, y * k, z * k], Hd, c, s, a), jc = () => pick(coat);
+    // padded jacket: a soft barrel with a stand collar, side closures and a hem
+    const rad = t => lerp(0.40, 0.29, t) + 0.05 * Math.sin(Math.PI * Math.min(1, t * 1.25));
+    for (let j = 0; j < N(760); j++) { const t = rnd(), a = rnd() * TAU, q = rad(t) * (t > 0.93 ? 0.8 : 1), fz = Math.sin(a), x = Math.cos(a) * q * 1.08, z = fz * q * 0.78, hem = t < 0.05, rdl = Math.hypot(((a * 3.2) % 1 + 1) % 1 - 0.5, (t * 4.6) % 1 - 0.5) < 0.2; body(x, -0.1 + t * 1.14, z, hem ? trim : rdl ? coat[0].clone().lerp(trim, 0.65) : P.apron && fz > 0.3 && t < 0.72 ? C('#fff2e0') : jc(), 0.036, hem ? 0.55 : rdl ? 0.5 : 0.34); }
+    for (const sx of [1, -1]) for (let j = 0; j < N(90); j++) { const [a, b, c] = randDir(); body(sx * 0.31 + a * 0.13, 0.9 + b * 0.13, c * 0.14, jc(), 0.036, 0.34); }
+    for (let j = 0; j < N(90); j++) { const a = rnd() * TAU; body(Math.cos(a) * 0.15, 1.04 + rnd() * 0.09, Math.sin(a) * 0.13, P.fur ? C('#fff6ea') : trim, P.fur ? 0.05 : 0.03, 0.6); }
+    if (!P.apron) for (let b = 0; b < 5; b++) for (let j = 0; j < 7; j++) body(rr(-0.055, 0.055), 0.94 - b * 0.2, rad(0.9 - b * 0.19) * 0.79 + 0.01, trim, 0.028, 0.75); // knotted buttons
+    // head: bare skin in front with a smiling face, hair behind
+    for (let j = 0; j < N(980); j++) { const [a, b, c] = randDir(), fx = a * 0.255, fy = 0.34 + b * 0.3, fz = 0.02 + c * 0.265; if (c < -0.12 || (b > 0.52 && !P.bald)) continue; const ex = Math.abs(Math.abs(fx) - 0.1), ey = fy - 0.385 - 0.35 * (0.0025 - ex * ex) * 18; if (c > 0.5 && ex < 0.06 && Math.abs(ey) < 0.03) continue; const chk = Math.hypot(Math.abs(fx) - 0.145, fy - 0.27) < 0.055 && c > 0.3; head(fx, fy, fz, chk ? C('#ff7a78') : pick(NYC.skin), 0.03, chk ? 0.5 : 0.36); }
+    for (let j = 0; j < N(58); j++) { const u = rr(-1, 1), s = rnd() < 0.5 ? 1 : -1, x = s * 0.1 + u * 0.045, y = 0.392 - u * u * 0.022; head(x, y, 0.02 + 0.268 * Math.sqrt(Math.max(0, 1 - (x / 0.255) ** 2 - ((y - 0.34) / 0.3) ** 2)) + 0.004, C('#d8905c'), 0.017, 0.62); } // eyes closed in a smile
+    for (let j = 0; j < N(36); j++) { const u = rr(-1, 1), x = u * 0.066, y = 0.208 + u * u * 0.024; head(x, y, 0.02 + 0.268 * Math.sqrt(Math.max(0, 1 - (x / 0.255) ** 2 - ((y - 0.34) / 0.3) ** 2)) + 0.004, C('#ff8078'), 0.019, 0.8); }
+    for (let j = 0; j < N(620); j++) { const [a, b, c] = randDir(); if (c > 0.05 + 0.12 * Math.abs(a) && b < 0.46) continue; if (P.bald && b > 0.34) continue; if (b < -0.55) continue; head(a * 0.285, 0.36 + b * 0.32, 0.0 + c * 0.285, hair, 0.034, P.tiger ? 0.2 : 0.42); }
+    if (P.bun) for (let j = 0; j < N(150); j++) { const [a, b, c] = randDir(); head(a * 0.13, 0.56 + b * 0.12, -0.24 + c * 0.12, b > 0.72 ? C('#ff4450') : hair, 0.034, 0.46); }
+    if (P.beard) for (let j = 0; j < N(150); j++) { const t = rnd(), u = rr(-1, 1) * (1 - t * 0.75); head(u * 0.13, 0.17 - t * 0.24, 0.24 - t * 0.02 - u * u * 0.06, hair, 0.03, 0.5); }
+    if (P.id === 'Grandpa') for (const sx of [1, -1]) for (let j = 0; j < N(38); j++) { const a = rnd() * TAU; head(sx * 0.1 + Math.cos(a) * 0.07, 0.385 + Math.sin(a) * 0.065, 0.285, NYC.gold[0], 0.02, 0.7); } // round glasses
+    if (P.pig) for (const sx of [1, -1]) { for (let j = 0; j < N(120); j++) { const [a, b, c] = randDir(); head(sx * 0.24 + a * 0.11, 0.62 + b * 0.11, c * 0.11, hair, 0.034, 0.46); } for (let j = 0; j < N(56); j++) { const a = rnd() * TAU; head(sx * 0.21 + Math.cos(a) * 0.1, 0.54 + Math.abs(Math.sin(a * 2)) * 0.05, Math.sin(a) * 0.1, C('#ff2a3a'), 0.032, 0.66); } }
+    if (P.tiger) { // a tiger hat, to keep a small child safe and brave
+      for (let j = 0; j < N(560); j++) { const [a, b, c] = randDir(); if (b < 0.12 + (c > 0.4 ? 0.3 : 0)) continue; const st = Math.abs(Math.sin(a * 11 + b * 3)) < 0.28 && c < 0.75; head(a * 0.32, 0.37 + b * 0.34, c * 0.32, st ? C('#7a3a10') : C(rnd() < 0.5 ? '#ffb02a' : '#ffc44a'), 0.035, st ? 0.3 : 0.5); }
+      for (const sx of [1, -1]) { for (let j = 0; j < N(80); j++) { const [a, b, c] = randDir(); head(sx * 0.22 + a * 0.085, 0.7 + b * 0.09, c * 0.05, c > 0.3 && Math.hypot(a, b) < 0.6 ? C('#ff8ab0') : C('#ffb02a'), 0.032, 0.55); } for (let j = 0; j < 9; j++) head(sx * 0.1 + gauss() * 0.014, 0.56 + gauss() * 0.014, 0.27, C('#fff8e0'), 0.03, 0.95); } for (let j = 0; j < N(30); j++) { const u = rr(-0.05, 0.05); head(u, pick([0.6, 0.63, 0.66]), 0.25, C('#ff2a2a'), 0.026, 0.8); } }
+    // arms: sleeve, cuff, hand. A point remembers which two joints it lies between
+    const J = i * 6; for (const s of [0, 3]) { for (let j = 0; j < N(150); j++) { const t = rnd(), [a, b, c] = randDir(), q = lerp(0.125, 0.115, t); add([a * q * k, b * q * k, c * q * k], [-1, J + s, J + s + 1, t], jc(), 0.035, 0.34); } for (let j = 0; j < N(150); j++) { const t = rnd() * 0.86, [a, b, c] = randDir(), cuff = t > 0.76, q = lerp(0.115, 0.1, t) + (cuff ? 0.015 : 0); add([a * q * k, b * q * k, c * q * k], [-1, J + s + 1, J + s + 2, t], cuff ? trim : jc(), 0.035, cuff ? 0.55 : 0.34); } for (let j = 0; j < N(56); j++) { const [a, b, c] = randDir(); add([a * 0.072 * k, b * 0.055 * k, c * 0.078 * k], [-1, J + s + 1, J + s + 2, 1], pick(NYC.skin), 0.03, 0.52); } }
+    // what the hands hold
+    const mid = (u, x, y, z, c, s, a) => add([x, y, z], [-1, J + 2, J + 5, u], c, s, a);
+    if (P.job === 'roll') { for (let j = 0; j < N(170); j++) { const a = rnd() * TAU, u = rr(-0.25, 1.25), q = u > 0 && u < 1 ? 0.045 : 0.025; mid(u, 0, Math.cos(a) * q - 0.05, Math.sin(a) * q, pick(NYC.bam), 0.027, 0.55); } for (let j = 0; j < N(110); j++) { const a = rnd() * TAU, q = 0.17 * Math.sqrt(rnd()); mid(0.5, Math.cos(a) * q, -0.12, Math.sin(a) * q, pick(NYC.dough), 0.028, 0.36); } }
+    if (P.job === 'wrap' || P.job === 'help') { const s1 = P.job === 'help' ? 1.15 : 1; for (let j = 0; j < N(80); j++) { const t = rr(-1, 1), a = rnd() * Math.PI; mid(0.5, t * 0.1 * s1, 0.03 + Math.sin(a) * 0.055 * Math.sqrt(1 - t * t) * s1, Math.cos(a) * 0.04 * Math.sqrt(1 - t * t), pick(NYC.dough), 0.026, 0.62); } }
+    if (P.job === 'knead') for (let j = 0; j < N(260); j++) { const [a, b, c] = randDir(); mid(0.5, a * 0.24, -0.11 + b * 0.1, 0.02 + c * 0.2, pick(NYC.dough), 0.034, 0.42); }
+    if (P.job === 'spark') for (let j = 0; j < 40; j++) { const t = rnd(); add([0, 0, 0], [-1, 35, 36, t], C('#d8dcf0'), 0.022, 0.5); }
+    // legs and a little stool (these stay still, so they belong to the scenery)
+    const st = (x, y, z, c, s, a) => { const [u, v] = rotXZ(x * k, z * k, P.h); nyAdd(P.x + u, P.gy + y * k, P.z + v, c, s, a); }, tr = [C('#5a5f86'), C('#6a70a0')], leg = (a, b, q, n, c) => { for (let j = 0; j < N(n); j++) { const t = rnd(), [u, v, w] = randDir(); st(lerp(a[0], b[0], t) + u * q, lerp(a[1], b[1], t) + v * q, lerp(a[2], b[2], t) + w * q, c, 0.034, 0.36); } }, hp = P.hip / k;
+    for (const sx of [0.16, -0.16]) { if (P.stand) { leg([sx, hp, 0], [sx, 0.14, 0], 0.115, 190, pick(tr)); leg([sx, 0.08, 0], [sx, 0.07, 0.12], 0.085, 60, C('#ff5a4a')); } else { leg([sx, hp, 0.05], [sx * 1.3, hp - 0.04, 0.55], 0.135, 180, pick(tr)); leg([sx * 1.3, hp - 0.06, 0.56], [sx * 1.3, 0.12, 0.5], 0.1, 150, pick(tr)); leg([sx * 1.3, 0.07, 0.5], [sx * 1.3, 0.07, 0.68], 0.075, 50, C('#ff6a5a')); } }
+    if (!P.stand) { for (let j = 0; j < N(200); j++) { const a = rnd() * TAU, q = rnd() < 0.6 ? 0.34 : 0.34 * Math.sqrt(rnd()); st(Math.cos(a) * q, hp - 0.19 + rnd() * 0.05, Math.sin(a) * q, pick(NYC.wood), 0.032, 0.42); } for (let a2 = 0; a2 < 4; a2++) for (let j = 0; j < N(28); j++) { const t = rnd(), a = a2 * Math.PI / 2 + 0.78; st(Math.cos(a) * lerp(0.24, 0.32, t), (hp - 0.2) * (1 - t), Math.sin(a) * lerp(0.24, 0.32, t), pick(NYC.wood), 0.032, 0.46); } }
+    NYFAM.push(P);
+  });
+  for (let i = 0; i < 38; i++) NYJ.push(V3()); for (let i = 0; i < 12; i++) NYM.push(new THREE.Matrix4());
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('aK', new THREE.Float32BufferAttribute(kk, 4)); G.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3)); G.setAttribute('aMisc', new THREE.Float32BufferAttribute(misc, 3));
+  const M = mat(`
+uniform float uTime, uScale, uIntro, uFocus; uniform mat4 uM[12]; uniform vec3 uJ[38]; uniform vec3 uFw;
+attribute vec4 aK; attribute vec3 aColor, aMisc; varying vec3 vColor; varying float vAlpha;
+${INTRO}
+void main(){
+  float r = aMisc.y, ff = 1.0; vec3 p;
+  if(aK.x > -0.5){ mat4 m = uM[int(aK.x + 0.5)]; p = (m*vec4(position, 1.0)).xyz; bool hd = mod(aK.x + 0.5, 2.0) > 1.0; vec3 q = hd ? position - vec3(0.0, 0.33, 0.0) : vec3(position.x, 0.0, position.z); float fd = dot(normalize(mat3(m)*q + vec3(0.0001)), normalize(cameraPosition - p)); ff = mix(hd ? 0.07 : 0.4, 1.0, smoothstep(-0.3, 0.12, fd)); } else p = mix(uJ[int(aK.y + 0.5)], uJ[int(aK.z + 0.5)], aK.w) + position;
+  p += 0.004*vec3(sin(uTime*2.3 + r*80.0), sin(uTime*1.9 + r*60.0), cos(uTime*2.1 + r*70.0));
+  float e = introE(r); p = mix(p + introScatter(r), p, e);
+  vec4 mv = viewMatrix*vec4(p, 1.0); float sz = aMisc.x*uScale/-mv.z;
+  vAlpha = 1.0*ff*aMisc.z*(0.8 + 0.2*sin(uTime*(1.3 + r*3.0) + r*60.0))*clamp(sz/1.6, 0.14, 1.0)*(0.25 + 0.75*e)*mix(1.0, 0.5, smoothstep(uFocus + 4.0, uFocus + 16.0, -mv.z));
+  gl_PointSize = clamp(sz, 1.0, 22.0); vColor = aColor*(1.0 + 0.5*uFw); gl_Position = projectionMatrix*mv;
+}`, { uM: { value: NYM }, uJ: { value: NYJ }, uFw: NYFW }, nyVis);
+  const Pt = new THREE.Points(G, M); Pt.frustumCulled = false; scene.add(Pt); seed = s0; return Pt;
+})();
+const nyPts = NYPB.points(mat(XMAS_VS, { uMax: { value: 64 }, uAlpha: { value: 0.95 } }, nyVis));
+
+// ── dumplings on the tray, and the red firecrackers: small pieces that come and go one by one
+const nyBits2 = (() => {
+  const B = new PB(1 << 13), D = [], K = [], s0 = seed; seed = 4242;
+  for (const [x, y, z, a] of NYT.tray) { const i0 = B.n; for (let i = 0; i < (isMobile ? 26 : 44); i++) { const t = rr(-1, 1), w = Math.sqrt(1 - t * t), b = rnd() * Math.PI, ridge = rnd() < 0.3, u = t * 0.1, v = ridge ? 0.085 * w + 0.012 * Math.sin(t * 16) : Math.sin(b) * 0.06 * w, d = ridge ? 0 : Math.cos(b) * 0.05 * w + 0.02 * (1 - t * t), [p, q] = rotXZ(u, d, a); B.add(x + p, y + v, z + q, x, y, z, 1, ridge ? NYC.dough[1] : pick(NYC.dough), 0.027, 0, ridge ? 0.85 : 0.6); } D.push({ i0, i1: B.n, x, y, z, a: 0, k: 0 }); }
+  const [px, pz] = nyP(-5.6, 4.1), py = baseY(px, pz), pc = ctx(B, px, pz, 5, 0, py), ar = [Math.cos(NYA), -Math.sin(NYA)]; NYT.pole = { x: px, y: py, z: pz };
+  const pole0 = B.n; for (let i = 0; i < 560 * XQ; i++) { const t = rnd(), a = rnd() * TAU, nd = Math.abs((t * 9) % 1 - 0.5) > 0.46; pc.add(px + Math.cos(a) * 0.05, py + t * 4.9, pz + Math.sin(a) * 0.05, nd ? NYC.green[2] : NYC.green[1], 0.032, nd ? 0.7 : 0.4); } for (let i = 0; i < 130 * XQ; i++) { const t = rnd(); pc.add(px + ar[0] * t * 0.75, py + 4.82 + gauss() * 0.02, pz + ar[1] * t * 0.75, NYC.green[1], 0.032, 0.5); }
+  K.pole = [pole0, B.n]; const cx = px + ar[0] * 0.7, cz = pz + ar[1] * 0.7, nk = 56; NYT.cr = { x: cx, z: cz, y0: py + 0.45, y1: py + 4.7 };
+  for (let k = 0; k < nk; k++) { const i0 = B.n, y = lerp(py + 0.5, py + 4.45, k / (nk - 1)), a0 = k * 2.1; for (const sd of [1, -1]) for (let i = 0; i < (isMobile ? 7 : 13); i++) { const t = rnd(), q = rnd() * TAU, d = sd * (0.03 + t * 0.13), a = a0; B.add(cx + Math.cos(a) * d + gauss() * 0.01, y - t * 0.1 + Math.sin(q) * 0.022, cz + Math.sin(a) * d + Math.cos(q) * 0.022, cx, py + 4.7, cz, 1, t < 0.1 ? NYC.gold[0] : pick(NYC.red), 0.03, 0.03 * (1 - k / nk), 0.62); } K.push({ i0, i1: B.n, y, a: 1 }); }
+  const P = B.points(mat(PLANT_VS, { uMax: { value: 22 }, uAlpha: { value: 0.9 } }, nyVis)), base = P.geometry.attributes.aMisc.array.slice(); seed = s0;
+  const set = (g, a) => { const A = P.geometry.attributes.aMisc; for (let i = g.i0; i < g.i1; i++) A.array[i * 4 + 3] = base[i * 4 + 3] * a; A.needsUpdate = true; g.a = a; }; for (const d of D) set(d, 0); return { P, D, K, set };
+})();
+// ── fire under the pot, and steam
+const nyFire = new THREE.Points(firePts.geometry, mat(FIRE_VS.replace('a = sin(3.1416*life)*0.05;', 'a = 0.0;').replace('a = (1.0-life)*smoothstep(0.0,0.07,life)*0.15;\n    s = aMisc.w', 'a = (1.0-life)*smoothstep(0.0,0.07,life)*0.12;\n    s = 0.55*aMisc.w'), {}, nyVis)), nySteam = (() => { const n = isMobile ? 26 : 46, p = new Float32Array(n * 3), m = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const a = rnd() * TAU, r = 1.3 * Math.sqrt(rnd()); p.set([Math.cos(a) * r, -1.2, Math.sin(a) * r], i * 3); m.set([2, rnd(), rr(0.1, 0.2), rr(0.16, 0.34)], i * 4); } const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(p, 3)); G.setAttribute('aMisc', new THREE.BufferAttribute(m, 4)); return new THREE.Points(G, mat(FIRE_VS.replace('col = vec3(0.3,0.32,0.4);', 'col = vec3(0.6,0.55,0.6);'), {}, nyVis)); })();
+{ const S = NYT.stove; nyFire.scale.setScalar(0.3); nyFire.position.set(S.x + Math.sin(S.a) * 0.3, S.y + 0.04, S.z + Math.cos(S.a) * 0.3); nySteam.scale.setScalar(0.42); nySteam.position.set(S.x, S.y + 1.25, S.z); for (const q of [nyFire, nySteam]) { q.frustumCulled = false; scene.add(q); } }
+
+// ───────────────────────── fireworks: every burst is a few hundred sparks whose flight is worked out on the graphics card
+const NFW = isMobile ? 7 : 12, FWN = isMobile ? 430 : 860, FW = { P: null, i: 0, B: [], R: [], last: null };
+{
+  const n = NFW * FWN, G = new THREE.BufferGeometry(), at = (k, d) => { const A = new THREE.BufferAttribute(new Float32Array(n * d), d); A.setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, A); return A; };
+  FW.v = at('position', 3); FW.w = at('aV2', 3); FW.c = at('aColor', 3); FW.m = at('aT', 4); FW.s = at('aS', 2); for (let i = 0; i < n; i++) FW.m.array[i * 4 + 3] = Math.floor(i / FWN);
+  FW.u = { uP: { value: [] }, uQ: { value: [] }, uE: { value: [] } }; for (let i = 0; i < NFW; i++) { FW.u.uP.value.push(new THREE.Vector4(0, 0, 0, -99)); FW.u.uQ.value.push(new THREE.Vector4(1, 1, 0, 0)); FW.u.uE.value.push(new THREE.Vector4(1, 1, 1, 9)); FW.B.push({ t0: -99, life: 1, c: C('#000'), x: 0, y: 0, z: 0 }); }
+  FW.P = new THREE.Points(G, mat(`
+uniform float uTime, uScale, uVis; uniform vec4 uP[${NFW}], uQ[${NFW}], uE[${NFW}];
+attribute vec3 aV2, aColor; attribute vec4 aT; attribute vec2 aS; varying vec3 vColor; varying float vAlpha;
+vec3 fly(vec3 v, float k, float t){ return v*(1.0 - exp(-k*t))/k; }
+void main(){
+  int s = int(aT.w + 0.5); vec4 P = uP[s], Q = uQ[s]; float age = uTime - P.w, t = age - aT.x, r = aT.y, life = Q.x*(0.78 + 0.44*r), q = t/life;
+  if(t < 0.0 || q > 1.0){ gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vAlpha = 0.0; vColor = vec3(0.0); return; }
+  float k = Q.y, e = (1.0 - exp(-k*t))/k; vec3 p = P.xyz + position*e; p.y -= Q.z/k*(t - e);
+  if(aS.x > 0.0 && t > aS.x) p += fly(aV2, k*1.5, t - aS.x);
+  float b = smoothstep(0.0, 0.05, t)*(1.0 - smoothstep(0.5, 1.0, q))*aS.y;
+  float tw = step(0.45, fract(sin(floor(uTime*(9.0 + 7.0*r)) + r*91.0)*437.5)); b *= mix(1.0, tw*1.7, Q.w*smoothstep(0.3, 0.55, q));
+  if(aS.x < 0.0) b *= exp(-t*6.0);
+  vec3 col = mix(aColor, uE[s].rgb, smoothstep(uE[s].w - 0.06, uE[s].w + 0.06, q)); col = mix(vec3(1.0, 0.95, 0.85), col, smoothstep(0.0, 0.14, q));
+  vec4 mv = viewMatrix*vec4(p, 1.0); float sz = aT.z*(1.0 - 0.35*q)*uScale/-mv.z;
+  vAlpha = b*uVis*clamp(sz/2.2, 0.25, 1.0); gl_PointSize = clamp(sz, 1.6, 150.0); vColor = col; gl_Position = projectionMatrix*mv;
+}`, FW.u)); FW.P.frustumCulled = false; FW.P.renderOrder = -5; scene.add(FW.P);
+}
+const FWCOL = [['#ff3a4a', '#ffd36a'], ['#4ac8ff', '#e0f6ff'], ['#a86aff', '#ff8ae0'], ['#4aff8a', '#fff2a0'], ['#ffb03a', '#ff5a3a'], ['#ff6ac0', '#8ad8ff'], ['#ffe08a', '#ff8a3a'], ['#5a8aff', '#ffd0f0']];
+const FWKIND = [['peony', 3], ['chrys', 2.6], ['willow', 1.8], ['palm', 1.5], ['ring', 1.3], ['cross', 1.4], ['change', 1.8], ['glitter', 1.6], ['heart', 0.55], ['fu', 0.45]];
+const fwPick = () => { let r = rnd() * FWKIND.reduce((a, [, w]) => a + w, 0); for (const [k, w] of FWKIND) if ((r -= w) < 0) return k; return 'peony'; };
+function fwBurst(kind, x, y, z, R = 5, cs = pick(FWCOL), soft) { // R is how wide it opens
+  const sl = FW.i; FW.i = (sl + 1) % NFW; const o = sl * FWN, c0 = C(cs[0]), c1 = C(cs[1]), gold = C('#ffc860'), mq = isMobile ? 0.5 : 1; let n = 0, kd = 1.7, life = 2.1, g = 1.5, fl = 0, e = [1, 1, 1, 9];
+  const put = (v, c, sz, lag = 0, al = 1, w = null, ts = 0, r = rnd()) => { if (n >= FWN) return; const i = o + n++; FW.v.array.set(v, i * 3); FW.w.array.set(w || [0, 0, 0], i * 3); const b = 0.85 + 0.3 * r; FW.c.array.set([c.r * b, c.g * b, c.b * b], i * 3); FW.m.array.set([lag, r, sz], i * 4); FW.s.array.set([ts, al], i * 2); };
+  const ray3 = (v, c, sz, m, len, al = 1, r = rnd()) => { for (let j = 0; j < m; j++) { const q = j / m; put(v, c, sz * (1 - 0.55 * q), q * len, al * Math.pow(1 - q, 1.4), null, 0, r); } };
+  put([0, 0, 0], C('#fff2d8'), R * 0.95, 0, /2027|fu|heart/.test(kind) ? 0.05 : 0.13, null, -1, 0);
+  if (kind === 'peony' || kind === 'change') { const S = R * kd; for (let i = 0; i < 300 * mq; i++) { const d = randDir(), q = S * rr(0.93, 1.05); ray3(d.map(v => v * q), c0, 0.21, 2, 0.05); } for (let i = 0; i < 110 * mq; i++) put(randDir().map(v => v * S * rr(0.4, 0.5)), c1, 0.19); if (kind === 'change') e = [c1.r, c1.g, c1.b, 0.42]; }
+  else if (kind === 'chrys') { const S = R * kd * 1.08; life = 2.5; for (let i = 0; i < 104; i++) { const d = randDir(), q = S * rr(0.9, 1.06); ray3(d.map(v => v * q), i % 3 ? c0 : c1, 0.2, isMobile ? 4 : 8, 0.34, 0.9); } }
+  else if (kind === 'willow') { kd = 1.15; life = 4.4; g = 1.9; fl = 0.75; const S = R * kd * 0.92; for (let i = 0; i < 66; i++) { const d = randDir(), q = S * rr(0.75, 1.05); ray3([d[0] * q, Math.abs(d[1]) * q * 0.8 + 0.7, d[2] * q], gold, 0.19, isMobile ? 6 : 12, 1.0, 0.85); } }
+  else if (kind === 'palm') { kd = 1.3; life = 3.0; g = 2.4; const arms = 11, a0 = rnd(), S = R * kd; for (let a = 0; a < arms; a++) { const th = (a + a0) / arms * TAU, up = rr(0.25, 0.75), d = [Math.cos(th) * 0.95, up, Math.sin(th) * 0.95]; for (let i = 0; i < 74 * mq; i++) { const q = i / (74 * mq); put([d[0] * S + gauss() * 0.3, d[1] * S + gauss() * 0.3, d[2] * S + gauss() * 0.3], q < 0.1 ? c1 : gold, 0.24 * (1 - 0.5 * q), q * 0.75, 0.9 * (1 - q)); } } }
+  else if (kind === 'ring') { const S = R * kd, ax = V3(gauss() * 0.5, 1, gauss() * 0.5).normalize(), [u, v] = basis(ax); for (let i = 0; i < 210 * mq; i++) { const a = i / (210 * mq) * TAU, q = S * 1.1; ray3([0, 1, 2].map(j => (u.getComponent(j) * Math.cos(a) + v.getComponent(j) * Math.sin(a)) * q), c0, 0.2, 2, 0.06); } for (let i = 0; i < 240 * mq; i++) put(randDir().map(w => w * S * 0.52), c1, 0.19); }
+  else if (kind === 'cross') { life = 2.3; const S = R * kd * 0.72, ts = 0.62; for (let i = 0; i < 26; i++) { const d = randDir(), v = d.map(q => q * S), [a, b] = basis(V3(...d)), ph = rnd() * TAU; for (let m = 0; m < 4; m++) { const an = ph + m * Math.PI / 2, w = [0, 1, 2].map(j => (a.getComponent(j) * Math.cos(an) + b.getComponent(j) * Math.sin(an)) * R * 1.15), k2 = isMobile ? 4 : 8; for (let j = 0; j < k2; j++) { const q = j / k2; put(v, c0, 0.21 * (1 - 0.5 * q), q * 0.24, Math.pow(1 - q, 1.2) * 0.85, w, ts, 0.5); } } } }
+  else if (kind === 'glitter') { kd = 1.4; life = 3.2; fl = 1; const S = R * kd; for (let i = 0; i < 620 * mq; i++) put(randDir().map(v => v * S * Math.pow(rnd(), 0.4)), rnd() < 0.5 ? C('#fff6dc') : c0, 0.19); }
+  else { kd = 2.2; life = kind === '2027' ? 4.2 : 3.0; g = 0.35; const fw = V3(x, 0, z).sub(V3(camera.position.x, 0, camera.position.z)).normalize(), rt = [-fw.z, 0, fw.x], S = R * kd; let pts = []; if (kind === 'heart') { for (let i = 0; i < 330 * mq; i++) { const a = rnd() * TAU, q = rnd() < 0.7 ? 1 : Math.sqrt(rnd()); pts.push([16 * Math.sin(a) ** 3 / 17 * q, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a) + 2.5) / 17 * q]); } } else if (kind === 'fu') { const b = nyBits('福'); pts = b.filter((_, i) => !isMobile || i % 2 === 0).map(([u, v]) => [u * 1.9, v * 1.9]); } else for (const [u, v] of ny2027) for (let j = 0; j < (isMobile ? 5 : 9); j++) pts.push([u * 0.82 + gauss() * 0.022, v * 0.82 + gauss() * 0.022]);
+    for (const [u, v] of pts) { const j = gauss() * 0.02; put([(rt[0] * u + fw.x * j) * S, v * S, (rt[2] * u + fw.z * j) * S], kind === 'heart' ? c0 : rnd() < 0.25 ? C('#fff4d0') : gold, kind === '2027' ? 0.24 : 0.21); } if (kind === '2027') fl = 0.3; }
+  const used = n; while (n < FWN) { const i = o + n++; FW.s.array[i * 2 + 1] = 0; FW.m.array[i * 4] = 999; }
+  for (const [A, d] of [[FW.v, 3], [FW.w, 3], [FW.c, 3], [FW.m, 4], [FW.s, 2]]) { A.addUpdateRange(o * d, FWN * d); A.needsUpdate = true; }
+  FW.u.uP.value[sl].set(x, y, z, T); FW.u.uQ.value[sl].set(life, kd, g, fl); FW.u.uE.value[sl].set(...e);
+  const lc = kind === 'willow' || kind === 'palm' || kind === '2027' || kind === 'fu' ? gold : c0; FW.last = Object.assign(FW.B[sl], { t0: T, life, c: lc, x, y, z, kind, used, soft }); return FW.last;
+}
+const _fwc = new THREE.Color();
+function fwLight() { _fwc.setRGB(0, 0, 0); for (const b of FW.B) { const a = T - b.t0; if (a < 0 || a > 2.2) continue; const q = Math.min(1, a * 14) * Math.exp(-a * 2.4) * 9 / (9 + Math.hypot(b.x, b.z)) * (b.soft ? 0.7 : 1); _fwc.r += b.c.r * q; _fwc.g += b.c.g * q; _fwc.b += b.c.b * q; } NYFW.value.set(Math.min(1, _fwc.r), Math.min(1, _fwc.g), Math.min(1, _fwc.b)).multiplyScalar(nyVis.value); }
+const NY_GROUP = [nyLife, nyPts, nyBits2.P, nyFire, nySteam, FW.P]; for (const p of NY_GROUP) p.visible = false;
 
 // ───────────────────────── solid shapes under the glow
 // Every body gets a dark, softly lit shape just beneath its particles, so things behind it are hidden and the glow reads as fur, bark or snow.
@@ -1578,7 +1873,7 @@ class Cards {
   }
   mesh(vis, self = 0.5, o = {}) {
     if (!o.dyn && !o.own && !o.glass) { // fall's leaves stay leaves; all the rest turns into sparks that sway from the same roots
-      if (vis === springVis || vis === winterVis || vis === xmasVis) return null; const F = new PB(1 << 14), L = new Cards(), q0 = isMobile ? 0.6 : 1; for (let i = 0; i < this.n; i++) { const cl = Math.round(this.m[i * 4 + 3]), r = i * 4; if (cl === CELL.seagrass) continue; if (SOLIDLEAF.has(cl)) { for (const [k, s] of [['a', 3], ['b', 3], ['m', 4], ['c', 3], ['r', 4]]) for (let q = 0; q < s; q++) L[k].push(this[k][i * s + q]); L.n++; continue; }
+      if (vis === springVis || vis === winterVis || vis === campVis || vis === xmasVis) return null; const F = new PB(1 << 14), L = new Cards(), q0 = isMobile ? 0.6 : 1; for (let i = 0; i < this.n; i++) { const cl = Math.round(this.m[i * 4 + 3]), r = i * 4; if (cl === CELL.seagrass) continue; if (SOLIDLEAF.has(cl)) { for (const [k, s] of [['a', 3], ['b', 3], ['m', 4], ['c', 3], ['r', 4]]) for (let q = 0; q < s; q++) L[k].push(this[k][i * s + q]); L.n++; continue; }
         const H = 1, fx = this.r[r + 3], pet = PETALS.has(cl), n = Math.max(3, Math.round((SPARKN[cl] || 12) * q0)), s = Math.sqrt(this.m[r + 1] * this.m[r + 2]); cardSparks(this, i, n, (x, y, z, c, v, li) => F.add(x, y, z, this.r[r], this.r[r + 1], this.r[r + 2], H, c, clamp(s * (pet ? 0.13 : 0.1), 0.012, 0.03), fx, (pet ? 0.62 : 0.42) * li)); }
       if (F.n) F.points(mat(PLANT_VS, { uMax: { value: 24 }, uAlpha: vis }, ONE)); return L.n ? L.mesh(vis, self, { ...o, glass: 2 }) : null;
     }
@@ -1594,6 +1889,7 @@ const SKYP = {
   spring: ['#03020c', '#05030f', '#0a0616', '#020106', '#000000', 0, '#000000', 0, 0],
   summer: ['#021020', '#031628', '#05203a', '#020c18', '#000000', 0, '#000000', 0, 1],
   fall: ['#050209', '#08030c', '#100610', '#030105', '#000000', 0, '#000000', 0, 0],
+  ny: ['#05030f', '#0a0717', '#1a0c1c', '#04020a', '#000000', 0, '#000000', 0, 0],
   winter: ['#02040e', '#040816', '#081024', '#02030a', '#000000', 0, '#000000', 0, 0],
   sea: ['#0a5a86', '#064468', '#03304e', '#010c1c', '#000000', 0, '#000000', 0, 0],
 };
@@ -1655,7 +1951,7 @@ const _tod = new THREE.Color(), TODP = [ // [from hour, strength, overhead, midd
 function todNow() { const d = new Date(), h = d.getHours() + d.getMinutes() / 60; let P = TODP[0]; for (const q of TODP) if (h >= q.h) P = q; TOD.c = P.c; TOD.k = world === 'sea' ? 0 : P.k; }
 const TOD = { on: false, c: TODP[0].c, w: 0, col: C('#000000'), k: 0 }; // "real time of day" leans the sky toward the hour outside your window
 function updateSky(dt, snap) {
-  const t = SKYT[world], k = snap ? 1 : 1 - Math.exp(-dt * 1.3);
+  const t = SKYT[wKey()], k = snap ? 1 : 1 - Math.exp(-dt * 1.3);
   TOD.w += ((TOD.on ? 1 : 0) - TOD.w) * k;
   if (TOD.w > 0.01) todNow(); for (const n of SKY_KEYS) { const c = TOD.w > 0.01 && TOD.k && TOD.c[n] ? _tod.copy(t[n]).lerp(TOD.c[n], TOD.k * TOD.w) : t[n]; SKYU[n].value.lerp(c, k); }
   for (const n of ['uGs', 'uMw', 'uMoonK']) SKYU[n].value += (t[n] - SKYU[n].value) * k;
@@ -1683,7 +1979,7 @@ let headCards = null, pineTree = null; const TENTK = { v: 1 }; // the canvas tur
 // ── winter: pines with real boughs and snow resting on them, a canvas tent lit from inside
 {
   const s0 = seed; seed = 1717;
-  const W = new Cards(), X = new Cards(), T1 = new SolidSet(winterVis), NEED = [C('#1f6a4c'), C('#2a7a58'), C('#185a42'), C('#35855c')], SNW = [C('#c8d8f6'), C('#e6eefc'), C('#b4c8ee')];
+  const W = new Cards(), X = new Cards(), T1 = new SolidSet(campVis), NEED = [C('#1f6a4c'), C('#2a7a58'), C('#185a42'), C('#35855c')], SNW = [C('#c8d8f6'), C('#e6eefc'), C('#b4c8ee')];
   const tree = (K, S1, x, y, z, H, R, nL, per, snow, lit) => {
     for (let L = 0; L < nL; L++) {
       const f = L / nL, y0 = y + (0.1 + 0.86 * Math.pow(f, 0.92)) * H, len = (R * (1 - f) * 1.04 + 0.09) * (L % 2 ? 0.86 : 1), n = Math.max(5, Math.round(per * (1 - f * 0.65)));
@@ -1700,9 +1996,9 @@ let headCards = null, pineTree = null; const TENTK = { v: 1 }; // the canvas tur
   const mq = isMobile ? 0.7 : 1;
   for (const p of PINES) tree(W, T1, p.x, p.y, p.z, p.H, 0.68 * p.H / 3.6, isMobile ? 17 : 24, 13 * mq, 0.3, 1);
   tree(X, null, XT.x, XT.y, XT.z, XT.H, XT.R * 0.95, isMobile ? 17 : 24, 19 * mq, 0.1, 1.25);
-  W.mesh(winterVis, 0.22); X.mesh(xmasVis, 0.34);
+  W.mesh(campVis, 0.22); X.mesh(xmasVis, 0.34);
   // the tent's two slopes and back wall in woven canvas; light from the lantern glows through
-  const TV = { get value() { return winterVis.value * TENTK.v; } }, TS = new SolidSet(TV), y0 = baseY(TENT.x, TENT.z), { w, L, H, a } = TENT, pt = (lx, ly, lz) => { const [wx, wz] = rotXZ(lx, lz, a); return [TENT.x + wx, y0 + ly, TENT.z + wz]; }, N = 8;
+  const TV = { get value() { return campVis.value * TENTK.v; } }, TS = new SolidSet(TV), y0 = baseY(TENT.x, TENT.z), { w, L, H, a } = TENT, pt = (lx, ly, lz) => { const [wx, wz] = rotXZ(lx, lz, a); return [TENT.x + wx, y0 + ly, TENT.z + wz]; }, N = 8;
   const slope = (sd, u, s) => { const sag = 0.08 * Math.sin(Math.PI * u) * Math.cos(s / L * 1.5); return pt(sd * (w * u - sag * 0.5) * 0.985, (H * (1 - u) - sag) * 0.985, s); };
   for (const sd of [1, -1]) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const A = slope(sd, i / N, -L + 2 * L * j / N), B = slope(sd, (i + 1) / N, -L + 2 * L * j / N), C2 = slope(sd, (i + 1) / N, -L + 2 * L * (j + 1) / N), D = slope(sd, i / N, -L + 2 * L * (j + 1) / N); TS.quad(A, B, C2, D, j % 2 ? '#a8763e' : '#b8864a'); }
   TS.quad(pt(-w, 0, -L), pt(w, 0, -L), pt(0, H, -L), pt(0, H, -L), '#94683a');
@@ -2766,10 +3062,10 @@ for (const [x, y, z, b, s2] of [[0, 0.44, 0.12, BI.chest, 0.55], [0, 0.44, -0.18
 }
 const PUPFP = { value: 0 }, PUPPTS = new THREE.Points(), SPUPC = V3();
 const pupMat = new THREE.ShaderMaterial({
-  uniforms: { ...U, uVis: ONE, uB: { value: bones.map(() => new THREE.Matrix4()) }, uPant: { value: 0 }, uXmas: xmasVis, uWLv: WLU, uWet: WETU, uFP: PUPFP, uDay, uDayK },
+  uniforms: { ...U, uVis: ONE, uB: { value: bones.map(() => new THREE.Matrix4()) }, uPant: { value: 0 }, uXmas: { get value() { return Math.max(xmasVis.value, nyVis.value); } }, uNy: nyVis, uWLv: WLU, uWet: WETU, uFP: PUPFP, uDay, uDayK },
   vertexShader: `
 uniform float uFP;
-uniform mat4 uB[${NB}]; uniform float uTime, uScale, uIntro, uPant, uXmas, uWet;
+uniform mat4 uB[${NB}]; uniform float uTime, uScale, uIntro, uPant, uXmas, uWet, uNy;
 ${UW_GLSL}
 attribute vec3 aLB; attribute vec4 aSk; attribute vec3 aColor; attribute vec2 aSz;
 varying vec3 vColor; varying float vAlpha;
@@ -2779,7 +3075,7 @@ void main(){
   vec3 wb = (uB[int(aSk.y+0.5)]*vec4(aLB,1.0)).xyz;
   vec3 p = mix(wb, wa, aSk.z);
   float r = aSk.w, alpha = aSz.y;
-  if(alpha < -1.5){ alpha = (-alpha - 2.0)*uXmas; } else if(alpha < 0.0){ alpha = -alpha*uPant; p.y -= uPant*0.035; }
+  vec3 aCol = aColor; if(alpha < -1.5){ alpha = (-alpha - 2.0)*uXmas; if(aColor.g > aColor.r) aCol = mix(aColor, vec3(1.0, 0.70, 0.20), uNy); } else if(alpha < 0.0){ alpha = -alpha*uPant; p.y -= uPant*0.035; }
   p += 0.006*(1.0 - 0.7*uWet)*vec3(sin(uTime*6.0+r*80.0), sin(uTime*5.3+r*60.0), cos(uTime*6.7+r*70.0));
   float e = introE(r*0.5+0.5);
   p = mix(p + introScatter(r)*0.6, p, e);
@@ -2789,7 +3085,7 @@ void main(){
   vAlpha = alpha*clamp(sz/1.6,0.45,1.0)*(1.0 + 0.9*smoothstep(4.0, 14.0, -mv.z))*(0.85+0.15*sin(uTime*3.0+r*40.0))*e*(1.0 - 0.45*uw);
   if(uFP > 0.5) vAlpha *= smoothstep(0.30, 0.62, length(mv.xyz))*(aSz.x > 0.1 ? 0.0 : 0.5);
   gl_PointSize = clamp(sz, 1.3, aSz.x > 0.1 ? 160.0 : 22.0);
-  vColor = mix(aColor, aColor*vec3(0.5, 0.85, 0.95), uw*0.7)*mix(vec3(1.0), vec3(0.64, 0.56, 0.48), uWet);
+  vColor = mix(aCol, aCol*vec3(0.5, 0.85, 0.95), uw*0.7)*mix(vec3(1.0), vec3(0.64, 0.56, 0.48), uWet);
   gl_Position = projectionMatrix*mv;
 }`, fragmentShader: FRAG, transparent: true, depthWrite: false, ...GLOWB
 });
@@ -2946,8 +3242,8 @@ function updateGround(dt) {
 }
 // ── solid cores for the scenery: snowman, tent logs, tree trunks, pumpkins, stones
 {
-  const W = new SolidSet(winterVis), F = new SolidSet(fallVis), S2 = new SolidSet(summerVis), hy = (x, z) => groundY(x, z) + snowD(x, z);
-  const SN = new SolidSet(winterVis); for (const [r, cy] of [[0.64, 0.54], [0.46, 1.42], [0.33, 2.08]]) SN.ball(SNOWMAN.x, SNOWMAN.y0 + cy, SNOWMAN.z, r * 0.93, r * 0.93, r * 0.93, '#a4a8b6', true);
+  const W = new SolidSet(campVis), F = new SolidSet(fallVis), S2 = new SolidSet(summerVis), hy = (x, z) => groundY(x, z) + snowD(x, z);
+  const SN = new SolidSet(campVis); for (const [r, cy] of [[0.64, 0.54], [0.46, 1.42], [0.33, 2.08]]) SN.ball(SNOWMAN.x, SNOWMAN.y0 + cy, SNOWMAN.z, r * 0.93, r * 0.93, r * 0.93, '#a4a8b6', true);
   for (const L of LOGS) { const [ax, az] = rotXZ(1.06, 0, L.a), y = L.top.y - 0.32; W.tube([L.x - ax, y, L.z - az], [L.x + ax, y, L.z + az], 0.28, 0.28, '#5a4030', 14); for (const sd of [1, -1]) W.cap([L.x + ax * sd, y, L.z + az * sd], [ax * sd, 0, az * sd], 0.28, '#b89468', 14); }
   for (const Tr of FTREES) { const b = Tr.kind === 'birch'; for (let k = 0; k < 6; k++) { const t0 = k / 6, t1 = (k + 1) / 6, q = t => Tr.r * (1 - 0.6 * t) * (1 + 0.25 * Math.max(0, 0.12 - t) / 0.12) * 0.94, P = t => [Tr.x + Tr.lx * t * t, Tr.y + t * Tr.H * 0.72, Tr.z + Tr.lz * t * t]; F.tube(P(t0), P(t1), q(t0), q(t1), b ? '#8a8078' : '#4a3426', 10); } for (const b2 of Tr.limbs) F.tube(b2[0], b2[1], 0.06, 0.018, b ? '#7a7068' : '#432e22', 6); }
   for (const o of FOBST) if (o.pump) F.ball(o.x, groundY(o.x, o.z) + o.cr * 0.78, o.z, o.cr * 0.93, o.cr * 0.72, o.cr * 0.93, '#a04c10', true);
@@ -2958,7 +3254,7 @@ function updateGround(dt) {
   W.mesh(0.04); F.mesh(0.06); S2.mesh(0.08);
 }
 // who casts a shadow: the puppy, whichever animals are near, and the still things around them
-const SHW = { kite: [], mush: [], cabin: [], spring: [], summer: [], fall: [], winter: [], sea: [] };
+const NYSH = [[0, 0, 1.75, 0.5], ...NYFAM.map(P => [P.x, P.z, P.stand ? 0.4 : 0.6, 0.5]), [NYT.stove.x, NYT.stove.z, 0.9, 0.5], [NYT.goat.x, NYT.goat.z, 0.7, 0.5]], SHW = { kite: [], mush: [], cabin: [], spring: [], summer: [], fall: [], winter: [], sea: [] };
 SHW.winter.push([SNOWMAN.x, SNOWMAN.z, 0.75, 0.75], [TENT.x, TENT.z, 1.9, 0.4]);
 SHW.summer.push([WILLOW.x, WILLOW.z, 1.7, 0.45], ...SUMBUSH.slice(0, 5).map(b => [b.x, b.z, b.r * 1.25, 0.7])); SHW.fall.push(...FTREES.map(t => [t.x, t.z, 1.4, 0.45]));
 function updateShadows() {
@@ -2967,7 +3263,7 @@ function updateShadows() {
   shadow(pup.x + hx * 0.3 * L, pup.z + hz * 0.3 * L, 0.36 + h * 0.3, k); shadow(pup.x - hx * 0.28 * L, pup.z - hz * 0.28 * L, 0.38 + h * 0.3, k);
   for (const W of WALKERS) if (W.active && !W.hidden && W.alpha > 0.3) { const p = W.c.pts.position, y = topY(p.x, p.z), hh = Math.max(0, p.y - y), r = W.def.shR || 0.35; shadow(p.x, p.z, r + hh * 0.3, 0.85 * W.alpha * Math.exp(-hh * 1.4)); }
   if (RAB.active) shadow(RAB.x, RAB.z, 0.3, 0.7);
-  for (const s of SHW[world]) shadow(...s);
+  for (const s of NY.on && world === 'winter' ? NYSH : SHW[world]) shadow(...s);
 }
 function keepCameraUp() {
   if (world === 'sea') return seaCamera();
@@ -3426,7 +3722,7 @@ const W_WINTER = [['run', 2], ['trot', 2.2], ['walk', 1.8], ['sniff', 1], ['idle
 function nextState() {
   const p = pup.state, w = world === 'winter';
   { const g = GAME.next(p); if (g) return g; }
-  { const sn = seasonNext(p); if (sn) return sn; }
+  { const sn = seasonNext(p) || nyNext(p); if (sn) return sn; }
   switch (p) {
     case 'roll': return 'shake';
     case 'bow': { const a = pup.afterBow; pup.afterBow = null; return a || 'run'; }
@@ -3458,7 +3754,7 @@ function nextState() {
     case 'petHead': case 'petChin': case 'paw': case 'kiss': case 'wiggle': case 'lean': return pick(['bow', 'sit', 'idle', 'trot', 'wiggle']);
     case 'petLie': { const r = pup.petReturn; pup.petReturn = null; return r || 'sit'; }
   }
-  const pool = (w ? (xmasOn ? W_WINTER.concat(W_XMAS) : W_WINTER) : world === 'summer' ? W_SUMMER : world === 'fall' ? W_FALL : W_SPRING).filter(([s]) => s !== p && seasonOk(s) && !(s === 'giftGo' && !pickGift()) && !(s === 'stalk' && findFirefly() < 0) && !(s === 'chaseBf' && !findBf()) && !(s === 'snap' && !(snowOn && snowAmt > 0.15)));
+  const pool = (w ? (NY.on ? W_NY : xmasOn ? W_WINTER.concat(W_XMAS) : W_WINTER) : world === 'summer' ? W_SUMMER : world === 'fall' ? W_FALL : W_SPRING).filter(([s]) => s !== p && seasonOk(s) && !(s === 'giftGo' && !pickGift()) && !(s === 'stalk' && findFirefly() < 0) && !(s === 'chaseBf' && !findBf()) && !(s === 'snap' && !(snowOn && snowAmt > 0.15)));
   let tot = pool.reduce((a, [, x]) => a + x, 0), r = rnd() * tot;
   for (const [s, x] of pool) { if ((r -= x) < 0) return s; }
   return 'walk';
@@ -3582,6 +3878,7 @@ function updatePuppy(dt, t) {
   if (pup.state === 'steer') turnRate = povDrive(dt); else {
   if (STn.leap) pup.v = pup.leapV; else pup.v += clamp(vt - pup.v, -4 * dt, 2.6 * dt);
   pup.x += Math.sin(pup.h) * pup.v * dt; pup.z += Math.cos(pup.h) * pup.v * dt; }
+  if (NY.on && !OW.on) { const q = pup.x * NYFWD[0] + pup.z * NYFWD[1] + 4.7; if (q < 0) { const m = Math.min(0.3, -q); pup.x += NYFWD[0] * m; pup.z += NYFWD[1] * m; } }
   if (!inside(pup.x, pup.z, 0.7)) { const r = Math.hypot(pup.x, pup.z); pup.x *= (r - 0.06) / r; pup.z *= (r - 0.06) / r; if (STn.move && !STn.noArrive && pup.state !== 'carry') wanderTarget(2, 6); }
   if (sMix > 0.5 && !WATER_OK.has(pup.state) && pondQ(pup.x, pup.z) < 1.04) { const [x2, z2] = pondPt(pondTh(pup.x, pup.z), 1.04); pup.x = x2; pup.z = z2; }
   for (const o of OB()) { if ((o.tent && tentFree) || o.pond) continue; const ox = pup.x - o.x, oz = pup.z - o.z, d = Math.hypot(ox, oz); if (d < o.r) { pup.x = o.x + ox / (d || 1) * o.r; pup.z = o.z + oz / (d || 1) * o.r; } }
@@ -4723,7 +5020,7 @@ function updateVisitors(dt, t) {
   for (const W of WALKERS) updateWalker(W, dt, t);
   updateSeasonGuests(dt, t);
   noticeVisitors(dt);
-  if (T > VIS.next && !trans) {
+  if (T > VIS.next && !trans && !NY.on) {
     const n = guestCount();
     const sm = world === 'summer';
     if (n < 2 && (n === 0 || rnd() < (sm ? 0.7 : 0.45))) { const pool = GUEST_KINDS[world].filter(k => !guestOn(k)); if (pool.length) spawnGuest(sm ? summerPick(pool) : pick(pool)); VIS.next = T + (sm ? rr(16, 28) : rr(28, 50)); }
@@ -6704,18 +7001,18 @@ function whaleSnd(k = 1) { if (!can()) return; const t = aNow(), d = pan(rr(-0.5
 // ───────────────────────── world switching
 let trans = false, snowOn = true, snowAmt = 0.45, fireBoost = 0;
 const ttl = document.getElementById('ttl'), sub = document.getElementById('sub');
-const WTITLE = { mush: ['Dream Mushrooms', 'a golden puppy among lanterns with gills'], cabin: ['Dream Cabin', 'a golden puppy by an emerald lake'], kite: ['Dream Kites', 'a golden puppy under one enormous cloud'], spring: ['Dream Meadow', 'a golden puppy in a field of light'], summer: ['Dream Summer', 'a golden puppy by a pond of light'], fall: ['Dream Autumn', 'a golden puppy among the falling leaves'], winter: ['Dream Winter', 'a golden puppy by a campfire of light'], sea: ['Dream Ocean', 'a golden puppy in a sea of light'] };
+const WTITLE = { mush: ['Dream Mushrooms', 'a golden puppy among lanterns with gills'], cabin: ['Dream Cabin', 'a golden puppy by an emerald lake'], kite: ['Dream Kites', 'a golden puppy under one enormous cloud'], spring: ['Dream Meadow', 'a golden puppy in a field of light'], summer: ['Dream Summer', 'a golden puppy by a pond of light'], fall: ['Dream Autumn', 'a golden puppy among the falling leaves'], ny: ['Dream New Year', 'a golden puppy on New Year’s Eve'], winter: ['Dream Winter', 'a golden puppy by a campfire of light'], sea: ['Dream Ocean', 'a golden puppy in a sea of light'] };
 function updateTitle() {
-  const w = world === 'winter', x = w && xmasOn, [a, b] = x ? ['Dream Christmas', 'a golden puppy beneath the twinkling tree'] : WTITLE[world];
+  const w = world === 'winter', ny = wKey() === 'ny', x = w && xmasOn && !ny, [a, b] = ny ? WTITLE.ny : x ? ['Dream Christmas', 'a golden puppy beneath the twinkling tree'] : WTITLE[world];
   ttl.textContent = a; sub.textContent = b;
   document.body.classList.toggle('xmas', x);
-  paintFireflies(x ? 2 : w ? 1 : world === 'summer' ? 3 : world === 'fall' ? 4 : 0);
+  paintFireflies(ny ? 5 : x ? 2 : w ? 1 : world === 'summer' ? 3 : world === 'fall' ? 4 : 0);
 }
 function setXmas(on, quiet) {
   xmasOn = on; document.getElementById('xmas').setAttribute('aria-pressed', on);
   const i = OBST.indexOf(XOB); if (on && i < 0) OBST.push(XOB); else if (!on && i >= 0) OBST.splice(i, 1);
   updateTitle();
-  if (on && world === 'winter') {
+  if (on && world === 'winter' && !NY.on) {
     const ox = pup.x - XOB.x, oz = pup.z - XOB.z, d = Math.hypot(ox, oz);
     if (d < XOB.r + 0.3) { pup.x = XOB.x + ox / (d || 1) * (XOB.r + 0.3); pup.z = XOB.z + oz / (d || 1) * (XOB.r + 0.3); }
     if (!quiet) { sparkleSnd(); if (isFree() || pup.state === 'watch') setState('treeGaze', { label: 'oh! a Christmas tree appeared!' }); }
@@ -6723,13 +7020,13 @@ function setXmas(on, quiet) {
   if (!quiet) savePrefs();
 }
 function setWorld(w) {
-  if (w === world || !VISU[w] || veilBusy) return; if (!POVW.has(w)) povSet(false, true);
+  const ny = w === 'ny'; if (w === wKey() || veilBusy) return; if (ny) w = 'winter'; if (!VISU[w]) return; NY.want = ny; if (!POVW.has(w)) povSet(false, true);
   if (SPW[w] || SPW[world]) ktGo(w); else if (w === 'sea' || world === 'sea') seaDive(w); else switchWorld(w);
 }
-const snapVis = () => { trans = false; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); };
+const snapVis = () => { trans = false; NY.k = NY.on ? 1 : 0; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); };
 function switchWorld(w) {
-  const from = world; if (from === 'sea') seaLeave(); if (SPW[from]) { world = w; ktLeave(); } world = w; trans = true;
-  for (const k of ['spring', 'summer', 'fall', 'winter', 'sea', 'kite', 'mush', 'cabin']) { document.body.classList.toggle(k, w === k); document.getElementById('w' + k[0].toUpperCase() + k.slice(1)).setAttribute('aria-pressed', w === k); }
+  const from = world, ny0 = NY.on; NY.on = w === 'winter' && NY.want; if (ny0 && !NY.on) nyExit(); if (from === 'sea') seaLeave(); if (SPW[from]) { world = w; ktLeave(); } world = w; trans = true;
+  for (const k of ['spring', 'summer', 'fall', 'winter', 'sea', 'kite', 'mush', 'cabin', 'ny']) { const on = (NY.on ? 'ny' : w) === k; document.body.classList.toggle(k, on); document.getElementById('w' + k[0].toUpperCase() + k.slice(1)).setAttribute('aria-pressed', on); }
   updateTitle(); worldSnd();
   if (OWL.active) owlLeave(); flushBirds();
   if (RAB.active) { RAB.out = 1; RAB.hopS = 0; RAB.mode = 'hop'; }
@@ -6741,10 +7038,13 @@ function switchWorld(w) {
   for (const o of OB()) { if (o.pond) continue; const ox = pup.x - o.x, oz = pup.z - o.z, d = Math.hypot(ox, oz); if (d < o.r + 0.3) { pup.x = o.x + ox / (d || 1) * (o.r + 0.3); pup.z = o.z + oz / (d || 1) * (o.r + 0.3); } }
   pup.swim = 0; pupDive = 0; if (w === 'sea') { snapVis(); seaEnter(); return; } if (SPW[w]) { snapVis(); ktEnter(); return; } if (from === 'sea' || SPW[from]) { snapVis(); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }
   setState('shake');
-  pup.inTent = false;
+  pup.inTent = false; if (NY.on) nyEnter();
   VIS.next = w === 'summer' ? T + 6 : Math.max(VIS.next, T + 14);
 }
-const W_GROUPS = () => [[SPRING_GROUP, springVis], [SUMMER_GROUP, summerVis], [FALL_GROUP, fallVis], [WINTER_GROUP, winterVis]];
+const W_GROUPS = () => [[SPRING_GROUP, springVis], [SUMMER_GROUP, summerVis], [FALL_GROUP, fallVis], [WINTER_GROUP, winterVis], [CAMP_GROUP, campVis], [NY_GROUP, nyVis]];
+let nyGk = 0; const NYGC = [];
+function nyGlow(k) { k = Math.round(k * 12) / 12; if (k === nyGk) return; nyGk = k; LANDONLY[1].geometry.setDrawRange(0, k > 0.3 ? TRAIL0 : Infinity); bloom.separableBlurMaterials.forEach((m, j) => { const u = m.uniforms.gaussianCoefficients, a = NYGC[j] || (NYGC[j] = u.value.slice()), n = a.length; u.value = a.map((v, i) => lerp(v, a[0] * Math.exp(-0.5 * (i * 2.3 / n) ** 2), k)); }); }
+
 function updateWorld(dt) {
   const A = VISU[world];
   if (trans) {
@@ -6758,14 +7058,15 @@ function updateWorld(dt) {
   sMix += ((world === 'summer' ? 1 : 0) - sMix) * kE; if (world !== 'summer' && sMix < 0.002) sMix = 0;
   WLU.value = sMix > 0.5 ? WL : -100;
   xmasK = clamp(xmasK + (xmasOn ? dt : -dt) / 1.8, 0, 1);
-  xmasVis.value = winterVis.value * xmasK; knitVis.value = winterVis.value * (1 - xmasK);
+  NY.k = winterVis.value < 0.02 ? (NY.on ? 1 : 0) : clamp(NY.k + (NY.on ? dt : -dt) / 1.8, 0, 1); nyVis.value = OW.on ? 0 : winterVis.value * NY.k; campVis.value = winterVis.value * (1 - NY.k); nyGlow(nyVis.value); if (nyVis.value < 0.002 && NYFW.value.x + NYFW.value.y + NYFW.value.z) NYFW.value.set(0, 0, 0);
+  xmasVis.value = campVis.value * xmasK; knitVis.value = campVis.value * (1 - xmasK);
   for (const p of XMAS_GROUP) p.visible = xmasVis.value > 0.002;
   knitPts.visible = knitVis.value > 0.002;
   for (const [G, V] of W_GROUPS()) for (const p of G) p.visible = V.value > 0.002;
   fallPts.geometry.setDrawRange(0, snowOn ? Math.round(NSF * snowAmt) : 0);
   fireBoost = Math.max(0, fireBoost - dt);
   const fl = 0.78 + 0.22 * (Math.sin(T * 13) * 0.5 + Math.sin(T * 7.3 + 1) * 0.3 + Math.sin(T * 23.1) * 0.2) + fireBoost * 0.6;
-  U.uFire.value.set(FIRE.x, FIRE.z, winterVis.value, fl);
+  U.uFire.value.set(FIRE.x, FIRE.z, winterVis.value, lerp(fl, 0.72, NY.k));
   bloom.strength = lerp(0.62, 0.52, winterVis.value) - 0.05 * RAINU.value;
 }
 
@@ -6802,7 +7103,7 @@ let AC = null, outGain = null, master = null, musicBus = null, verb = null, nois
 let windF = null, windFt = 0, windGain = null, wind2Gain = null, crackleGain = null, rumbleGain = null, rustleGain = null, rainGain = null, waterGain = null, leafGain = null;
 let soundOn = false, musicOn = false, volume = 0.5, nextChime = 0;
 const PREF = (() => { try { return JSON.parse(localStorage.getItem('dreamMeadowPrefs') || '{}') || {}; } catch (e) { return {}; } })();
-function savePrefs() { try { localStorage.setItem('dreamMeadowPrefs', JSON.stringify({ sound: soundOn, music: musicOn, vol: volume, xmas: xmasOn, lily: +LILY.value.toFixed(4) })); } catch (e) { /* storage blocked: fine */ } }
+function savePrefs() { try { localStorage.setItem('dreamMeadowPrefs', JSON.stringify({ sound: soundOn, music: musicOn, vol: volume, xmas: xmasOn, nySky: NY.sky, nyAmt: NY.amt, lily: +LILY.value.toFixed(4) })); } catch (e) { /* storage blocked: fine */ } }
 if (typeof PREF.vol === 'number') volume = clamp(PREF.vol, 0, 1);
 function noiseBuf(sec, fn, ch = 1) { const b = AC.createBuffer(ch, Math.floor(AC.sampleRate * sec), AC.sampleRate); for (let c = 0; c < ch; c++) fn(b.getChannelData(c), c); return b; }
 function initAudio() {
@@ -7039,14 +7340,14 @@ function updateAudio(dt) {
   const breeze = 0.03 + windS * 0.22 * clamp(Math.hypot(fbx[i], fbz[i]) / 0.35, 0.2, 1.4);
   sndTo(windGain, breeze * (0.3 + 0.5 * sp), t, 0.4);
   sndTo(wind2Gain, wv * (0.015 + windS * 0.07), t, 0.6); if (wv > 0.01 && t > windFt) { windFt = t + 0.7; windF.frequency.setTargetAtTime(330 + 140 * Math.sin(t * 0.377), t, 0.9); }
-  const fd = Math.hypot(camera.position.x - FIRE.x, camera.position.z - FIRE.z), fk = wv * clamp(6 / fd, 0.15, 1);
+  const fd = Math.hypot(camera.position.x - (NY.on ? NYT.stove.x : FIRE.x), camera.position.z - (NY.on ? NYT.stove.z : FIRE.z)), fk = wv * clamp(6 / fd, 0.15, 1) * (NY.on ? 0.55 : 1);
   sndTo(crackleGain, fk * 0.5, t, 0.3); sndTo(rumbleGain, fk * 0.2 * (1 + fireBoost), t, 0.3);
   sndTo(rustleGain, sp * clamp((pup.v - 0.3) / 2.5, 0, 1) * near(pup.x, pup.z, 6) * 0.045, t, 0.08);
   natT.bird -= dt; natT.cricket -= dt; natT.pop -= dt; natT.hoot -= dt; natT.dig -= dt;
   if (natT.bird < 0) { const bs = sp - summerVis.value; natT.bird = bs > 0.5 ? rr(4, 11) : rr(14, 30); if (bs > 0.5 || (wv > 0.5 && Math.random() < 0.35)) birdsong(Math.random() * 1.6 - 0.8); }
   if (natT.cricket < 0) { natT.cricket = rr(0.35, 1.1) * (SLITE ? 2.5 : 1); if (sp > 0.5 && (!KT.on || KT.kind === 'mush')) cricket(Math.random() * 1.4 - 0.7); }
   if (natT.pop < 0) { natT.pop = rr(0.8, 3.5); if (fk > 0.2) firePop(fk); }
-  if (natT.hoot < 0) { natT.hoot = rr(45, 90); if (wv > 0.5 && !OWL.active) hoot(0.35); }
+  if (natT.hoot < 0) { natT.hoot = rr(45, 90); if (wv > 0.5 && !OWL.active && !NY.on) hoot(0.35); }
   if (pup.state === 'dig' && natT.dig < 0) { natT.dig = rr(0.16, 0.24); scratchSnd(); }
   seasonAudio(dt, t);
   if (T > nextChime) { nextChime = T + rr(8, 16); chime(0.022); }
@@ -7243,6 +7544,7 @@ function buildSong(S) {
         else if (S.comp === 'block') { if (bt === 0 || bt === beats / 2) add(b0 + x, S.beat, 'bass', deg(c, 0, 2), 0.1); for (let k = 1; k <= 3; k++) add(b0 + x, S.beat * 0.8, S.ci, deg(c, k, 3), 0.032); }
         if (S.perc === 'sleigh') { add(b0 + x, 0, 'sleigh', 0, 0.032); add(b0 + x + S.beat / 2, 0, 'sleigh', 0, 0.016); }
         else if (S.perc === 'sleighSoft' && bt % 2 === 0) add(b0 + x, 0, 'sleigh', 0, 0.016);
+        else if (S.perc === 'drum') { if (bt % 2 === 0) add(b0 + x, 0, 'drum', 0, bt % 4 ? 0.05 : 0.085); else if (bi % 4 === 3) add(b0 + x + S.beat / 2, 0, 'drum', 0, 0.035); }
         else if (S.perc === 'shaker') { add(b0 + x, 0, 'shaker', 0, 0.018); add(b0 + x + S.beat / 2, 0, 'shaker', 0, 0.01); }
       }
       if (S.comp === 'arp' || S.comp === 'arp68') {
@@ -7257,7 +7559,7 @@ function buildSong(S) {
   return { ev: ev.sort((a, b) => a.u - b.u), units: L * S.loops, spu: 60 / S.bpm };
 }
 const MUS = { theme: null, ev: null, i: 0, t0: 0, end: 0, spu: 0, gain: null, order: {}, idx: {} };
-const themeNow = () => KT.on ? KT.kind : OW.on ? (world === 'winter' && OW.xmas ? 'xmas' : world) : world === 'winter' ? (xmasOn ? 'xmas' : 'winter') : world;
+const themeNow = () => KT.on ? KT.kind : OW.on ? (world === 'winter' && OW.xmas ? 'xmas' : world) : world === 'winter' ? (NY.on ? 'ny' : xmasOn ? 'xmas' : 'winter') : world;
 function fadeSong() {
   if (MUS.gain) { const g = MUS.gain, t = aNow(); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + 1.2); setTimeout(() => g.disconnect(), 4000); MUS.gain = null; }
   MUS.ev = null;
@@ -7417,7 +7719,7 @@ function pet(part) {
 }
 // ── christmas: tap a present to open it, tap the tree to make it sparkle
 function hitXmas(cx, cy, touch) {
-  if (world !== 'winter' || xmasVis.value < 0.3) return null;
+  if (world !== 'winter' || NY.on || xmasVis.value < 0.3) return null;
   ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   let best = null, bd = 1e9;
   const test = (x, y, z, r, what) => { _hs.set(_hc.set(x, y, z), r); if (ray.ray.intersectSphere(_hs, _hv)) { const d = _hv.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = what; } } };
@@ -7467,6 +7769,7 @@ canvas.addEventListener('pointerup', e => {
     const part = hitPuppy(e.clientX, e.clientY, e.pointerType === 'touch'); if (part) { pet(part); return; }
     if (!armed && GAME.tapB(e)) return;
     if (world === 'sea') { seaTap(e, moved); return; }
+    if (!armed && world === 'winter' && nyTap(e.clientX, e.clientY, e.pointerType === 'touch')) return;
     if (!armed) { const x = hitXmas(e.clientX, e.clientY, e.pointerType === 'touch'); if (x === 'tree') { treeSparkle(); return; } if (x) { openGift(x, false); return; } }
   }
   if (world === 'sea') { seaTap(e, moved); return; }
@@ -7601,6 +7904,7 @@ const GAME = (() => {
   const GPT = {}, gpts = k => { if (GPT[k]) return GPT[k]; const c = document.createElement('canvas'); c.width = c.height = 72; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(3, 3); x.fill(new Path2D(GLY[k]), k === 'flake' || k === 'bone' ? 'nonzero' : 'evenodd'); const d = x.getImageData(0, 0, 72, 72).data, o = []; for (let j = 0; j < 72; j++) for (let i = 0; i < 72; i++) if (d[(j * 72 + i) * 4 + 3] > 90) { const e = i < 2 || j < 2 || i > 69 || j > 69 || d[(j * 72 + i - 2) * 4 + 3] < 90 || d[(j * 72 + i + 2) * 4 + 3] < 90 || d[((j - 2) * 72 + i) * 4 + 3] < 90 || d[((j + 2) * 72 + i) * 4 + 3] < 90; o.push([i / 36 - 1, 1 - j / 36, e ? 1 : 0]); if (e) o.push([i / 36 - 1, 1 - j / 36, 1]); } return GPT[k] = o; };
   const dots = (cv, P, col, n = 420, r = 0.75) => { const x = cv.getContext('2d'), W = cv.width, H = cv.height; x.clearRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < Math.min(n, P.length * 2); i++) { const p = P[(Math.random() * P.length) | 0]; x.fillStyle = typeof col === 'function' ? col(p) : col; x.globalAlpha = 0.35 + 0.5 * Math.random(); x.beginPath(); x.arc(W / 2 + p[0] * W * 0.42, H / 2 - p[1] * H * 0.42, r * (0.6 + Math.random() * 0.9), 0, TAU); x.fill(); } };
   const KEEPS = {
+    ny: [['coin', 'an old coin with a square hole', '#ffd36a'], ['button', 'a knotted silk button', '#ff5a5a'], ['candle', 'the stub of a red candle', '#ff8a5a'], ['flake', 'a paper-cut snowflake', '#ff7a8a'], ['bell', 'a tiny bell from a tiger hat', '#ffe08a'], ['heart', 'a plum petal folded in paper', '#ffb0c8']],
     mush: [['star', 'a star that landed in the moss', '#ffd23e'], ['feather', 'one warm hair from a cat of light', '#fff0b0'], ['clover', 'a round leaf with gold veins', '#a8d858'], ['bottle', 'a bottle of mushroom light', '#ffb84a'], ['button', 'a cap no bigger than a button', '#ff8a5a'], ['butterfly', 'a moth’s sleeping bag', '#cfd8ff']],
     cabin: [['button', 'a peg from the old deck rail', '#c89a5a'], ['feather', 'a jay’s blue feather', '#7ab8f0'], ['clover', 'a very small lily pad', '#a8d05a'], ['bottle', 'a bottle of emerald water', '#5ad0a8'], ['star', 'a chip of quartz from the waterfall', '#eef8ff'], ['butterfly', 'a dragonfly wing like glass', '#c8f0f0']],
     kite: [['feather', 'a swallow’s tail feather', '#8ab8e8'], ['button', 'the wooden handle of a reel', '#e8c07a'], ['star', 'a silver sequin from a kite', '#e8f0ff'], ['butterfly', 'a paper swallowtail', '#ffb3d2'], ['clover', 'a daisy chain with one knot', '#fff0a0'], ['bottle', 'a bottle with a drawn cloud', '#a8dcf0']],
@@ -7652,7 +7956,7 @@ const GAME = (() => {
   }
   const randSpot = (a, b) => { for (let i = 0; i < 40; i++) { const an = rnd() * TAU, d = rr(a, b), x = pup.x + Math.cos(an) * d, z = pup.z + Math.sin(an) * d; if (okSpot(x, z, 1.2) && Math.hypot(x, z) < 10) return [x, z]; } return null; };
   function sendDig() { if (!SPK.on || (SPK.sent && SPK.t < SPK.sent + 9)) return; SPK.sent = SPK.t; if (seaOn()) { if (Math.hypot(SPK.x - pup.x, SPK.z - pup.z) > 14) { SPK.on = false; SPK.next = T + 15; return; } seaSet('goto', { to: [SPK.x, SPK.y + 0.65, SPK.z], sp: 2.8, label: 'something is sparkling down there', after: () => seaSet('dig', { dur: 2.4, after: () => { give(); seaSet('look', { dur: 4, foc: camPos, label: 'look what I found!' }); } }) }); } else { if (pup.held) releaseToy(); pup.toy = null; setState('treasGo'); } }
-  function give() { if (!SPK.on) return; SPK.on = false; SPK.next = T + rr(70, 130); const L = KEEPS[world], left = L.map((q, i) => i).filter(i => !D.keep[world + i]), i = left.length ? pick(left) : (rnd() * L.length) | 0, [k, name, col] = L[i], first = !D.keep[world + i]; D.keep[world + i] = (D.keep[world + i] || 0) + 1; show(k, col, 'item', 3.8); note(`{n} found ${name}`, first ? 'It is in your journal now' : 'Another one for the collection'); keepT('dig'); chime(0.07); dotBook(); }
+  function give() { if (!SPK.on) return; SPK.on = false; SPK.next = T + rr(70, 130); const W0 = wKey(), L = KEEPS[W0], left = L.map((q, i) => i).filter(i => !D.keep[W0 + i]), i = left.length ? pick(left) : (rnd() * L.length) | 0, [k, name, col] = L[i], first = !D.keep[W0 + i]; D.keep[W0 + i] = (D.keep[W0 + i] || 0) + 1; show(k, col, 'item', 3.8); note(`{n} found ${name}`, first ? 'It is in your journal now' : 'Another one for the collection'); keepT('dig'); chime(0.07); dotBook(); }
   // ── soap bubbles in the summer air
   const BN = 34, SOAP = (() => { const G = new THREE.BufferGeometry(), aP = new THREE.BufferAttribute(new Float32Array(BN * 4), 4); aP.setUsage(THREE.DynamicDrawUsage); G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BN * 3), 3)); G.setAttribute('aP', aP); const M = new THREE.Points(G, new THREE.ShaderMaterial({ uniforms: { uScale: U.uScale, uTime: U.uTime }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uScale; attribute vec4 aP; varying float vI; void main(){ vec4 mv = viewMatrix*vec4(aP.xyz, 1.0); vI = float(gl_VertexID); gl_PointSize = aP.w > 0.0 ? clamp(aP.w*uScale*2.0/-mv.z, 2.0, 170.0) : 0.0; gl_Position = aP.w > 0.0 ? projectionMatrix*mv : vec4(2.0, 2.0, 2.0, 1.0); }',
     fragmentShader: 'uniform float uTime; varying float vI; void main(){ vec2 q = gl_PointCoord*2.0 - 1.0; float d = length(q); if(d > 1.0) discard; float a = atan(q.y, q.x), r = smoothstep(0.55, 0.95, d)*smoothstep(1.0, 0.95, d); vec3 c = 0.5 + 0.5*cos(6.283*(d*1.3 + 0.12*sin(a*2.0 + uTime*0.7 + vI) + vI*0.17 + q.y*0.35) + vec3(0.0, 2.1, 4.2)); float h = exp(-dot(q - vec2(-0.36, -0.42), q - vec2(-0.36, -0.42))*30.0) + 0.4*exp(-dot(q - vec2(0.4, 0.45), q - vec2(0.4, 0.45))*50.0); gl_FragColor = vec4(mix(vec3(0.5, 0.75, 0.9), c, 0.65)*(r*0.62 + 0.035) + h*0.75, 1.0); }' })); M.frustumCulled = false; M.renderOrder = 61; M.visible = false; scene.add(M); return { M, aP, a: aP.array, v: new Float32Array(BN * 3), t: new Float32Array(BN), s: new Float32Array(BN), i: 0 }; })();
@@ -7672,8 +7976,8 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
   function snowTick(dt) { if (!SB.on) return; SB.t += dt; SB.v.y -= G * dt; SB.p.addScaledVector(SB.v, dt); const p = SB.p; for (let k = 0; k < 9; k++) { const [x, y, z] = randDir(); emit(p.x + x * 0.075, p.y + y * 0.075, p.z + z * 0.075, 0, 0, 0, pick(SNOWC), 0.05, 0.09, 6, 0.9); } const d = Math.hypot(p.x - pup.x, p.y - pupY(pup.x, pup.z) - 0.5, p.z - pup.z), g = inside(p.x, p.z) ? topY(p.x, p.z) : -6, hit = d < 0.6; if (hit || p.y < g + 0.05) { SB.on = false; if (inside(p.x, p.z)) { puff(p.x, p.z, 46, 0.42); if (!hit) stamp(p.x, p.z, 0.22, 0.6, false); } if (can()) nz(aNow(), 0.12, 'lowpass', 700, 0.8, 0.05); keepT('snow'); if (!STATES[pup.state].leap && !pup.inTent && !pup.held) { if (hit || d < 1.2) setState('shake', { label: 'snow all over its nose!' }); else if (canPlay() && d < 6) { const x = p.x, z = p.z; setState('leap', { at: () => V3(x, 0, z) }); } } } }
   function tossLeaves(e) { const h = groundHit(e.clientX, e.clientY) || controls.target.clone(), O = throwOrigin(h), dx = h.x - O.x, dz = h.z - O.z; for (let j = 0; j < (isMobile ? 24 : 40); j++) launchLeaf(O.x + gauss() * 0.25, O.y + rr(-0.2, 0.3), O.z + gauss() * 0.25, dx * rr(0.35, 1) + gauss() * 0.6, rr(2, 4.2), dz * rr(0.35, 1) + gauss() * 0.6); leafGustSnd(0.7); leafCrunch(0.4); keepT('leaf'); if (canPlay()) setState('leafChase'); }
   function seaRing(e) { const d = seaRay(e.clientX, e.clientY).direction, l = Math.hypot(d.x, d.z) || 1, x = pup.x + d.x / l * 3, z = pup.z + d.z / l * 3, y = seaClampY(x, pup.sy - 0.1, z); bubbleRing(x, y, z, 0.62); if (SP.st !== 'bring' && SP.st !== 'fetch' && !SP.ctl) seaSet('goto', { to: [x, Math.min(SEA_TOP - 0.3, y + 0.9), z], sp: 2.3, label: 'a bubble ring! through it goes' }); }
-  const EXTRA = { mush: ['Star', 'Tap the moss and a star falls there for the puppy', muToy, '<path d="m12 3 2.5 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.2 3 1.2-6L3.500 9.300l6-.7Z" fill="#ffd23e" stroke="#ffd23e"/>', '#ffd23e'], cabin: ['Boat', 'Tap and a paper boat with a candle sails out on the lake', cbToy, '<path d="M3 14h18l-3.500 5h-11Z"/><path d="M12 4v10M12 4l5.500 8M12 5.500 7.500 12"/>', '#cfeeff'], kite: ['Kite', 'Tap the grass and the puppy runs off with a kite', ktToy, '<path d="M12 2.5 18 9l-6 8-6-8Z"/><path d="M12 2.5V17M6 9h12"/><path d="M12 17c0 2-3 1.6-3 3.4 0 1 1 1.6 2 1.6" stroke="#ffd23e"/>', '#ff9cc6'], spring: ['Flower', 'Tap the meadow to plant a glowing flower', plant, '<path d="M12 21v-8" stroke="#7ae08a"/><path d="M12 17c-3 0-4-2-4-3 2 0 4 1 4 3Z" stroke="#7ae08a"/><circle cx="12" cy="8" r="1.8" stroke="#ffd36a"/><circle cx="12" cy="4.4" r="1.9"/><circle cx="15.5" cy="7" r="1.9"/><circle cx="14.1" cy="11" r="1.9"/><circle cx="9.9" cy="11" r="1.9"/><circle cx="8.5" cy="7" r="1.9"/>', '#ff9ac8'], summer: ['Bubbles', 'Tap anywhere to blow bubbles for the puppy to pop', blowBubbles, '<circle cx="9" cy="14" r="5.4"/><circle cx="17" cy="8" r="3.4" stroke="#ffb0e0"/><circle cx="9" cy="4.8" r="1.8" stroke="#ffe08a"/><path d="M6.4 12.4c.4-1 1-1.6 2-2"/>', '#8ae8f0'], fall: ['Leaves', 'Tap to toss an armful of leaves', tossLeaves, '<path d="M12 21c0-6 0-9 0-13M12 14c-5 0-7-4-7-9 5 0 7 3 7 6 0-3 2-6 7-6 0 5-2 9-7 9Z"/>', '#ff9a4a'], winter: ['Snowball', 'Tap to throw a snowball', throwSnow, '<circle cx="12" cy="13" r="7"/><path d="M8.6 11.5c.6-1.4 1.6-2.2 3-2.5M4 5l1.6 1.6M20 5l-1.6 1.6M12 2v2" stroke="#fff"/>', '#a8d4ff'], sea: ['Ring', 'Tap to blow a bubble ring to swim through', seaRing, '<ellipse cx="12" cy="13" rx="8" ry="5"/><ellipse cx="12" cy="13" rx="4.6" ry="2.4" stroke="#c8f4ff"/><circle cx="17" cy="4.6" r="1.6"/><circle cx="8" cy="4" r="1"/>', '#7ad8ff'] };
-  const xBtn = document.querySelector('#play [data-toy=extra]'); function setExtra() { const E = EXTRA[world]; xBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="${E[4]}" stroke-width="1.6" stroke-linecap="round">${E[3]}</svg>${E[0]}`; if (armed === 'extra') hintEl.textContent = E[1]; }
+  const EXTRA = { ny: ['Rocket', 'Tap the sky or the snow to light a firework', e => nyToy(e), '<path d="M12 21c0-4 0-6 0-8M12 9V4M8.500 10.500 5 7M15.500 10.500 19 7M7.500 14H3M16.500 14H21" stroke="#ffd36a"/><circle cx="12" cy="12.500" r="1.400"/>', '#ff6a6a'], mush: ['Star', 'Tap the moss and a star falls there for the puppy', muToy, '<path d="m12 3 2.5 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.2 3 1.2-6L3.500 9.300l6-.7Z" fill="#ffd23e" stroke="#ffd23e"/>', '#ffd23e'], cabin: ['Boat', 'Tap and a paper boat with a candle sails out on the lake', cbToy, '<path d="M3 14h18l-3.500 5h-11Z"/><path d="M12 4v10M12 4l5.500 8M12 5.500 7.500 12"/>', '#cfeeff'], kite: ['Kite', 'Tap the grass and the puppy runs off with a kite', ktToy, '<path d="M12 2.5 18 9l-6 8-6-8Z"/><path d="M12 2.5V17M6 9h12"/><path d="M12 17c0 2-3 1.6-3 3.4 0 1 1 1.6 2 1.6" stroke="#ffd23e"/>', '#ff9cc6'], spring: ['Flower', 'Tap the meadow to plant a glowing flower', plant, '<path d="M12 21v-8" stroke="#7ae08a"/><path d="M12 17c-3 0-4-2-4-3 2 0 4 1 4 3Z" stroke="#7ae08a"/><circle cx="12" cy="8" r="1.8" stroke="#ffd36a"/><circle cx="12" cy="4.4" r="1.9"/><circle cx="15.5" cy="7" r="1.9"/><circle cx="14.1" cy="11" r="1.9"/><circle cx="9.9" cy="11" r="1.9"/><circle cx="8.5" cy="7" r="1.9"/>', '#ff9ac8'], summer: ['Bubbles', 'Tap anywhere to blow bubbles for the puppy to pop', blowBubbles, '<circle cx="9" cy="14" r="5.4"/><circle cx="17" cy="8" r="3.4" stroke="#ffb0e0"/><circle cx="9" cy="4.8" r="1.8" stroke="#ffe08a"/><path d="M6.4 12.4c.4-1 1-1.6 2-2"/>', '#8ae8f0'], fall: ['Leaves', 'Tap to toss an armful of leaves', tossLeaves, '<path d="M12 21c0-6 0-9 0-13M12 14c-5 0-7-4-7-9 5 0 7 3 7 6 0-3 2-6 7-6 0 5-2 9-7 9Z"/>', '#ff9a4a'], winter: ['Snowball', 'Tap to throw a snowball', throwSnow, '<circle cx="12" cy="13" r="7"/><path d="M8.6 11.5c.6-1.4 1.6-2.2 3-2.5M4 5l1.6 1.6M20 5l-1.6 1.6M12 2v2" stroke="#fff"/>', '#a8d4ff'], sea: ['Ring', 'Tap to blow a bubble ring to swim through', seaRing, '<ellipse cx="12" cy="13" rx="8" ry="5"/><ellipse cx="12" cy="13" rx="4.6" ry="2.4" stroke="#c8f4ff"/><circle cx="17" cy="4.6" r="1.6"/><circle cx="8" cy="4" r="1"/>', '#7ad8ff'] };
+  const xBtn = document.querySelector('#play [data-toy=extra]'); function setExtra() { const E = EXTRA[wKey()]; xBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="${E[4]}" stroke-width="1.6" stroke-linecap="round">${E[3]}</svg>${E[0]}`; if (armed === 'extra') hintEl.textContent = E[1]; }
   // ── hide and seek
   const HS = { on: false, x: 0, z: 0, y: 0, t: 0, last: 99, cl: 0, busy: false }, hideBtn = g$('hideB');
   function hideSpots() { const L = world === 'winter' ? OB().map(o => [o.x, o.z, o.r]) : world === 'summer' ? SUMBUSH.map(b => [b.x, b.z, b.r]) : world === 'fall' ? BUSHES.concat(PILES).map(b => [b.x, b.z, b.r || 0.4]) : HEADS.filter(h => h.sun || h.sp).map(h => [h.rx, h.rz, 0.1]), o = []; for (const [x, z, r] of L) for (let k = 0; k < 4; k++) { const a = rnd() * TAU, q = (r || 0.3) + 0.3, X = x + Math.cos(a) * q, Z = z + Math.sin(a) * q; if (inside(X, Z, 1.2) && (world !== 'summer' || pondQ(X, Z) > 1.15) && Math.hypot(X - controls.target.x, Z - controls.target.z) > 1.5) { o.push([X, Z]); break; } } return o; }
@@ -7707,7 +8011,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
   const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(); function wearTick(dt, t) { const hid = HS.on; for (const [k] of WEAR) for (const o of WO[k]) { const want = D.wear[k] && !hid ? U.uIntro.value : 0; o.u.uA.value += (want - o.u.uA.value) * (1 - Math.exp(-dt * 5)); o.M.visible = o.u.uA.value > 0.02; if (!o.M.visible) continue; o.M.matrix.copy(bones[o.bone].matrixWorld); if (o.sd) { _m.makeTranslation(o.sd * 0.03, 0.09, -0.1).multiply(_m2.makeRotationZ(o.sd * (0.1 + 0.42 * Math.sin(t * (pup.v > 1.6 || seaOn() ? 7 : 2.4))))); o.M.matrix.multiply(_m); } else if (k === 'moon') o.M.matrix.multiply(_m.makeTranslation(0, 0.012 * Math.sin(t * 1.6), 0)); o.M.matrixWorldNeedsUpdate = true; } if (D.wear.dust && !hid && (pup.v > 0.7 || (seaOn() && Math.abs(SP.vy) > 0.4)) && rnd() < dt * 22) { bones[LEGS[(rnd() * 4) | 0].p].getWorldPosition(_c); emit(_c.x, _c.y + 0.03, _c.z, gauss() * 0.08, rr(0.02, 0.2), gauss() * 0.08, pick([C('#ffe08a'), C('#a8d8ff'), C('#ffb0e0')]), rr(0.03, 0.065), rr(0.9, 1.9), 6, 0.9); } }
   // ── wishes, and the stars they light
   const c_ = (k, n) => () => [cnt(k), n], pl = id => () => [D.place[id] ? 1 : 0, 1], mt = (...k) => () => [k.some(q => D.met[q]) ? 1 : 0, 1];
-  const WISH = [['pet', 'Pet {n} three times', c_('pet', 3)], ['fetch', 'Play fetch twice', c_('fetch', 2)], ['treat', 'Share three treats', c_('treat', 3)], ['dig', 'Tap something sparkling and see what {n} digs up', c_('dig', 1)], ['friend', 'Meet two animals in the meadow', () => [LANDK.filter(k => D.met[k[0]]).length, 2]], ['sea', 'Dive under the sea', () => [D.worlds.sea ? 1 : 0, 1]], ['tune', 'Play eight notes on the flowers', c_('tune', 8)], ['plant', 'Plant three glowing flowers in spring', c_('plant', 3)], ['photo', 'Take a photo to remember today', c_('photo', 1)], ['hide', 'Find {n} at hide and seek', c_('hide', 1)], ['kelp', 'Follow the golden fish to the Kelp Cathedral', pl('kelp')], ['pop', 'Blow bubbles in summer until {n} pops five', c_('pop', 5)], ['pile', 'Watch {n} leap into a pile of fall leaves', c_('pile', 1)], ['snow', 'Throw three snowballs in winter', c_('snow', 3)], ['ring', 'Blow a bubble ring and swim through it', c_('ring', 1)], ['nap', 'Sit quietly until {n} falls asleep and dreams', c_('nap', 1)], ['ship', 'Find the Sleeping Ship', pl('ship')], ['axo', 'Meet the axolotl in the summer pond', mt('axolotl')], ['star', 'Wish on a falling star in winter', c_('star', 1)], ['manta', 'Meet a manta ray in the sunlit water', mt('manta')], ['breath', 'Take three slow breaths together', c_('breath', 3)], ['puddle', 'Splash in the puddles when it rains', c_('puddle', 1)], ['ruins', 'Find the Moonlit Temple', pl('ruins')], ['glow', 'Meet a creature that carries its own light', mt('angler', 'lantern', 'dragon', 'hatchet')], ['digs', 'Collect ten treasures', () => [Object.keys(D.keep).length, 10]], ['all', 'Meet twenty-five friends', () => [Object.keys(D.met).length, 25]]];
+  const WISH = [['pet', 'Pet {n} three times', c_('pet', 3)], ['fetch', 'Play fetch twice', c_('fetch', 2)], ['treat', 'Share three treats', c_('treat', 3)], ['dig', 'Tap something sparkling and see what {n} digs up', c_('dig', 1)], ['friend', 'Meet two animals in the meadow', () => [LANDK.filter(k => D.met[k[0]]).length, 2]], ['sea', 'Dive under the sea', () => [D.worlds.sea ? 1 : 0, 1]], ['tune', 'Play eight notes on the flowers', c_('tune', 8)], ['plant', 'Plant three glowing flowers in spring', c_('plant', 3)], ['photo', 'Take a photo to remember today', c_('photo', 1)], ['hide', 'Find {n} at hide and seek', c_('hide', 1)], ['kelp', 'Follow the golden fish to the Kelp Cathedral', pl('kelp')], ['pop', 'Blow bubbles in summer until {n} pops five', c_('pop', 5)], ['pile', 'Watch {n} leap into a pile of fall leaves', c_('pile', 1)], ['snow', 'Throw three snowballs in winter', c_('snow', 3)], ['ring', 'Blow a bubble ring and swim through it', c_('ring', 1)], ['nap', 'Sit quietly until {n} falls asleep and dreams', c_('nap', 1)], ['ship', 'Find the Sleeping Ship', pl('ship')], ['axo', 'Meet the axolotl in the summer pond', mt('axolotl')], ['star', 'Wish on a falling star in winter', c_('star', 1)], ['manta', 'Meet a manta ray in the sunlit water', mt('manta')], ['fw', 'Light five fireworks on New Year’s Eve', c_('fw', 5)], ['fold', 'Fold three dumplings with the family', c_('fold', 3)], ['coin', 'See who finds the lucky coin', c_('coin', 1)], ['newyear', 'Count down to the New Year', c_('newyear', 1)], ['breath', 'Take three slow breaths together', c_('breath', 3)], ['puddle', 'Splash in the puddles when it rains', c_('puddle', 1)], ['ruins', 'Find the Moonlit Temple', pl('ruins')], ['glow', 'Meet a creature that carries its own light', mt('angler', 'lantern', 'dragon', 'hatchet')], ['digs', 'Collect ten treasures', () => [Object.keys(D.keep).length, 10]], ['all', 'Meet twenty-five friends', () => [Object.keys(D.met).length, 25]]];
   const CP = [[18, 38], [24, 28], [34, 18], [46, 20], [51, 38], [43, 27], [24, 47], [36, 50], [33, 62], [37, 73], [31, 91], [23, 94], [43, 91], [49, 79], [57, 93], [48, 96], [70, 94], [78, 80], [80, 87], [90, 80], [95, 66], [73, 63], [63, 50], [52, 43], [30, 33], [46, 63]], CE = [[0, 1], [1, 2], [2, 3], [3, 5], [5, 4], [3, 23], [23, 22], [22, 21], [21, 17], [17, 16], [16, 14], [14, 15], [14, 13], [13, 12], [12, 10], [10, 11], [10, 9], [9, 8], [8, 7], [7, 6], [6, 0], [17, 18], [18, 19], [19, 20]];
   const LS = 14, SKYC = (() => { const N = CP.length + CE.length * LS, P = new Float32Array(N * 3), Cc = new Float32Array(N * 3), Z = new Float32Array(N * 2), ctr = V3(-0.42, 0.33, -0.85).normalize().multiplyScalar(70), r = V3(0, 1, 0).cross(ctr).normalize().multiplyScalar(-1), up = ctr.clone().cross(r).normalize().multiplyScalar(-1), at = (x, y) => ctr.clone().addScaledVector(r, (x - 55) * 0.3).addScaledVector(up, (58 - y) * 0.3); if (up.y < 0) up.multiplyScalar(-1); CP.forEach(([x, y], i) => at(x, y).toArray(P, i * 3)); CE.forEach(([a, b], e) => { for (let j = 0; j < LS; j++) { const t = (j + 1) / (LS + 1); at(lerp(CP[a][0], CP[b][0], t), lerp(CP[a][1], CP[b][1], t)).toArray(P, (CP.length + e * LS + j) * 3); } }); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('aColor', new THREE.BufferAttribute(Cc, 3)); G.setAttribute('aSz', new THREE.BufferAttribute(Z, 2)); const u = { uScale: U.uScale, uA: U.uIntro }, M = new THREE.Points(G, new THREE.ShaderMaterial({ uniforms: u, vertexShader: TOY_VS, fragmentShader: FRAG, transparent: true, depthWrite: false, ...GLOWB })); M.frustumCulled = false; M.renderOrder = -50; scene.add(M); LANDONLY.push(M); return { G, Cc, Z }; })();
   function lightSky() { const n = D.done.length, full = n >= CP.length, a = C('#ffe6b0'), b = C('#a8b8e8'); CP.forEach((_, i) => { const on = i < n, c = on ? a : b; SKYC.Cc[i * 3] = c.r; SKYC.Cc[i * 3 + 1] = c.g; SKYC.Cc[i * 3 + 2] = c.b; SKYC.Z[i * 2] = on ? 1.15 : 0.5; SKYC.Z[i * 2 + 1] = on ? 0.95 : 0.16; }); CE.forEach(([p, q], e) => { for (let j = 0; j < LS; j++) { const k = CP.length + e * LS + j; SKYC.Cc[k * 3] = 0.8; SKYC.Cc[k * 3 + 1] = 0.84; SKYC.Cc[k * 3 + 2] = 1; SKYC.Z[k * 2] = 0.26; SKYC.Z[k * 2 + 1] = p < n && q < n ? (full ? 0.75 : 0.4) : 0; } }); for (const k in SKYC.G.attributes) SKYC.G.attributes[k].needsUpdate = true; g$('bookN').textContent = n ? n : ''; }
@@ -7750,7 +8054,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
     if (gate !== 'done') { SOAP.M.visible = false; return; }
     if (helloT < 0) { helloT = 0; SPK.next = t + 26; } helloT += dt; if (helloT > 2.2 && helloT - dt <= 2.2) { const away = D.last && Date.now() - D.last > 6e5 && D.asked; if (away) { note(D.name ? `${D.name} missed you!` : 'Someone missed you!', 'Welcome back'); if (!seaOn()) { const a = Math.atan2(camera.position.x, camera.position.z); for (const d of [5, 4, 3, 2]) if (okSpot(Math.sin(a) * d, Math.cos(a) * d, 0.8)) { callTo(Math.sin(a) * d, Math.cos(a) * d); pup.spd = 3; bark(); break; } } } }
     if (helloT > 7 && helloT - dt <= 7 && !D.name && !D.asked) { card0.classList.add('on'); card0.inert = false; }
-    if (lastW !== world) { lastW = world; setExtra(); if (armed === 'extra') arm('extra'); if (!D.worlds[world]) { D.worlds[world] = 1; save(); } if (HS.on) { HS.on = false; hideBtn.setAttribute('aria-pressed', false); } if (seaOn() && !cnt('seaHelp')) { keepT('seaHelp'); note('Tap anywhere to swim there', 'Or hold Up, Swim and Dive. Different fish live at every depth'); } }
+    if (lastW !== wKey()) { lastW = wKey(); setExtra(); if (armed === 'extra') arm('extra'); if (!D.worlds[lastW]) { D.worlds[lastW] = 1; save(); } if (HS.on) { HS.on = false; hideBtn.setAttribute('aria-pressed', false); } if (seaOn() && !cnt('seaHelp')) { keepT('seaHelp'); note('Tap anywhere to swim there', 'Or hold Up, Swim and Dive. Different fish live at every depth'); } }
     if (pup.state !== prevS) { prevS = pup.state; const k = ST0[prevS]; if (k) keepT(k); }
     noteTick(dt); wishTick(dt); metTick(dt); sparkTick(dt); soapTick(dt, t); snowTick(dt); hideTick(dt); meteorTick(dt); breathTick(dt); showTick(dt, t); wearTick(dt, t); SEEDP.u.uNow.value = t;
     for (const B of BODIES) if (B.M === pupShell) { for (const q of B.pts) q.visible = !HS.on; if (HS.on) pupShell.visible = false; }
@@ -7761,8 +8065,8 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
     if (pup.state === 'nap' && pup.t > 3) { if ((dreamT -= dt) < 0) { dreamT = 6.5; const [k, c] = DREAMS[(dreamN++ * 3 + (D.done.length % 3)) % DREAMS.length]; const S1 = SHOW.mode === 'dream' && SHOW.on; show(k, c, 'dream', 7.5); if (!S1) { keepT('nap'); for (const x of SHOW.x) { x[0] = gauss() * 0.4; x[1] = gauss() * 0.4; } } } if (rnd() < dt * 0.5) sigh(); } else if (SHOW.mode === 'dream' && SHOW.on) { SHOW.on = 0; dreamT = 0; }
   }
   setTimeout(lightSky, 0); setExtra(); card0.inert = true; brEl.inert = true;
-  return { canPlay, D, update, next, met, found, reached, keepT, note, show, SPK, HS, BR, SOAP, SHOW, MET, WO, wearTick, NAMES, sendDig, hideStart, foundIt, breathe, photo, openBook, give, WISH, WEAR, lightSky, extraHint: () => EXTRA[world][1],
-    tapA(e, moved) { if (HS.on) { if (moved > 8) return true; const h = groundHit(e.clientX, e.clientY); if (!h) return true; const d = Math.hypot(h.x - HS.x, h.z - HS.z); if (d < 1.35) foundIt(); else { note(d < 2.6 ? 'So close!' : d < HS.last - 0.4 ? 'Warmer…' : d > HS.last + 0.4 ? 'Colder…' : 'Hmm, not there', ''); noteT = Math.min(noteT, 0); HS.last = d; rustleSnd(0.3); } return true; } if (armed === 'extra') { if (moved > 40) return true; EXTRA[world][2](e); return true; } return false; },
+  return { canPlay, D, update, next, met, found, reached, keepT, note, show, SPK, HS, BR, SOAP, SHOW, MET, WO, wearTick, NAMES, sendDig, hideStart, foundIt, breathe, photo, openBook, give, WISH, WEAR, lightSky, extraHint: () => EXTRA[wKey()][1],
+    tapA(e, moved) { if (HS.on) { if (moved > 8) return true; const h = groundHit(e.clientX, e.clientY); if (!h) return true; const d = Math.hypot(h.x - HS.x, h.z - HS.z); if (d < 1.35) foundIt(); else { note(d < 2.6 ? 'So close!' : d < HS.last - 0.4 ? 'Warmer…' : d > HS.last + 0.4 ? 'Colder…' : 'Hmm, not there', ''); noteT = Math.min(noteT, 0); HS.last = d; rustleSnd(0.3); } return true; } if (armed === 'extra') { if (moved > 40) return true; EXTRA[wKey()][2](e); return true; } return false; },
     tapB(e) { if (SPK.on) { const s = scr(SPK.x, SPK.y, SPK.z); if (s && Math.hypot(s[0] - e.clientX, s[1] - e.clientY) < 44) { sendDig(); chime(0.05); return true; } } if (seaOn()) return false; if (tapStar(e)) return true; tapFlower(e); return false; } };
 })();
 function met(k) { if (OW.on) { owMeet(k === 'butterfly' && world === 'sea' ? 'bfish' : k); return; } GAME.met(k === 'butterfly' && world === 'sea' ? 'bfish' : k); } function found(id) { return OW.on ? true : GAME.found(id); } function reached(P) { if (!OW.on) GAME.reached(P); } function keepT(k) { if (!OW.on) GAME.keepT(k); }
@@ -8598,7 +8902,7 @@ async function owBuild() {
 }
 async function owEnter() {
   if (owBusy || OW.on || trans || gate !== 'done') return; povSet(false, true); if (POV.k) povOut(); owBusy = true; o$('owLoad').hidden = false; requestAnimationFrame(() => o$('owLoad').classList.add('on')); await owNap(450); OW.loading = true; const kt0 = KT.on; if (kt0) ktLeave(); try { if (!OW.built) await owBuild(); else await owNap(120); } catch (e) { OW.loading = false; owBusy = false; o$('owLoad').classList.remove('on'); setTimeout(() => { o$('owLoad').hidden = true; }, 600); owSay('', ''); console.error(e); return; }
-  if (GAME.HS && GAME.HS.on) GAME.HS.on = false; if (GAME.BR && GAME.BR.on) GAME.breathe(false); if (armed) arm(armed); if (pup.held) releaseToy(); for (const ty of [...toys]) killToy(ty); pup.toy = null; owPrev = { w: world, x: pup.x, z: pup.z, h: pup.h, land: SP.land.slice(), cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, far: camera.far }; if (world === 'sea') { seaLeave(); } trans = false; for (const k in VISU) VISU[k].value = 0; wMix = sMix = 0; world = 'spring'; updateWorld(0.001); updateGround(0.001);
+  if (GAME.HS && GAME.HS.on) GAME.HS.on = false; if (GAME.BR && GAME.BR.on) GAME.breathe(false); if (armed) arm(armed); if (pup.held) releaseToy(); for (const ty of [...toys]) killToy(ty); pup.toy = null; owPrev = { ny: NY.on, w: world, x: pup.x, z: pup.z, h: pup.h, land: SP.land.slice(), cam: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov, far: camera.far }; if (world === 'sea') { seaLeave(); } trans = false; NY.on = false; NY.k = 0; nyGlow(0); for (const k in VISU) VISU[k].value = 0; wMix = sMix = 0; world = 'spring'; updateWorld(0.001); updateGround(0.001);
   owHid.length = 0; CHUNKS.clear(); SEA.cx = 1e9; const keep = new Set([skyDome, OWG, PUPPTS, pupShell, FX.P, owBonePts, root, ...BODIES.find(b => b.M === pupShell).pts]); for (const B of OWBS) keep.add(B.c.pts); for (const c of scene.children) if (c.visible && !keep.has(c)) { owHid.push(c); c.visible = false; }
   OW.on = true; document.body.classList.add('ow'); o$('ow').hidden = false; controls.enabled = false; WETU.value = 0; for (let i = 0; i < NX; i++) fxL[i] = Math.min(fxL[i], 0); camera.fov = innerWidth < innerHeight ? 76 : 66; camera.far = 700; resize(); OWG.visible = true; RAINU.value = 0; pup.inTent = false; pupDive = 0; TOD.w = 0;
   const p = OWD.pos; if (p && isFinite(p[0]) && isFinite(p[1])) { pup.x = p[0]; pup.z = p[1]; owPut(p[0], p[1], p[2] || 0, p[3] && SEA_TOP - OW.h(p[0], p[1]) > 2.4 && !owInLake(p[0], p[1])); } else owPut(OWC.x + 1.5, OWC.z + 17, Math.PI); OW.whereK = ''; owCount(); o$('owV').textContent = OW.view ? 'Puppy’s eyes' : 'See puppy'; owWhere(0.01); if (!OWD.lands.includes(world)) { OWD.lands.push(world); }
@@ -8608,7 +8912,7 @@ function owPos() { const G = KT.on ? spGate(KT.kind) : OWX2.gate; return KT.on ?
 async function owLeave() {
   if (!OW.on || owBusy) return; owBusy = true; if (document.pointerLockElement) document.exitPointerLock(); OWD.pos = owPos(); owFlush(); o$('owLine').textContent = 'floating home…'; o$('owBar').style.transform = 'scaleX(1)'; o$('owLoad').hidden = false; requestAnimationFrame(() => o$('owLoad').classList.add('on')); await owNap(480); OW.loading = true;
   if (KT.on) ktOut(); if (world === 'sea') owSeaOff(); CHUNKS.clear(); SEA.cx = 1e9; const P = owPrev; OW.on = false; document.body.classList.remove('ow'); o$('ow').hidden = true; OWG.visible = false; owBonePts.visible = false; for (const B of OWBS) { B.c.pts.visible = false; B.c.u.uAlpha.value = 0; } OWQS.length = 0; o$('owSay').classList.remove('on'); for (const c of owHid) c.visible = true; owHid.length = 0; PUPFP.value = 0; LIT.uFogD.value = 0; for (const k in OWK) OWK[k] = 0; OWJ.x = OWJ.y = OWJ.up = OWJ.dive = 0; OWX2.trail = null; OWU.uPupP.value.set(0, -99, 0); for (let i = 0; i < NX; i++) fxL[i] = Math.min(fxL[i], 0); fxLive = 2;
-  camera.fov = P.fov; camera.far = P.far; resize(); controls.enabled = true; world = P.w; pup.x = P.x; pup.z = P.z; pup.h = P.h; pup.v = 0; pup.turn = 0; pup.swim = 0; pup.focusFn = null; pup.barkPulse = 0; root.rotation.set(0, pup.h, 0); for (const k in pose) if (k !== 'tail' && k !== 'wag' && k !== 'wagF') pose[k] = 0; snapVis(); if (P.w === 'sea') { pup.x = P.land[0]; pup.z = P.land[1]; seaEnter(); } else if (SPW[P.w]) { ktEnter(); } else { setState('idle'); camera.position.copy(P.cam); controls.target.copy(P.tgt); controls.update(); if (pondQ(pup.x, pup.z) < 1.15) [pup.x, pup.z] = bankPoint(pup.x, pup.z, 1.3); } for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); updateTitle(); lastInteract = T; OW.loading = false; advance(0.016); composer.render(); await owNap(80); o$('owLoad').classList.remove('on'); setTimeout(() => { o$('owLoad').hidden = true; }, 700); owBusy = false; o$('owOpen').focus({ preventScroll: true });
+  camera.fov = P.fov; camera.far = P.far; resize(); controls.enabled = true; world = P.w; NY.on = !!P.ny; pup.x = P.x; pup.z = P.z; pup.h = P.h; pup.v = 0; pup.turn = 0; pup.swim = 0; pup.focusFn = null; pup.barkPulse = 0; root.rotation.set(0, pup.h, 0); for (const k in pose) if (k !== 'tail' && k !== 'wag' && k !== 'wagF') pose[k] = 0; snapVis(); if (P.w === 'sea') { pup.x = P.land[0]; pup.z = P.land[1]; seaEnter(); } else if (SPW[P.w]) { ktEnter(); } else { setState('idle'); camera.position.copy(P.cam); controls.target.copy(P.tgt); controls.update(); if (pondQ(pup.x, pup.z) < 1.15) [pup.x, pup.z] = bankPoint(pup.x, pup.z, 1.3); } for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); updateTitle(); lastInteract = T; OW.loading = false; advance(0.016); composer.render(); await owNap(80); o$('owLoad').classList.remove('on'); setTimeout(() => { o$('owLoad').hidden = true; }, 700); owBusy = false; o$('owOpen').focus({ preventScroll: true });
 }
 o$('owX').onclick = owLeave; o$('owOpen').onclick = () => { const s = o$('owGoB'); s.textContent = OWD.pos ? 'Continue' : 'Step in'; const any = OWD.places.length + OWD.bones.length + OWD.friends.length; o$('owProg').textContent = any ? `So far: ${OWD.places.length} of ${OWPL.length + 7} places, ${OWD.bones.length} of 40 star bones, ${OWD.friends.length} friends.` : ''; o$('owAgain').hidden = !any; o$('owCard').showModal(); s.focus(); }; o$('owNo').onclick = () => o$('owCard').close(); o$('owGoB').onclick = () => { o$('owCard').close(); if (!AC && soundOn) startAudio(false); owEnter(); }; o$('owCard').addEventListener('click', e => { if (e.target === o$('owCard')) o$('owCard').close(); });
 o$('owAgain').onclick = () => { const b = o$('owAgain'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really start over?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); return; } Object.assign(OWD, { bones: [], places: [], friends: [], pos: null, fin: 0, lands: [], hello: 0, pile: 0, berry: 0 }); owFlush(); delete b.dataset.sure; b.textContent = 'Start over'; for (const q of OWBN) { q.got = 0; q.fly = 0; owBoneSet(q, 1); } o$('owProg').textContent = 'A fresh start.'; o$('owGoB').textContent = 'Step in'; b.hidden = true; };
@@ -9481,6 +9785,190 @@ povB.onclick = () => { povSet(!POV.on); povB.blur(); }; $('povBark').onclick = (
 // ───────────────────────── loop
 let T = 0, last = performance.now(), introStart = -1, fpsT = 0, fpsN = 0, goodWin = 0, warmed = false;
 setState('sit');
+// ───────────────────────── New Year's Eve, played: the family at work, lighting fireworks, firecrackers, red envelopes and the countdown
+const nyEl = id => document.getElementById(id), NYWISH = [['万事如意', 'May everything go the way you wish'], ['年年有余', 'May there be plenty left over, every year'], ['身体健康', 'Good health to you'], ['岁岁平安', 'Peace, year after year'], ['心想事成', 'May your heart’s wishes come true'], ['大吉大利', 'Great luck and great fortune'], ['阖家欢乐', 'Happiness to the whole family']];
+Object.assign(NY, { sky: PREF.nySky !== false, amt: typeof PREF.nyAmt === 'number' ? clamp(PREF.nyAmt, 0, 1) : 0.35, next: 2.5, phase: 'wrap', pt: 0, tray: 0, fly: [], cr: null, crBack: 0, ft: [], scr: [], cd: -1, fin: 0, finN: 0, cam: null, chT: 0, watchCD: 0, popT: 0, wish: 0, coinN: 0, hint: 0 });
+const nyScr = dynPoints(isMobile ? 110 : 240, 14); nyScr.P.visible = false;
+const nyNote = (a, b) => { if (!OW.on) GAME.note(a, b); };
+const nyAt = (P, lx, y, lz, o) => { const c = Math.cos(P.h), s = Math.sin(P.h); return o.set(P.x + lx * c + lz * s, y, P.z - lx * s + lz * c); };
+
+// ── sounds: soft and round, made once and replayed, so a busy sky costs a phone very little
+const NYS = {};
+function nyBuf(k, sec, fn) { return NYS[k] || (NYS[k] = noiseBuf(sec, fn)); }
+function nyPlay(b, v, p = 0, rate = 1, when = 0) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = v; s.connect(g).connect(p ? pan(p) : master); s.start(aNow() + when); s.onended = () => g.disconnect(); return g; }
+const nyBoomB = () => nyBuf('boom', 1.1, d => { const sr = AC.sampleRate, f0 = SLITE ? 230 : 130, f1 = SLITE ? 150 : 58; let l = 0, l2 = 0, ph = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, c = 0.05 + 0.16 * Math.exp(-t * 9); l += c * ((Math.random() * 2 - 1) - l); l2 += 0.4 * (l - l2); ph += TAU * (f1 + (f0 - f1) * Math.exp(-t * 11)) / sr; d[i] = Math.min(1, t / 0.008) * (l2 * 1.5 * Math.exp(-t * 5.5) + Math.sin(ph) * 0.42 * Math.exp(-t * 8)) * (1 - t / 1.1); } });
+const nyTickB = () => nyBuf('tick', 1.9, d => { const sr = AC.sampleRate; for (let k = 0; k < 46; k++) { const t0 = 0.05 + Math.pow(Math.random(), 1.3) * 1.6, a = (0.25 + 0.5 * Math.random()) * (1 - t0 / 2), at = Math.floor(t0 * sr), m = Math.floor(0.03 * sr); let l = 0; for (let i = 0; i < m && at + i < d.length; i++) { l += 0.3 * ((Math.random() * 2 - 1) - l); d[at + i] += a * Math.min(1, i / (sr * 0.0015)) * Math.exp(-i / (sr * 0.007)) * l * 1.6; } } });
+const NYCRN = 56, NYCRT = (() => { const o = []; let t = 0, q = 7; for (let i = 0; i < NYCRN; i++) { q = (q * 16807) % 2147483647; t += 0.055 + 0.07 * (q % 1000) / 1000; o.push(t); } return o; })();
+const nyCrB = () => nyBuf('cr', NYCRT[NYCRN - 1] + 0.4, d => { const sr = AC.sampleRate; for (const t0 of NYCRT) for (let e = 0; e < 2; e++) { const at = Math.floor((t0 + e * 0.021) * sr), a = (e ? 0.4 : 0.8) * (0.7 + 0.3 * Math.random()), m = Math.floor(0.09 * sr), f = 260 + 240 * Math.random(); let l = 0; for (let i = 0; i < m && at + i < d.length; i++) { l += 0.24 * ((Math.random() * 2 - 1) - l); d[at + i] += a * Math.min(1, i / (sr * 0.002)) * Math.exp(-i / (sr * 0.016)) * (l * 1.5 + 0.25 * Math.sin(i / sr * f * TAU)); } } });
+function nyBoom(b, v) { if (!can() || T - NY.popT < 0.09) return; NY.popT = T; const d = Math.hypot(camera.position.x - b.x, camera.position.y - b.y, camera.position.z - b.z), p = clamp(V3(b.x, b.y, b.z).project(camera).x, -1, 1) * 0.5; nyPlay(nyBoomB(), v * clamp(20 / d, 0.4, 1) * 0.34, p, 0.85 + Math.random() * 0.35, Math.min(0.22, d / 180)); if (/glitter|willow|chrys|cross/.test(b.kind)) nyPlay(nyTickB(), v * 0.11, p, 0.8 + Math.random() * 0.4, 0.5); }
+function nyWhis(v) { if (!can()) return; const t = aNow(), o = osc(t, 620, 'sine', 0.010 * v, 0.25, 0.85); o.frequency.exponentialRampToValueAtTime(1500, t + 1.0); nz(t, 0.35, 'bandpass', 900, 0.7, 0.03 * v); }
+const nyBell = (f, v = 0.03) => { if (can()) { const t = aNow(); osc(t, f, 'sine', v, 0.005, 1.6, chimeBus); osc(t, f * 2.01, 'sine', v * 0.25, 0.004, 0.8, chimeBus); } };
+
+// ── rockets
+const _ny1 = V3(), _ny2 = V3(), _ny3 = V3();
+function nySkyPt(sx, sy, D) { _ny1.set(sx, sy, 0.5).unproject(camera).sub(camera.position).normalize(); const fl = Math.hypot(_ny1.x, _ny1.z) || 1, el = clamp(Math.atan2(_ny1.y, fl), 0.16, 1.2), p = V3(camera.position.x + _ny1.x / fl * Math.cos(el) * D, camera.position.y + Math.sin(el) * D, camera.position.z + _ny1.z / fl * Math.cos(el) * D); p.y = Math.max(p.y, 7.5); return p; }
+function nyRocket(from, to, kind = fwPick(), R = rr(4, 5.4), cs = pick(FWCOL), soft = false, D = rr(1.15, 1.5)) { if (FW.R.length > 16) return; FW.R.push({ from, to, kind, R, cs, soft, t: 0, D, w: rnd() * TAU, c: C(cs[1]) }); if (!soft) nyWhis(1); return true; }
+function nyFireOne(o = {}) { // light one from the boxes by the plum tree
+  const B = pick(NYT.boxes), to = o.to || nySkyPt(rr(-0.55, 0.55), rr(0.5, 0.82), rr(23, 29)); lastInteract = T; for (let k = 0; k < 14; k++) emit(B.x, B.y + B.h, B.z, gauss() * 0.6, rr(0.8, 2.4), gauss() * 0.6, pick(NYC.gold), 0.05, rr(0.3, 0.6), 2, 0.9); return nyRocket(V3(B.x, B.y + B.h, B.z), to, o.kind, o.R, o.cs); }
+function nyToy(e) { // the Firework button: tap the sky or the snow
+  const g = groundHit(e.clientX, e.clientY), sx = e.clientX / innerWidth * 2 - 1, sy = 1 - e.clientY / innerHeight * 2; if (g) { const to = nySkyPt(clamp(sx * 0.9, -0.8, 0.8), rr(0.5, 0.8), 25); for (let k = 0; k < 24; k++) emit(g.x, g.y + 0.1, g.z, gauss() * 0.8, rr(0.6, 2.2), gauss() * 0.8, pick(NYC.gold), 0.05, rr(0.3, 0.7), 2, 0.9); nyRocket(V3(g.x, g.y + 0.1, g.z), to); } else nyFireOne({ to: nySkyPt(sx, sy, 25) });
+  nyLit(); }
+function nyLit() { keepT('fw'); lastInteract = T; hintEl.classList.add('dim'); }
+function nyRockets(dt) {
+  for (let i = FW.R.length - 1; i >= 0; i--) { const r = FW.R[i], a0 = r.t / r.D; r.t += dt; const a1 = Math.min(1, r.t / r.D), m = r.soft ? 2 : 4; for (let k = 0; k < m; k++) { const a = lerp(a0, a1, k / m), q = 1 - (1 - a) * (1 - a), wb = Math.sin(a * 17 + r.w) * 0.12 * (1 - a), x = lerp(r.from.x, r.to.x, q) + wb, y = lerp(r.from.y, r.to.y, q), z = lerp(r.from.z, r.to.z, q) + wb; emit(x, y, z, gauss() * 0.16, -rr(0.3, 1.4), gauss() * 0.16, k ? NYC.gold[0] : r.c, r.soft ? 0.11 : 0.1, rr(0.25, 0.7), k ? 3 : 6, r.soft ? 0.5 : 0.85); }
+    if (r.t >= r.D) { FW.R.splice(i, 1); const b = fwBurst(r.kind, r.to.x, r.to.y, r.to.z, r.R, r.cs, r.soft); nyBoom(b, r.soft ? 0.42 : 1); nySeen(b); } }
+}
+function nySeen(b) { // heads go up; the puppy may stop to watch as well
+  for (const P of NYFAM) if (rnd() < (b.soft ? 0.22 : P.kid ? 0.95 : 0.7)) { P.look = rr(1.5, 2.8); P.lb = b; if (P.kid && rnd() < 0.7) { P.act = 'cheer'; P.at = 0; } }
+  if (isFree() && !GAME.HS.on && T > NY.watchCD && rnd() < (b.soft ? 0.05 : 0.5)) { NY.watchCD = T + (b.soft ? 22 : 9); setState('nySky'); }
+}
+
+// ── firecrackers: lit at the bottom, they climb the string and leave red paper on the snow
+function nyCrack() { if (NY.cr || NY.crBack > 0) { if (!NY.cr) nyNote('A new string is on its way', 'Give the smoke a moment to clear'); return; } const C0 = NYT.cr; NY.cr = { t: -0.9, i: 0 }; lastInteract = T; hintEl.classList.add('dim'); keepT('crack'); if (can()) { nz(aNow(), 0.9, 'bandpass', 1800, 0.8, 0.02); nyPlay(nyCrB(), 0.2 * near(C0.x, C0.z, 12), 0, 1, 0.9); }
+  if (!GAME.HS.on && !STATES[pup.state].leap && !pup.held) setTimeout(() => { if (NY.on && !OW.on && !POV.on) setState('nyHide'); }, 700); for (const P of NYFAM) { P.look = 0; P.act = P.kid ? 'ears' : P.act; P.at = 0; } }
+function nyCracker(dt) {
+  const C0 = NYT.cr, K = nyBits2.K;
+  if (NY.cr) { const r = NY.cr; r.t += dt; if (r.t < 0) { const q = 1 + r.t / 0.9; for (let k = 0; k < 2; k++) emit(C0.x + gauss() * 0.02, C0.y0 - 0.35 + q * 0.3, C0.z, gauss() * 0.4, rr(0, 0.6), gauss() * 0.4, NYC.gold[2], 0.045, rr(0.15, 0.3), 3); }
+    while (r.i < NYCRN && r.t > NYCRT[r.i]) { const k = K[r.i++], y = k.y; nyBits2.set(k, 0); emit(C0.x, y, C0.z, 0, 0, 0, C('#fff0c0'), 0.5, 0.13, 6, 0.55); for (let j = 0; j < (isMobile ? 4 : 8); j++) { const [a, b, c] = randDir(), s = rr(1, 3.4); emit(C0.x, y, C0.z, a * s, b * s, c * s, pick(NYC.gold), rr(0.03, 0.055), rr(0.2, 0.45), 2); } for (let j = 0; j < 2; j++) emit(C0.x, y, C0.z, gauss() * 0.3, 0.3, gauss() * 0.3, VAPOR, 0.34, rr(1.2, 2), 1, 0.05);
+      for (let j = 0; j < (isMobile ? 2 : 4); j++) { if (NY.scr.length >= nyScr.sz.length / 2) NY.scr.shift(); const a = rnd() * TAU, s = rr(0.4, 2.1); NY.scr.push({ x: C0.x, y, z: C0.z, vx: Math.cos(a) * s, vy: rr(0.3, 1.8), vz: Math.sin(a) * s, t: 0, s: rr(0.045, 0.08), d: 0 }); } }
+    if (r.i >= NYCRN) { NY.cr = null; NY.crBack = 24; keepT('crDone'); } }
+  else if (NY.crBack > 0 && (NY.crBack -= dt) <= 0) NY.grow = 0;
+  if (NY.grow >= 0) { NY.grow += dt * 30; for (let i = 0; i < K.length; i++) { const a = clamp(NY.grow - i, 0, 1); if (K[i].a < a) nyBits2.set(K[i], a); } if (NY.grow > K.length + 1) NY.grow = -1; }
+  nyScr.P.visible = NY.scr.length > 0 && nyVis.value > 0.01; if (!nyScr.P.visible) return; let mv = false;
+  for (const s of NY.scr) { s.t += dt; if (s.d) continue; mv = true; s.vy -= 2.6 * dt; if (s.vy < -0.9) s.vy = -0.9; s.vx *= 1 - dt * 1.3; s.vz *= 1 - dt * 1.3; s.x += s.vx * dt + Math.sin(s.t * 9 + s.s * 400) * dt * 0.25; s.y += s.vy * dt; s.z += s.vz * dt; const g = inside(s.x, s.z) ? topY(s.x, s.z) + 0.03 : -9; if (s.y < g || s.y < -8) { s.y = g; s.d = 1; } }
+  while (NY.scr.length && NY.scr[0].t > 95) NY.scr.shift(); const n = nyScr.sz.length / 2; for (let i = 0; i < n; i++) { const s = NY.scr[i]; if (!s) { nyScr.sz[i * 2 + 1] = 0; continue; } nyScr.pos.set([s.x, s.y, s.z], i * 3); const c = NYC.red[i % 3]; nyScr.col.set([c.r, c.g, c.b], i * 3); nyScr.sz[i * 2] = s.s; nyScr.sz[i * 2 + 1] = 0.75 * nyVis.value * smooth(95, 80, s.t); } void mv; nyScr.flush(true);
+}
+function nyCone(c) { if (NY.ft.some(f => f.c === c)) return; NY.ft.push({ c, t: 0, a: 0, k: pick([['#ffd36a', '#fff2c0'], ['#ffb0d8', '#ffd36a'], ['#b0e0ff', '#ffffff'], ['#a8ffb8', '#ffe890']]).map(q => C(q)) }); nyLit(); if (can()) { const t = aNow(), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseW; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.5; const v = 0.035 * near(c.x, c.z, 10); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.8); g.gain.setValueAtTime(v, t + 6.2); g.gain.linearRampToValueAtTime(0.0001, t + 7.6); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 7.7); } if (isFree()) setState('watch', { focus: () => V3(c.x, c.y + 1.3, c.z), label: 'watching the sparks leap up', dur: 5 }); }
+function nyCones(dt) { for (let i = NY.ft.length - 1; i >= 0; i--) { const f = NY.ft[i]; f.t += dt; const p = smooth(0, 0.8, f.t) * smooth(7.6, 6.4, f.t); f.a += dt * (isMobile ? 90 : 190) * p; while (f.a > 1) { f.a--; const a = rnd() * TAU, s = rr(0.15, 0.85), v = rr(3, 5.2) * (0.5 + 0.5 * p); emit(f.c.x, f.c.y, f.c.z, Math.cos(a) * s, v, Math.sin(a) * s, pick(f.k), rr(0.035, 0.07), rr(0.7, 1.25), 2, 0.95); } if (f.t > 7.6) NY.ft.splice(i, 1); } }
+
+// ── dumplings: folded one by one, boiled together, shared with everyone
+function nyPut(n = 1, by) { for (let k = 0; k < n && NY.phase === 'wrap' && NY.tray < 19; k++) { const d = nyBits2.D[NY.tray++]; d.k = 1; for (let i = 0; i < 10; i++) emit(d.x, d.y + 0.08, d.z, gauss() * 0.3, rr(0.2, 0.7), gauss() * 0.3, pick(NYC.dough), 0.035, rr(0.4, 0.8), 3, 0.7); if (by && can()) nz(aNow(), 0.09, 'lowpass', 600, 0.8, 0.05); } if (NY.phase === 'wrap' && NY.tray >= 19) { NY.phase = 'full'; NY.pt = 0; } }
+function nyKitchen(dt) {
+  NY.pt += dt; const S = NYT.stove, D = nyBits2.D; for (const d of D) if (d.a !== d.k) nyBits2.set(d, d.k > d.a ? Math.min(1, d.a + dt * 3) : 0);
+  if (NY.phase === 'full' && NY.pt > 2.2) { NY.phase = 'pot'; NY.pt = 0; NY.fi = 0; nyNote('The tray is full', 'Into the pot they go'); }
+  if (NY.phase === 'pot') { while (NY.fi < 19 && NY.pt > NY.fi * 0.22) { const d = D[NY.fi++]; d.k = 0; NY.fly.push({ a: V3(d.x, d.y, d.z), b: V3(S.x + gauss() * 0.2, S.top, S.z + gauss() * 0.2), t: 0, h: 1.5, pot: 1 }); } if (NY.fi >= 19 && !NY.fly.length) { NY.phase = 'boil'; NY.pt = 0; } }
+  if (NY.phase === 'boil') { if (rnd() < dt * 7) emit(S.x + gauss() * 0.28, S.top, S.z + gauss() * 0.28, gauss() * 0.1, rr(0.3, 0.9), gauss() * 0.1, pick(NYC.dough), rr(0.04, 0.08), rr(0.4, 0.8), 1, 0.5); if (NY.pt > 13) { NY.phase = 'serve'; NY.pt = 0; NY.fi = 0; } }
+  if (NY.phase === 'serve') { while (NY.fi < 6 && NY.pt > NY.fi * 0.3) { const P = NYFAM[NY.fi++ % 5]; NY.fly.push({ a: V3(S.x, S.top, S.z), b: nyAt(P, 0, NYT.y + NYT.top + 0.1, 0.95, V3()), t: 0, h: 1.3 }); } if (NY.pt > 4 && !NY.coin) { NY.coin = 1; const P = NYFAM[NY.coinN++ % 2 ? 4 : (rnd() * 5) | 0]; P.act = 'cheer'; P.at = -1.2; const q = nyAt(P, 0, NYT.y + NYT.top + 0.35, 0.8, V3()); for (let k = 0; k < 60; k++) emit(q.x, q.y, q.z, gauss() * 0.9, rr(0.8, 2.6), gauss() * 0.9, pick(NYC.gold), rr(0.035, 0.06), rr(0.8, 1.5), 3, 0.95); nyNote(`${P.id} found the lucky coin!`, 'One coin is hidden in the dumplings, and it brings luck all year'); keepT('coin'); [784, 988, 1175].forEach((f, i) => setTimeout(() => nyBell(f, 0.026), i * 130)); nyTreat(); } if (NY.pt > 11) { NY.phase = 'wrap'; NY.pt = 0; NY.tray = 0; NY.coin = 0; } }
+  for (let i = NY.fly.length - 1; i >= 0; i--) { const f = NY.fly[i]; f.t += dt / 0.8; const q = Math.min(1, f.t), x = lerp(f.a.x, f.b.x, q), y = lerp(f.a.y, f.b.y, q) + Math.sin(Math.PI * q) * f.h, z = lerp(f.a.z, f.b.z, q); for (let k = 0; k < 5; k++) emit(x + gauss() * 0.045, y + gauss() * 0.03, z + gauss() * 0.045, 0, 0, 0, pick(NYC.dough), 0.045, 0.1, 6, 0.8); if (q >= 1) { NY.fly.splice(i, 1); for (let k = 0; k < 7; k++) emit(f.b.x, f.b.y, f.b.z, gauss() * 0.4, rr(0.5, 1.3), gauss() * 0.4, pick(NYC.dough), 0.04, rr(0.3, 0.6), 2, 0.6); if (f.pot && can() && i % 3 === 0) blipSnd(0.5); } }
+  nySteam.material.uniforms.uVis = nyVis; nySteam.scale.y = 0.42 * (NY.phase === 'boil' ? 1.35 : 1);
+}
+function nyTreat() { if (pup.held || GAME.HS.on || STATES[pup.state].leap) return; const P = NYFAM[3], O = nyAt(P, -0.3, NYT.y + NYT.top + 0.6, 0.4, V3()), dx = pup.x - O.x, dz = pup.z - O.z, l = Math.hypot(dx, dz) || 1, m = Math.min(l - 0.5, 4) / 0.95; throwToy('treat', O, V3(dx / l * m, 3.3, dz / l * m)); if (pup.state === 'fetch') actEl.textContent = 'catching a dumpling from Dad!'; }
+
+// ── how each person moves. Hands are placed first; elbows follow
+function nyArm(J, sx, k) { const S = NYJ[J], E = NYJ[J + 1], H = NYJ[J + 2], L = 0.56 * k; _ny1.subVectors(H, S); let d = _ny1.length(); if (d > L * 1.97) { _ny1.multiplyScalar(L * 1.97 / d); H.addVectors(S, _ny1); d = L * 1.97; } _ny1.multiplyScalar(1 / (d || 1)); _ny2.set(sx.x * 0.75, -1, sx.z * 0.75); _ny2.addScaledVector(_ny1, -_ny2.dot(_ny1)).normalize(); E.addVectors(S, H).multiplyScalar(0.5).addScaledVector(_ny2, Math.sqrt(Math.max(0, L * L - d * d / 4))); }
+const _nq = new THREE.Quaternion(), _nq2 = new THREE.Quaternion(), _ne = new THREE.Euler(0, 0, 0, 'YXZ'), _nm = new THREE.Matrix4(), _ns = V3(1, 1, 1), _nh = V3();
+function nyPeople(dt, t) {
+  const Y = NYT.y + NYT.top;
+  for (const P of NYFAM) {
+    const J = P.i * 6, k = P.k, tt = t + P.ph; P.look -= dt; P.at += dt; if (P.act && P.at > (P.act === 'ears' ? 6 : P.act === 'reach' ? 1.5 : 1.9)) P.act = null;
+    const up = P.look > 0 && P.lb; P.up = (P.up || 0) + ((up ? 1 : 0) - (P.up || 0)) * (1 - Math.exp(-dt * 4)); const ch = P.act === 'cheer' && P.at > 0 ? smooth(0, 0.25, P.at) * smooth(1.9, 1.5, P.at) : 0; P.chk = ch;
+    let lean = 0.14, bob = 0.008 * Math.sin(tt * 1.4), tw = 0, L = [0.14, 0, 0.9], R = [-0.14, 0, 0.9]; // one hand, the other: sideways, above the table, forward
+    if (P.stand) { lean = 0; bob = ch * 0.17 * Math.abs(Math.sin(P.at * 8)); }
+    else if (P.job === 'roll') { const q = Math.sin(tt * 4.2); L = [0.27, 0.13, 0.93 + 0.13 * q]; R = [-0.27, 0.13, 0.93 + 0.13 * q]; lean = 0.2 + 0.03 * q; }
+    else if (P.job === 'knead') { const q = 0.5 + 0.5 * Math.sin(tt * 3.1); L = [0.13, 0.25 - 0.08 * q, 0.84 + 0.1 * q]; R = [-0.13, 0.25 - 0.08 * q, 0.84 + 0.1 * q]; lean = 0.17 + 0.09 * q; }
+    else { // fold, press, press, then reach over and set it on the tray
+      const cyc = P.job === 'help' ? 10 : P.id === 'Mum' ? 6.4 : 5.7, u = (tt % cyc) / cyc, rch = NY.phase === 'wrap' ? smooth(0.78, 0.87, u) * smooth(1, 0.93, u) : 0, pr = 0.022 * Math.sin(tt * 6.5), z = 0.78 * (P.kid ? 0.84 : 1); L = [0.075 + pr, 0.3 + 0.02 * Math.sin(tt * 3.3), z]; R = [-0.075 - pr, 0.3 - 0.02 * Math.sin(tt * 3.3), z]; for (const h of [L, R]) { h[2] = lerp(h[2], 1.45, rch); h[1] = lerp(h[1], 0.17, rch); } lean = 0.12 + 0.34 * rch; const s = Math.floor(tt / cyc); if (u > 0.885 && P.did !== s) { P.did = s; nyPut(1); } }
+    lean = lerp(lean, -0.04, P.up * 0.75); if (!P.stand) bob += ch * 0.05 * Math.abs(Math.sin(P.at * 7));
+    _ne.set(lean, P.h + tw, P.stand ? 0.04 * Math.sin(tt * 1.7) : 0.015 * Math.sin(tt * 0.9)); _nq.setFromEuler(_ne); NYM[P.i * 2].compose(_ny3.set(P.x, P.gy + P.hip + bob, P.z), _nq, _ns); const mB = NYM[P.i * 2];
+    // shoulders, then hands
+    NYJ[J].set(0.3 * k, 0.92 * k, 0.02).applyMatrix4(mB); NYJ[J + 3].set(-0.3 * k, 0.92 * k, 0.02).applyMatrix4(mB);
+    const hy = (h, j, sd) => { let x = h[0], y = Y + h[1], z = h[2]; if (ch > 0) { const a = P.at * 9; x = lerp(x, sd * (0.34 + 0.06 * Math.sin(a)), ch); y = lerp(y, P.gy + P.hip + 1.72 * k + 0.07 * Math.sin(a * 1.3), ch); z = lerp(z, 0.2, ch); } if (P.act === 'ears') { const q = smooth(0, 0.3, P.at) * smooth(6, 5.5, P.at); x = lerp(x, sd * 0.27 * k, q); y = lerp(y, P.gy + P.hip + 1.38 * k, q); z = lerp(z, 0.12, q); } if (P.act === 'wave' && sd < 0) { const q = smooth(0, 0.3, P.at) * smooth(1.9, 1.5, P.at); x = lerp(x, -0.5 + 0.16 * Math.sin(P.at * 9), q); y = lerp(y, P.gy + P.hip + 1.55 * k, q); z = lerp(z, 0.3, q); } nyAt(P, x, y, z, NYJ[j]); };
+    if (P.stand) { const a = tt * 3.4, w = 0.5 + 0.5 * Math.sin(tt * 0.37); R = [-0.42 - 0.2 * Math.cos(a) * w, 0, 0.46]; L = [0.3, 0, 0.18]; const by = P.gy - Y; R[1] = by + P.hip + 0.98 + 0.26 * Math.sin(a) * w; L[1] = by + P.hip + 0.34 + 0.05 * Math.sin(tt * 2); hy(L, J + 2, 1); hy(R, J + 5, -1); }
+    else { hy(L, J + 2, 1); hy(R, J + 5, -1); }
+    _nh.set(Math.cos(P.h), 0, -Math.sin(P.h)); nyArm(J, _nh, k); _nh.multiplyScalar(-1); nyArm(J + 3, _nh, k);
+    // the head: on the work, up at the sky, or round at whoever is talking
+    P.cd -= dt; if (P.cd < 0) { P.cd = rr(2.5, 7); P.gz = rnd() < 0.45 ? 0 : rr(-0.9, 0.9); P.gp = P.gz ? 0.02 : 0; } let yaw = P.gz || 0, pit = P.stand ? -0.06 : P.gz ? 0.06 : 0.36; const nod = P.gz ? 0.05 * Math.sin(tt * 5) : 0.02 * Math.sin(tt * 1.7);
+    if (P.up > 0.01 && P.lb) { const b = P.lb, dx = b.x - P.x, dz = b.z - P.z, y1 = clamp(wrapA(Math.atan2(dx, dz) - P.h), -1.25, 1.25), p1 = -clamp(Math.atan2(b.y - P.gy - 2.4, Math.hypot(dx, dz)) + 0.1, 0.15, 0.85); yaw = lerp(yaw, y1, P.up); pit = lerp(pit, p1, P.up); }
+    if (P.act === 'wave') { const y1 = clamp(wrapA(Math.atan2(camera.position.x - P.x, camera.position.z - P.z) - P.h), -1.3, 1.3); yaw = y1; pit = -0.1; } P.yw = (P.yw || 0) + (yaw - (P.yw || 0)) * (1 - Math.exp(-dt * 5)); P.pw = (P.pw || 0) + (pit - lean * 0.5 - (P.pw || 0)) * (1 - Math.exp(-dt * 5));
+    _ne.set(P.pw + nod, P.yw, 0.04 * Math.sin(tt * 1.1)); _nq2.setFromEuler(_ne); _nm.compose(_ny3.set(0, 1.03 * k, 0.03 * k), _nq2, _ns); NYM[P.i * 2 + 1].multiplyMatrices(mB, _nm);
+  }
+  const B = NYFAM[5], h = NYJ[35], s = NYJ[32]; _ny1.subVectors(h, s).normalize().add(_ny2.set(0, 0.55, 0)).normalize(); NYJ[36].copy(h).addScaledVector(_ny1, 0.5); const p = NYJ[36]; NY.spA = (NY.spA || 0) + dt * (isMobile ? 55 : 120); // Bao's sparkler
+  while (NY.spA > 1) { NY.spA--; const [a, b, c] = randDir(), q = rr(0.8, 2.6); emit(p.x, p.y, p.z, a * q, b * q, c * q, rnd() < 0.3 ? C('#ffffff') : pick(NYC.gold), rr(0.025, 0.05), rr(0.14, 0.34), 3, 0.95); } emit(p.x, p.y, p.z, 0, 0, 0, C('#ffe6b0'), 0.34, 0.06, 6, 0.35); void B;
+}
+
+// ── the countdown: ten to one, and then the whole sky
+function nyCount() { if (NY.cd >= 0 || NY.fin > 0) return; NY.cd = 10.6; NY.cn = 99; NY.said = 0; NY.fuS = 0; nyEl('nyBig').classList.remove('end'); lastInteract = T; document.body.classList.add('nycd'); for (const P of NYFAM) { P.act = 'wave'; P.at = 0; } }
+function nyCounting(dt) {
+  const E = nyEl('nyBig');
+  if (NY.cd >= 0) { NY.cd -= dt; const n = Math.ceil(NY.cd); if (n !== NY.cn && n > 0 && n <= 10) { NY.cn = n; E.firstElementChild.textContent = n; E.lastElementChild.textContent = ''; E.classList.remove('pop'); void E.offsetWidth; E.classList.add('on', 'pop'); nyBell(n > 3 ? 659 : 784, 0.03); if (n === 2) for (const x of [-0.5, 0.5]) nyFireOne({ kind: 'willow', to: nySkyPt(x, 0.62, 27) }); }
+    if (NY.cd < 0) { NY.cd = -1; NY.fin = 17; NY.finT = 0; NY.finN = 0; E.classList.remove('on', 'pop'); keepT('newyear'); [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => nyBell(f, 0.032), i * 140)); const tall = innerWidth < innerHeight, p = nySkyPt(0, tall ? 0.42 : 0.5, tall ? 34 : 27); nySeen(nyBoomed('2027', p, tall ? 3.9 : 5.8)); if (!NY.cr && NY.crBack <= 0) nyCrack(); for (const c of NYT.cones) nyCone(c); for (const P of NYFAM) { P.act = 'cheer'; P.at = 0; } } }
+  if (NY.fin > 0) { NY.fin -= dt; if (NY.fin < 13.6 && !NY.said) { NY.said = 1; E.firstElementChild.textContent = '新年快乐'; E.lastElementChild.textContent = 'Happy New Year'; E.classList.add('on', 'end'); } if (NY.fin < 8) { E.classList.remove('on', 'end', 'pop'); document.body.classList.remove('nycd'); } if ((NY.finT -= dt) < 0 && NY.fin > 1.5) { NY.finT = isMobile ? 0.62 : 0.4; const k = NY.finN++; if (!NY.fuS && NY.fin < 7.6) { NY.fuS = 1; nyBoomed('fu', nySkyPt(0, 0.5, 30), 5.4); } else nyRocket(V3(...(x => [x.x, x.y, x.z])(pick(NYT.boxes))), nySkyPt(rr(-0.85, 0.85), rr(0.3, 0.9), rr(24, 36)), fwPick(), rr(4, 6), pick(FWCOL), k % 3 > 0, rr(0.8, 1.2)); } if (rnd() < dt) { const P = pick(NYFAM); P.act = 'cheer'; P.at = 0; } }
+}
+function nyBoomed(kind, p, R) { const b = fwBurst(kind, p.x, p.y, p.z, R, pick(FWCOL)); nyBoom(b, 1); return b; }
+
+// ── every frame
+function nyTick(dt, t) {
+  if (OW.on || KT.on || world !== 'winter' || (!NY.on && nyVis.value < 0.003)) { if (nyScr.P.visible) nyScr.P.visible = false; return; }
+  nyPeople(dt, t); nyRockets(dt); fwLight(); nyCracker(dt); nyCones(dt); if (!NY.on) return;
+  nyKitchen(dt); nyCounting(dt); nyCamTick(dt);
+  if (NY.sky && NY.fin <= 0 && gate === 'done' && !trans && (NY.next -= dt) < 0) { NY.next = lerp(5, 0.75, Math.pow(NY.amt, 0.7)) * rr(0.55, 1.45); const on = rnd() < 0.86, D = rr(25, 43), to = on ? nySkyPt(rr(-0.9, 0.9), rr(0.32, 0.9), D) : (a => V3(Math.sin(a) * D, rr(9, 19), Math.cos(a) * D))(rnd() * TAU), q = rr(0.82, 0.95); nyRocket(V3(to.x * q + gauss() * 2, -2, to.z * q + gauss() * 2), to, fwPick(), rr(3.4, 6.2), pick(FWCOL), true, rr(1.3, 1.9)); }
+  if (rnd() < dt * 0.5) { const P = pick(NYT.plum), p = pick(P.tips); emit(p.x, p.y, p.z, 0, 0, 0, pick(NYBLO), 0.07, rr(3, 5), 0, 0.6); }
+  if (pup.state === 'nyBeg' && !pup.nyAsked && pup.t > 3.2 && rnd() < dt * 0.4) { pup.nyAsked = 1; if (rnd() < 0.7) nyTreat(); }
+}
+// the view sits lower here and looks up, so the sky has room
+function nyCamGo(on) { if (gate !== 'done' || OW.on) return; const k = KP, a = Math.atan2(camera.position.x, camera.position.z), q = on ? [11.3 * k, 4.3 * Math.sqrt(k), 13.3 * k] : [11.5 * k, 6.8 * Math.sqrt(k), 13.5 * k], ty = on ? 3.1 : 0.5; void a; if (POV.on || POV.k) { POV.sp.set(...q); POV.st0.set(0, ty, 0); return; } NY.cam = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: V3(...q), t1: V3(0, ty, 0) }; }
+controls.addEventListener('start', () => { NY.cam = null; });
+function nyCamTick(dt) { const c = NY.cam; if (!c) return; if (POV.on || follow) { NY.cam = null; return; } c.t += dt / (reduceMotion ? 0.01 : 2.8); const e = ease(c.t); camera.position.lerpVectors(c.p0, c.p1, e); controls.target.lerpVectors(c.t0, c.t1, e); if (c.t >= 1) NY.cam = null; }
+function nyEnter() { NY.next = 2.2; nyCamGo(true); lastInteract = T; for (const P of NYFAM) { P.act = 'wave'; P.at = -0.8 - rnd(); } if (!NY.hint) { NY.hint = 1; setTimeout(() => { if (NY.on && !OW.on) nyNote('New Year’s Eve', 'Tap the boxes, the red firecrackers or the sky. The family would love some help with the dumplings'); }, 3200); } }
+function nyExit() { nyCamGo(false); NY.cd = -1; NY.fin = 0; NY.ft.length = 0; document.body.classList.remove('nycd'); nyEl('nyBig').classList.remove('on', 'end', 'pop'); }
+
+// ── tapping things
+function nyTap(cx, cy, touch) {
+  if (!NY.on || nyVis.value < 0.4 || OW.on) return false; ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); let best = null, bd = 1e9; const f = touch ? 1.3 : 1;
+  const test = (x, y, z, r, what) => { _hs.set(_hc.set(x, y, z), r * f); if (ray.ray.intersectSphere(_hs, _hv)) { const d = _hv.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = what; } } };
+  for (let i = 0; i < 9; i++) test(NYT.cr.x, lerp(NYT.cr.y0, NYT.cr.y1, i / 8), NYT.cr.z, 0.36, ['cr']); for (const b of NYT.boxes) test(b.x, b.y + b.h / 2, b.z, b.w * 1.5, ['box', b]); for (const c of NYT.cones) test(c.x, c.y - 0.2, c.z, 0.27, ['cone', c]); for (const k of NYT.kum) test(k.x, k.y + 1.2, k.z, 0.78, ['kum', k]); const G0 = NYT.goat, S = NYT.stove; test(G0.x, G0.y + 1.15, G0.z, 0.85, ['goat']); test(S.x, S.y + 0.9, S.z, 0.85, ['stove']); test(0, NYT.y + NYT.top + 0.1, 0, 1.05, ['table']); for (const P of NYFAM) { test(P.x, P.gy + P.hip + 0.5 * P.k, P.z, 0.48, ['who', P]); test(P.x, P.gy + P.hip + 1.35 * P.k, P.z, 0.38, ['who', P]); } for (const P of NYT.plum) test(P.x, P.y + P.H * 0.68, P.z, 1.5, ['plum', P]); for (const r of [-0.6, 0.6]) { const [x, z] = nyP(r, NYF + 0.1); test(x, NYT.hy + 2.6, z, 0.95, ['door']); }
+  if (!best) { if (groundHit(cx, cy)) return false; nyToy({ clientX: cx, clientY: cy }); return true; }
+  const [w, o] = best; lastInteract = T; hintEl.classList.add('dim'); const gold = (x, y, z, n, s = 1) => { for (let k = 0; k < n; k++) emit(x + gauss() * 0.15, y + gauss() * 0.15, z + gauss() * 0.15, gauss() * 0.9 * s, rr(0.6, 2.2) * s, gauss() * 0.9 * s, pick(NYC.gold), rr(0.03, 0.055), rr(0.7, 1.4), 3, 0.95); };
+  if (w === 'cr') nyCrack(); else if (w === 'box') { nyLit(); nyRocket(V3(o.x, o.y + o.h, o.z), nySkyPt(rr(-0.5, 0.5), rr(0.5, 0.82), rr(23, 28))); } else if (w === 'cone') nyCone(o);
+  else if (w === 'kum') { const q = NYWISH[NY.wish++ % NYWISH.length]; gold(o.x, o.y + 1.4, o.z, 46); for (let k = 0; k < 16; k++) emit(o.x, o.y + 1.6, o.z, gauss() * 0.7, rr(1, 2.4), gauss() * 0.7, pick(NYC.red), 0.07, rr(0.9, 1.6), 0, 0.9); nyNote(q[0], q[1]); keepT('env'); sparkleSnd(); }
+  else if (w === 'goat') { const g = NYT.goat; gold(g.x, g.y + 1.1, g.z, 40, 0.7); nyNote('The Year of the Goat', 'It begins on 6 February 2027'); nyBell(880); if (canPlayNy()) setState('nyGoat'); } else if (w === 'stove') { for (let k = 0; k < 26; k++) emit(o ? 0 : S.x + gauss() * 0.3, S.top, S.z + gauss() * 0.3, gauss() * 0.3, rr(0.5, 1.6), gauss() * 0.3, pick(NYC.dough), 0.06, rr(0.5, 1), 1, 0.5); if (can()) blipSnd(0.7); }
+  else if (w === 'table') { if (NY.phase === 'wrap') { nyPut(1, true); keepT('fold'); if (!NY.tipT) { NY.tipT = 1; nyNote('You folded one too', 'When the tray is full they all go into the pot'); } } else gold(0, NYT.y + NYT.top + 0.2, 0, 20, 0.5); } else if (w === 'who') { o.act = o.stand ? 'cheer' : 'wave'; o.at = 0; const L = { Grandma: ['新年快乐', 'Happy New Year, little ones'], Grandpa: ['恭喜发财', 'Wishing you a prosperous year'], Mum: ['团团圆圆', 'Everyone home, everyone together'], Dad: ['慢慢吃', 'Plenty more dough where that came from'], Mei: ['过年好', 'Mei is saving the lumpy one for the puppy'], Bao: ['放烟花啦', 'Bao wants another firework'] }[o.id]; nyNote(L[0], L[1]); nyBell(o.kid ? 988 : 784, 0.022); }
+  else if (w === 'plum') { for (let k = 0; k < 44; k++) { const p = pick(o.tips); emit(p.x, p.y, p.z, gauss() * 0.3, rr(-0.1, 0.4), gauss() * 0.3, pick(NYBLO), rr(0.05, 0.08), rr(2, 4), 0, 0.85); } rustleSnd(0.5); } else if (w === 'door') { const [x, z] = nyP(0, NYF + 0.3); gold(x, NYT.hy + 2.9, z, 50); nyNote('福到了', 'The character for luck hangs upside down, because “upside down” sounds like “arrived”'); nyBell(1047); }
+  return true;
+}
+const canPlayNy = () => isFree() && !GAME.HS.on && !POV.on;
+
+// ── what the puppy does on New Year's Eve
+const NYFWD = nyP(0, 1), NYGAP = nyP(0, 2.35), nyNear = (o, d, a0) => { for (let i = 0; i < 24; i++) { const a = (a0 === undefined ? Math.atan2(pup.x - o.x, pup.z - o.z) : a0) + rr(-0.5, 0.5) * (1 + i / 8), x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d; if (okSpot(x, z, 0.9)) return [x, z]; } return [NYGAP[0], NYGAP[1]]; };
+Object.assign(STATES, {
+  nyBegGo: { move: 1, label: 'something smells good at the table', enter() { pup.tx = NYGAP[0]; pup.tz = NYGAP[1]; pup.spd = 1.2; pup.dur = 14; }, des(d) { d.tail = 0.6; d.wag = 0.45; d.wagF = 5; } },
+  nyBeg: { label: () => pick(['hoping a dumpling falls', 'being very, very good by the table', 'counting the dumplings']), enter() { pup.dur = rr(6, 9); pup.nyAsked = 0; pup.focusFn = () => V3(0, NYT.y + NYT.top + 0.5, 0); }, des(d) { d.sit = 1; d.hx = -0.14; d.tail = 0.15; d.wag = 0.55; d.wagF = 6; d.point = pup.t > 2 && pup.t < 3.6 ? 1 : 0; } },
+  nySky: { label: () => pick(['watching the fireworks', 'gazing up at the colours', 'ooh…']), enter() { pup.dur = rr(3.6, 5.4); pup.tiltT = 1.4; pup.focusFn = () => FW.last ? V3(FW.last.x, FW.last.y, FW.last.z) : V3(0, 9, -9); }, des(d) { d.sit = 1; d.hx = -0.2; d.tail = 0.25; d.wag = 0.4; d.wagF = 3.5; } },
+  nyHide: { move: 1, label: 'off to hide behind Grandma', enter() { const P = NYFAM[0], [x, z] = nyNear(P, 1.35, P.h + Math.PI - 0.9); pup.tx = x; pup.tz = z; pup.spd = 2.9; pup.dur = 7; }, des(d) { d.crouch = 0.3; d.tail = -0.1; d.wag = 0; } },
+  nyCower: { label: 'waiting for the banging to stop', enter() { pup.dur = 7; pup.focusFn = () => V3(NYT.cr.x, NYT.cr.y0 + 1, NYT.cr.z); }, des(d) { d.lie = 1; d.crouch = 0.4; d.tail = -0.25; d.wag = 0.05; d.wagF = 1.5; } },
+  nyScrapGo: { move: 1, label: 'creeping back for a sniff', enter() { [pup.tx, pup.tz] = nyNear(NYT.cr, 0.95); pup.spd = 0.8; pup.dur = 16; }, des(d) { d.crouch = 0.2; d.sniff = 0.5; d.tail = 0.3; d.wag = 0.2; } },
+  nyScrap: { label: 'nosing through the red paper', enter() { pup.dur = rr(3, 4.5); }, des(d) { d.sniff = 1; d.nx = 0.5; d.tail = 0.7; d.wag = 0.55; d.wagF = 6; } },
+  nyWarmGo: { move: 1, label: 'heading for the warm stove', enter() { [pup.tx, pup.tz] = nyNear(NYT.stove, 1.5, NYT.stove.a); pup.spd = 1.1; pup.dur = 14; }, des(d) { d.tail = 0.5; d.wag = 0.3; } },
+  nyWarm: { label: () => pick(['dozing by the dumpling pot', 'toasting its tummy by the stove']), enter() { pup.dur = rr(8, 13); }, des(d) { d.lie = 1; d.nx = pup.t > 4 ? 0.5 : 0; d.tail = -0.05; d.wag = 0.12; d.wagF = 1.6; } },
+  nyGoatGo: { move: 1, label: 'off to see the paper goat', enter() { [pup.tx, pup.tz] = nyNear(NYT.goat, 1.35); pup.spd = 1; pup.dur = 14; }, des(d) { d.tail = 0.6; d.wag = 0.35; d.wagF = 4.5; } },
+  nyGoat: { label: () => pick(['touching noses with the paper goat', 'puzzled by a goat that glows']), enter() { pup.dur = rr(3, 4.5); pup.tiltT = 1.5; const g = NYT.goat; pup.focusFn = () => V3(g.x + Math.sin(g.a) * 0.6, g.y + 1.6, g.z + Math.cos(g.a) * 0.6); }, des(d) { d.sniff = 0.4; d.hx = -0.25; d.tail = 0.8; d.wag = 0.6; d.wagF = 6; } },
+  nyBaoGo: { move: 1, label: 'running to Bao’s sparkler', enter() { [pup.tx, pup.tz] = nyNear(NYFAM[5], 1.5); pup.spd = 1.9; pup.dur = 12; }, des(d) { d.tail = 0.7; d.wag = 0.5; d.wagF = 6; } },
+  nyBao: { label: 'dancing around the sparkler', enter() { pup.dur = rr(2.4, 3.4); pup.focusFn = () => NYJ[36]; }, des(d) { d.bow = Math.sin(pup.t * 5) > 0 ? 0.9 : 0; d.tail = 0.95; d.wag = 0.8; d.wagF = 8; } },
+});
+LYING.add('nyWarm');
+const W_NY = [['run', 1.3], ['trot', 1.9], ['walk', 1.7], ['sniff', 1], ['idle', 0.9], ['sit', 0.7], ['bow', 0.6], ['roll', 0.9], ['scratch', 0.35], ['dig', 0.9], ['nose', 0.9], ['snap', 0.8], ['nyBegGo', 2.1], ['nySky', 1.1], ['nyWarmGo', 1.6], ['nyGoatGo', 0.8], ['nyBaoGo', 1.1]];
+const NYNEXT = { nyBegGo: 'nyBeg', nyBeg: ['wiggle', 'sit', 'trot', 'nySky'], nySky: ['bow', 'trot', 'sniff', 'idle'], nyHide: 'nyCower', nyCower: 'nyScrapGo', nyScrapGo: 'nyScrap', nyScrap: ['shake', 'bow', 'trot'], nyWarmGo: 'nyWarm', nyWarm: ['yawnS', 'shake', 'trot'], nyGoatGo: 'nyGoat', nyGoat: ['bow', 'trot', 'sit'], nyBaoGo: 'nyBao', nyBao: ['run', 'bow', 'nySky'] };
+const nyNext = p => { const n = NYNEXT[p]; if (!n) return null; if (!NY.on) return 'sit'; return typeof n === 'string' ? n : pick(n); };
+
+// ── songs: one very old folk tune, two new ones
+SONGS.ny = [
+  { name: 'Jasmine Flower (traditional)', bpm: 176, bar: 8, beat: 2, lead: 'zheng', alt: 'flute', comp: 'arp', ci: 'harp', bass: 1, loops: 2, lv: 0.13,
+    chords: 'F F.C F F.C F Bb.F Dm.C F F.C Dm.C Gm.C C.F Gm.Bb C',
+    mel: 'A4/2 A4 C5 D5 F5 F5 D5 | C5/2 C5 D5 C5/4 | A4/2 A4 C5 D5 F5 F5 D5 | C5/2 C5 D5 C5/4 | C5/2 C5/2 C5/2 A4 C5 | D5/2 D5/2 C5/4 | A4/2 G4 A4 C5/2 A4 G4 | F4/2 F4 G4 F4/4 | A4 G4 F4 A4 G4/3 A4 | C5/2 D5 F5 C5/4 | G4/2 A4 C5 G4 A4 F4 D4 | C4/4 D4/2 F4/2 | G4/3 A4 F4 G4 F4 D4 | C4/8' },
+  { name: 'Lanterns at the Door', bpm: 226, bar: 8, beat: 2, lead: 'zheng', alt: 'celesta', comp: 'oompah', ci: 'pizz', perc: 'drum', loops: 2, lv: 0.12,
+    chords: 'G G Em D G Em D G C G Em.C D Em G.D Em.D G',
+    mel: 'D5/2 E5 D5 B4/2 A4/2 | G4/2 A4 B4 D5/4 | E5/2 G5/2 E5 D5 B4/2 | A4/2 B4 A4 E4/4 | G4/2 A4/2 B4/2 D5/2 | E5 D5 B4 A4 B4/4 | D5/2 B4/2 A4 B4 A4 G4 | G4/6 -/2 | G5/2 G5 E5 D5/2 E5/2 | B4/2 D5/2 E5/4 | G5/2 E5 D5 E5 D5 B4/2 | A4/6 B4 A4 | E4/2 G4/2 A4/2 B4/2 | D5 E5 D5 B4 A4/4 | B4/2 A4 G4 E4/2 D4/2 | G4/6 -/2' },
+  { name: 'Snow on the Plum Blossom', bpm: 126, bar: 8, beat: 2, lead: 'flute', alt: 'zheng', comp: 'arp', ci: 'harp', pad: 1, loops: 2, lv: 0.07,
+    chords: 'D G D A D Bm Em D G D Em A G D A D',
+    mel: 'F#5/4 E5/2 D5/2 | B4/6 A4/2 | D5/3 E5 F#5/2 A5/2 | E5/8 | A5/4 F#5/2 E5/2 | D5/3 E5 B4/4 | A4/2 B4/2 D5/2 E5/2 | D5/8 | B5/4 A5/2 F#5/2 | A5/6 F#5/2 | E5/3 F#5 D5/2 B4/2 | A4/8 | B4/3 D5 E5/2 F#5/2 | A5/2 F#5/2 E5/2 D5/2 | E5/4 B4/2 A4/2 | D5/8' },
+];
+INST.zheng = (t, f, d, v, o) => { pluck(t, f, v, o, 'triangle', 1.5, 6); if (d > 2 * 0.3 && !SLITE) mo(t, f * 3, 'sine', v * 0.08, 0.003, 0.5, o); if (d >= 1.2) for (let k = 1; k <= 3; k++) pluck(t + 0.16 * k, f, v * 0.3 * (1 - k * 0.2), o, 'triangle', 0.7, 5); };
+INST.drum = (t, f, d, v, o) => { const s = AC.createOscillator(), g = AC.createGain(), a = SLITE ? 290 : 170, b = SLITE ? 200 : 92; s.frequency.setValueAtTime(a, t); s.frequency.exponentialRampToValueAtTime(b, t + 0.14); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34); s.connect(g).connect(o); s.start(t); s.stop(t + 0.38); };
+
+// ── the controls
+nyEl('wNy').addEventListener('click', () => setWorld('ny')); { const b = nyEl('nySky'), r = nyEl('nyAmt'), sync = () => { b.setAttribute('aria-pressed', NY.sky); r.disabled = !NY.sky; nyEl('nyAmtV').textContent = NY.amt < 0.25 ? 'a few' : NY.amt < 0.6 ? 'some' : NY.amt < 0.85 ? 'many' : 'the whole sky'; }; r.value = NY.amt; sync(); b.addEventListener('click', () => { NY.sky = !NY.sky; NY.next = 0.3; sync(); savePrefs(); }); r.addEventListener('input', () => { NY.amt = +r.value; NY.next = Math.min(NY.next, 1); sync(); savePrefs(); }); }
+nyEl('nyOne').addEventListener('click', () => { nyFireOne(); nyLit(); }); nyEl('nyCrk').addEventListener('click', nyCrack); nyEl('nyCd').addEventListener('click', () => { nyCount(); if (innerWidth < 700) { nyEl('panel').classList.remove('open'); nyEl('ptog').setAttribute('aria-expanded', false); } });
+
 function advance(dt) {
   if (OW.on) { SKYU.uPlain.value = 0; owAdvance(dt); return; }
   updateWorld(dt);
@@ -9496,7 +9984,7 @@ function advance(dt) {
   updateFireflies(dt, T);
   shedPetals(dt);
   }
-  updateFX(dt, T);
+  nyTick(dt, T); updateFX(dt, T);
   if (FL) updateFlight(dt);
   if (gate === 'done') {
     if (KT.on) ktTick(dt);
@@ -9543,7 +10031,7 @@ if (typeof PREF.lily === 'number') LILY.value = clamp(PREF.lily, 0.3, 1);
 for (const b of document.querySelectorAll('#seaPad button')) { const k = b.dataset.k, on = v => e => { if (v) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } } SPAD[k] = v; b.classList.toggle('dn', !!v); }; b.addEventListener('pointerdown', on(1)); for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(q, on(0)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { SPAD[k] = 1; e.preventDefault(); } }); b.addEventListener('keyup', on(0)); b.addEventListener('blur', on(0)); }
 window.__onEnter = enterWorld; if (window.__entered) enterWorld();
 document.body.classList.add('ready');
-window.__meadow = { POV, povSet, U, DENS, densSet, OWLC: owlC, edgeR, inside, BIRDC, geeseFocus, GBIRDS, dsBuild, pwAtlas, grassPts, GR, DSG, DSU, OWI, OWX2, OWP, ktThrough, KTGATE, SPW, SPS, MSW, PWM, camera, controls, pup, OW, KT, KTL, KTU, uDay, uDayK, uDayC, ktLaunch, renderer, bloom,  settle() { trans = false; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }, GAME, STATES, render() { composer.render(); }, sim(sec, dt = 0.04) { for (let i = 0; i < sec / dt; i++) { T += dt; U.uTime.value = T; advance(dt); } last = performance.now(); return pup.state; }, get T() { return T; }, set T(v) { T = v; }, get world() { return world; }, HEADS, tickSea(dt) { T += dt; updateSeaPup(dt, T); updateSea(dt, T); }, scene, SEA, SP, SPAD, SKEY, SCHOOLS, BLIVE, BEASTS, JELLY, SEAPL, SEABED, SCARD, SPTS, PROPS, CHUNKS, seaY, seaSet, seaGoto, spawnBeast, bubbleRing, FISH, FS, SKYT, SKYU, LIT, groundMesh, SOLIDS, PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
+window.__meadow = { NY, NYT, NYFAM, FW, NYJ, nyVis, nyTap, nyCrack, nyCount, nyFireOne, nyPut, fwBurst, nySkyPt, nyCone, POV, povSet, U, DENS, densSet, OWLC: owlC, edgeR, inside, BIRDC, geeseFocus, GBIRDS, dsBuild, pwAtlas, grassPts, GR, DSG, DSU, OWI, OWX2, OWP, ktThrough, KTGATE, SPW, SPS, MSW, PWM, camera, controls, pup, OW, KT, KTL, KTU, uDay, uDayK, uDayC, ktLaunch, renderer, bloom,  settle() { trans = false; NY.k = NY.on ? 1 : 0; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }, GAME, STATES, render() { composer.render(); }, sim(sec, dt = 0.04) { for (let i = 0; i < sec / dt; i++) { T += dt; U.uTime.value = T; advance(dt); } last = performance.now(); return pup.state; }, get T() { return T; }, set T(v) { T = v; }, get world() { return world; }, HEADS, tickSea(dt) { T += dt; updateSeaPup(dt, T); updateSea(dt, T); }, scene, SEA, SP, SPAD, SKEY, SCHOOLS, BLIVE, BEASTS, JELLY, SEAPL, SEABED, SCARD, SPTS, PROPS, CHUNKS, seaY, seaSet, seaGoto, spawnBeast, bubbleRing, FISH, FS, SKYT, SKYU, LIT, groundMesh, SOLIDS, PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
 }
 </script>
 </body>
