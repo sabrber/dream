@@ -1,6 +1,6 @@
 # Dream Meadow
 
-A relaxing 3D game made of glowing, firefly-like particles, where a golden retriever puppy plays. There are no scores and nothing to lose.
+A relaxing 3D game made of glowing, firefly-like particles, where your puppy plays. Choose from 36 breeds, and invite up to five friends to bring theirs. There are no scores and nothing to lose.
 
 **Play it:** https://sabrber.github.io/dream/
 
@@ -27,6 +27,23 @@ A relaxing 3D game made of glowing, firefly-like particles, where a golden retri
 This world is not part of the open world.
 
 In the night worlds everything is made of small see-through lights: grass, flowers, trees, animals, corals, fish and the puppy. Only the fall leaves keep a solid leaf shape. Each season is a small island floating in a quiet dark night. The kite meadow and the cabin lake are bright painted worlds instead, and mushroom land is a mix of both.
+
+## Choose your puppy
+
+The **Puppy** button opens 36 breeds, from a chihuahua to a great dane, with 98 coats between them, plus **One of a kind**, a mixed puppy like no other. Each breed has its own build, ears, tail, markings, size and bark. Short legs take quicker steps, hats and scarves are cut to fit, and the puppy's-eyes view sits at that puppy's real height. Your choice is remembered on your device.
+
+## Play together
+
+The **Together** button opens a room for up to six puppies. Share the link or the five-letter code. No account is needed.
+
+- See your friends' puppies move live in every world, the sea and the open world included
+- Throw a ball or stick and the puppies race for it. The first one there gets the catch
+- Pet a friend's puppy, say hello, call it over or ask it to play
+- Share the fireworks, firecrackers and countdown on New Year's Eve
+- **Follow** a friend to the world they are in
+- The player who opened the room can remove someone, which also changes the code
+
+Weather, wild animals and the open world's star bones stay separate for each player. Players' devices connect directly to each other, so people in a room could see each other's internet address. Share the code only with people you know. [MULTIPLAYER.md](MULTIPLAYER.md) explains how it works.
 
 ## Open world
 

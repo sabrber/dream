@@ -161,6 +161,43 @@ dialog::backdrop{background:rgba(3,1,8,.62)}
 .pl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 16px}.pl li{padding:7px 0 7px 20px;position:relative;color:rgba(255,238,222,.5)}.pl li::before{content:'';position:absolute;left:2px;top:15px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16)}.pl li.on{color:#fff0dc}.pl li.on::before{background:#7ad0ff;box-shadow:0 0 10px #4ab8ff}
 .dress{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.dress .tg{min-height:52px;font-size:15px}.dress .tg em{margin-left:auto;font-style:normal;font-size:12.5px}.dress .tg:disabled{opacity:.55;cursor:default}
 #book footer{padding:10px 20px 14px;border-top:1px solid rgba(255,255,255,.08);text-align:center}
+#brD{width:min(820px,calc(100vw - 24px));height:min(780px,calc(100dvh - 28px));max-height:none;overflow:hidden}#brD[open]{display:flex;flex-direction:column}
+#brD header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 8px 24px}#brD h2{margin:0;font:400 36px/1.15 'Great Vibes',cursive;color:#fff0dc}
+.dx{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;font-size:27px;line-height:1;cursor:pointer;color:rgba(255,238,222,.75)}.dx:hover{background:rgba(255,255,255,.07)}
+#brG{flex:1;overflow-y:auto;padding:6px 18px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;align-content:start;scrollbar-width:thin;overscroll-behavior:contain}
+#brG button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 12px;border:1px solid transparent;border-radius:16px;background:transparent;color:rgba(255,238,222,.82);font-size:14.5px;line-height:1.25;cursor:pointer;text-align:center;transition:background .3s}
+#brG button:hover{background:rgba(255,255,255,.05)}#brG button[aria-checked=true]{border-color:rgba(255,200,120,.55);background:rgba(255,180,90,.10);color:#fff3e2}#brG canvas{width:100%;max-width:132px;aspect-ratio:132/120;height:auto}
+#brD footer{display:flex;align-items:center;gap:18px;padding:12px 18px 14px 24px;border-top:1px solid rgba(255,255,255,.08)}#brS{flex:1;min-width:0;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.bi{min-width:0;line-height:1.35}.bi b{display:block;font-weight:400;font-size:17px;color:#fff0dc}.bi span{font-size:14px;color:rgba(255,238,222,.72)}.bc{display:flex;gap:2px;flex-wrap:wrap}
+.sw{width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;position:relative;border-radius:50%}.sw::before{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--c);box-shadow:0 0 12px -1px var(--c)}.sw[aria-pressed=true]::after{content:'';position:absolute;inset:4px;border-radius:50%;border:1.5px solid rgba(255,226,180,.9)}.sw span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#brOk,.again{flex:none;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,214,160,.32);background:rgba(255,190,120,.10);color:#fff0dc;font-size:14.5px;letter-spacing:.03em;cursor:pointer}#brOk:hover,.again:hover{background:rgba(255,190,120,.2)}
+#nameC #nameB{border-color:transparent;background:transparent;color:#ffd08a}
+@media(max-width:700px){#brG{grid-template-columns:repeat(3,1fr);padding:4px 10px 14px;gap:6px}#brG button{font-size:13px;padding:4px 2px 10px}#brD header{padding-left:18px}#brD h2{font-size:31px}#brD footer{flex-direction:column;align-items:stretch;gap:10px;padding:10px 16px 14px}#brS{min-height:96px;align-content:center}}
+
+#mpD{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}#mpD header{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 0 26px}#mpD h2{margin:0;font:400 36px/1.15 'Great Vibes',cursive;color:#fff0dc}#mpD [hidden]{display:none!important}
+.mb{padding:4px 26px 24px}.mb p{margin:8px 0 16px;font-size:15.5px;line-height:1.5;color:rgba(255,240,226,.84)}#mpInv{color:#ffd08a}
+.mb button{min-height:46px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,214,160,.28);background:rgba(255,190,120,.07);color:#fff0dc;font-size:14.5px;letter-spacing:.03em;cursor:pointer}.mb button:hover{background:rgba(255,190,120,.17)}.mb button:disabled{opacity:.5;cursor:default}.mb .big{background:rgba(255,190,120,.2);border-color:rgba(255,214,160,.5)}
+#mpNew{width:100%;min-height:54px;font-size:16px}.mb .or{text-align:center;margin:16px 0 12px;color:rgba(255,238,222,.66);font-size:14.5px}
+#mpF{display:grid;grid-template-columns:1fr auto;gap:6px 10px}#mpF label{grid-column:1/-1;font-size:14px;color:rgba(255,238,222,.78)}#mpF input{min-width:0;min-height:50px;border-radius:14px;border:1px solid rgba(255,226,196,.24);background:rgba(255,255,255,.05);color:#fff3e4;font:400 24px/1 'Josefin Sans',system-ui,sans-serif;letter-spacing:.3em;text-indent:.3em;text-align:center;text-transform:uppercase}#mpF button{min-height:50px;padding:0 28px}
+#mpErr{color:#ffb9a8!important;margin-top:16px!important}#mpWait{text-align:center;margin-top:14px!important}.mb .fine{margin:20px 0 0;font-size:13.5px;color:rgba(255,238,222,.64)}
+.rc{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:10px 0 8px}.rc span{display:block;font-size:14px;color:rgba(255,238,222,.72)}.rc b{font:400 38px/1.15 'Josefin Sans',system-ui,sans-serif;letter-spacing:.2em;color:#ffd08a}#mpCopy{overflow-wrap:anywhere;max-width:100%;user-select:text}
+#mpL{list-style:none;margin:6px 0 18px;padding:0}#mpL li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}#mpL canvas{width:66px;height:60px;flex:none}#mpL li>div:first-of-type{flex:1;min-width:0;line-height:1.35}#mpL b{display:block;font-weight:400;font-size:16px;color:#fff0dc;overflow-wrap:anywhere}#mpL span{font-size:13.5px;color:rgba(255,238,222,.72)}.mr{display:flex;gap:4px;flex:none;flex-wrap:wrap;justify-content:flex-end}.mb .mr button{min-height:44px;padding:0 14px;font-size:13.5px}.mb .q{border-color:transparent;background:transparent;color:rgba(255,238,222,.7)}
+#mpN{min-width:0;color:#ffd08a}#mpN:empty{display:none}
+#netL{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:3}.nl{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:3px;will-change:transform;text-align:center}.nl b{font:400 14px/1.2 'Josefin Sans',system-ui,sans-serif;letter-spacing:.03em;color:#fff3e2;text-shadow:0 0 6px #000,0 1px 3px #000;white-space:nowrap}.nl[hidden]{display:none}
+.nl i,#netMe{font:400 14.5px/1.2 'Josefin Sans',system-ui,sans-serif;color:#2a1830;background:#ffe9cc;border-radius:14px;padding:7px 12px 5px;opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s;white-space:nowrap}.nl.say i,#netMe.say{opacity:1;transform:none}.nl i:empty{display:none}
+#netBar{display:none;position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;flex-direction:column;align-items:center;gap:6px;pointer-events:none}body.net #netBar{display:flex}#netE{display:flex;gap:2px;padding:4px;border-radius:16px;pointer-events:auto}#netE button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:rgba(255,240,226,.9);font-size:14px;white-space:nowrap;cursor:pointer}#netE button:hover{background:rgba(255,255,255,.09)}
+body.net .title{opacity:0!important}.calm #netBar,.calm #netL,body:not(.ready) #netBar{opacity:0;pointer-events:none}body.day #netE,body.ow #netE{background:rgba(14,10,24,.62)}
+#netO{display:none;min-height:46px;padding:0 17px;border-radius:14px;color:rgba(255,240,226,.9);font-size:14px;letter-spacing:.04em;cursor:pointer;pointer-events:auto}#gameBar button{white-space:nowrap}
+@media(max-width:1000px){#gameBar .jt{display:none}}
+@media(max-width:1130px){#netBar{left:14px;transform:none;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 112px);align-items:flex-start}#netO{display:block}#netE{display:none;flex-direction:column}#netBar.open #netE{display:flex}#netE button{text-align:left}body.pov #netBar{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 96px)}}
+@media(max-width:1130px) and (max-height:520px){#netBar{flex-direction:row-reverse;align-items:center}#netE{flex-direction:row}#netMe{position:absolute;left:0;bottom:54px}}
+@media(max-width:700px){.on.sea:not(.ow) #netBar{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 300px)}.on.sea:not(.ow) #netE{flex-direction:column}}
+@media(max-width:1130px) and (pointer:coarse){body.ow #netBar{top:112px;bottom:auto;flex-direction:column-reverse}}
+@media(max-width:1130px) and (max-height:520px) and (pointer:coarse){body.ow #netBar{top:84px;flex-direction:row-reverse}}
+@media(min-width:701px) and (max-width:800px){#gameBar{gap:5px}#gameBar button{padding:0 10px}}
+@media(max-width:388px){body #gameBar{max-width:214px}body #hint{top:168px}body #gameBar #povB{padding:0 9px;font-size:13px;gap:5px}}
+@media(max-width:700px){body.pov #netBar{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 124px)}#mpN:not(:empty){position:absolute;top:3px;right:5px;font-size:12px;line-height:1.3;letter-spacing:0}.mb{padding:4px 18px 20px}#mpD header{padding-left:18px}#netE button{padding:0 9px;font-size:13px}}
+
 #photoD{padding:14px;width:min(720px,calc(100vw - 24px));text-align:center}#photoD img{display:block;max-width:100%;max-height:calc(100dvh - 150px);margin:0 auto 14px;border-radius:4px}#photoD small{display:block;margin:0 0 12px;font-size:14px;color:rgba(255,238,222,.75)}#photoD [hidden]{display:none!important}#photoD a{display:inline-grid;place-items:center;text-decoration:none;margin-right:8px}
 .sea #hideB,.sea #todB,.sea #follow{display:none}
 @media(min-width:701px) and (max-width:1180px){.title{left:18px;right:auto;text-align:left}#status{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 68px)}}
@@ -348,6 +385,8 @@ body.ow #povAct,.calm #povAct{display:none}
 <div id="gameBar" class="fadein" role="group" aria-label="Journal and photo">
   <button type="button" id="bookB" class="glass" aria-label="Open the dream journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 6.4C10 4.8 7 4.4 3.5 4.8v13.4c3.500-.4 6.500 0 8.500 1.600 2-1.600 5-2 8.500-1.600V4.800C17 4.400 14 4.800 12 6.400Zm0 0v13.400"/></svg><span class="jt">Journal</span><span id="bookN"></span></button>
   <button type="button" id="owOpen" class="glass" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="m15.6 8.400-2.200 5-5 2.200 2.200-5Z"/></svg>Open world</button>
+  <button type="button" id="breedB" class="glass" aria-haspopup="dialog" aria-label="Choose your puppy"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.600" rx="4.600" ry="3.900"/><ellipse cx="6" cy="11.200" rx="1.900" ry="2.500"/><ellipse cx="18" cy="11.200" rx="1.900" ry="2.500"/><ellipse cx="9.300" cy="7.200" rx="1.900" ry="2.600"/><ellipse cx="14.700" cy="7.200" rx="1.900" ry="2.600"/></svg><span class="jt">Puppy</span></button>
+  <button type="button" id="mpB" class="glass" aria-haspopup="dialog" aria-label="Play together"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="9" r="3.200"/><circle cx="16.500" cy="10" r="2.500"/><path d="M2.800 19c.5-3.600 2.800-5.400 5.700-5.400s5.200 1.800 5.700 5.400M15.400 14.200c3-.4 5.200 1.200 5.800 4.300"/></svg><span class="jt">Together</span><span id="mpN"></span></button>
   <button type="button" id="photoB" class="glass" aria-label="Take a photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 8h3.600L9 5.500h6L16.400 8H20v11H4Z"/><circle cx="12" cy="13.200" r="3.300"/></svg></button>
   <button type="button" id="povB" class="glass" aria-pressed="false" title="See the world as the puppy (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3.200"/></svg><span>Puppy’s eyes</span></button>
 </div>
@@ -356,6 +395,7 @@ body.ow #povAct,.calm #povAct{display:none}
   <div id="owTop">
     <span id="owBone" class="glass" title="Star bones found"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 5.2a2.5 2.5 0 0 1 2.6 3.5l5.5 5.5a2.5 2.5 0 1 1 1.7 3.2 2.5 2.5 0 1 1-3.2-1.7l-5.5-5.5a2.5 2.5 0 1 1-3.2-1.7 2.5 2.5 0 0 1 2.1-3.3Z"/></svg><span id="owN">0 / 40</span></span>
     <button type="button" id="owM" class="glass">Map</button>
+    <button type="button" id="owF" class="glass">Together</button>
     <button type="button" id="owV" class="glass">See puppy</button>
     <button type="button" id="owX" class="glass">Leave</button>
   </div>
@@ -378,7 +418,17 @@ body.ow #povAct,.calm #povAct{display:none}
 <div id="note" role="status" aria-live="polite"><b></b><span></span></div>
 <div id="peek" aria-hidden="true"><p>no peeking…</p><b>3</b></div>
 <div id="breathe" role="group" aria-label="Breathe together"><i></i><p aria-live="off">settle in…</p><button type="button">finish</button></div>
-<form id="nameC" class="glass" autocomplete="off"><label for="nameI">What is your puppy called?</label><input id="nameI" maxlength="16" type="text" autocomplete="off" spellcheck="false"><div><button type="submit">That’s the one</button><button type="button" id="nameN">Not now</button></div></form>
+<form id="nameC" class="glass" autocomplete="off"><label for="nameI">What is your puppy called?</label><input id="nameI" maxlength="16" type="text" autocomplete="off" spellcheck="false"><div><button type="submit">That’s the one</button><button type="button" id="nameN">Not now</button></div><button type="button" id="nameB">Choose its breed</button></form>
+<dialog id="mpD" aria-labelledby="mpT"><header><h2 id="mpT">Play together</h2><button type="button" id="mpX" class="dx" aria-label="Close">×</button></header><div class="mb">
+  <div id="mpOut"><p id="mpInv" hidden>A friend has invited you. Join when you are ready.</p><p>Up to six friends, each with their own puppy, in the same worlds. Race for the ball, pet each other’s puppies, light fireworks side by side.</p>
+    <button type="button" id="mpNew" class="big">Start a room</button><p class="or">or join a friend</p>
+    <form id="mpF" autocomplete="off"><label for="mpCode">Room code</label><input id="mpCode" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false"><button type="submit" id="mpJoin">Join</button></form>
+    <p id="mpWait" role="status" hidden>Opening the gate…</p></div>
+  <div id="mpIn" hidden><div class="rc"><div><span>Room code</span><b id="mpShow"></b></div><button type="button" id="mpCopy" class="big">Share the link</button></div><p id="mpSay" role="status"></p><ul id="mpL"></ul><button type="button" id="mpLeave">Leave the room</button></div>
+  <p id="mpErr" role="alert" hidden></p><p class="fine">Players’ devices connect directly to each other, so friends in a room could see each other’s internet address. Share the code only with people you know.</p></div></dialog>
+<div id="netL" aria-hidden="true"></div>
+<div id="netBar" role="group" aria-label="Say something to your friends"><span id="netMe" aria-hidden="true"></span><div id="netE" class="glass"></div><button type="button" id="netO" class="glass" aria-expanded="false" aria-controls="netE">Say</button></div>
+<dialog id="brD" aria-labelledby="brT"><header><h2 id="brT">Choose your puppy</h2><button type="button" id="brX" class="dx" aria-label="Close">×</button></header><div id="brG" role="radiogroup" aria-label="Breeds"></div><footer><div id="brS"></div><button type="button" id="brOk">Take it home</button></footer></dialog>
 <dialog id="book" aria-labelledby="bookT"><header><h2 id="bookT">Dream journal</h2><button type="button" id="bookX" aria-label="Close the journal">×</button></header><div class="tabs" role="tablist"><button type="button" role="tab" id="tab-wishes" data-tab="wishes" aria-controls="bookBody">Wishes</button><button type="button" role="tab" id="tab-friends" data-tab="friends" aria-controls="bookBody">Friends</button><button type="button" role="tab" id="tab-finds" data-tab="finds" aria-controls="bookBody">Finds</button><button type="button" role="tab" id="tab-dress" data-tab="dress" aria-controls="bookBody">Dress up</button></div><div id="bookBody" role="tabpanel" tabindex="0"></div><footer><button type="button" id="nameE">Name your puppy</button></footer></dialog>
 <dialog id="photoD" aria-label="Your photo"><img alt="A photo of the world just now"><div><small hidden>Press and hold the photo, or right-click it, to save it</small><a>Save photo</a><button type="button" id="photoX">Close</button></div></dialog>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gTitle">
@@ -3167,6 +3217,249 @@ function solveLeg(L, t, s) {
   Pb.rotation.x = -(Ub.rotation.x + Lb.rotation.x);
 }
 
+// ───────────────────────── every kind of puppy: one skeleton, reshaped and recoloured for each breed
+// shape numbers are relative to the golden puppy, which is 1 all the way through
+const restP0 = restP.map(v => v.clone());
+const BR0 = { size: 1, lk: 1, bl: 1, bw: 1, bd: 1, tuck: 0, hs: 1, hw: 1, dome: 1, ml: 1, mw: 1, my: 1, ck: 1, nk: 1, nw: 1, lt: 1, pw: 1, fl: 1, ruff: 0, es: 1, ear: 'flop', el: 1, ew: 1, tail: 'plume', tl: 1, tr: 1, x: '', eye: '#1e130c', iris: '', nose: '#140c09' };
+const BC = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, C(v)]));
+// black is drawn as deep moonlit blue, so a dark puppy still glows against the night
+const BP = BC({ K: '#3c4870', K2: '#5a6a9c', W: '#d3cec7', W2: '#b9bdce', tan: '#d08a48', rust: '#c26a34', red: '#dd8440', red2: '#b9602a', cream: '#fbe4c0', fawn: '#e6b57a', fawn2: '#c98f54', choc: '#8f5634', choc2: '#6e3f2c', grey: '#8f98b4', grey2: '#626c90', steel: '#6c7ea6', gold: '#f0bf7a', gold2: '#d8974e', apri: '#eeb083', apri2: '#d98f60', blue: '#7f93bd', pink: '#f0a8a4', lemon: '#f4d9a4', sable: '#a8683c', bright: '#fff4dc', lilac: '#a99ab8' });
+const bHash = (a, b, c) => { const q = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return q - Math.floor(q); };
+function bCell(x, y, z, f, flat = 0) { // distance to the nearest scattered centre, and that centre's own number
+  x = flat ? 0.5 : x * f; y *= f; z *= f; let d = 9, id = 0; const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  for (let i = flat ? 0 : -1; i < (flat ? 1 : 2); i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const a = X + i, b = Y + j, c = Z + k, h = bHash(a, b, c), e = Math.hypot(flat ? 0 : a + 0.2 + 0.6 * h - x, b + 0.2 + 0.6 * bHash(b, c, a) - y, c + 0.2 + 0.6 * bHash(c, a, b) - z); if (e < d) { d = e; id = h; } }
+  return [d, id];
+}
+const bN = (x, y, z, f) => { const X = Math.floor(x * f), Y = Math.floor(y * f), Z = Math.floor(z * f), u = x * f - X, v = y * f - Y, w = z * f - Z, s = q => q * q * (3 - 2 * q), L = (a, b, t) => a + (b - a) * s(t), h = (i, j, k) => bHash(X + i, Y + j, Z + k); return L(L(L(h(0, 0, 0), h(1, 0, 0), u), L(h(0, 1, 0), h(1, 1, 0), u), v), L(L(h(0, 0, 1), h(1, 0, 1), u), L(h(0, 1, 1), h(1, 1, 1), u), v), w); };
+// ── coats: given a place on the puppy (in the golden puppy's own measurements), which colour is the fur there?
+// q.p is the part: body, belly, neck, head, cheek, muz, brow, ear, tail, thigh, leg, paw, hair; q.t runs 0..1 along ears and tails
+const bBlaze = (q, w = 0.02) => (q.p === 'head' || q.p === 'brow') && Math.abs(q.x) < w + Math.max(0, 0.72 - q.y) * 0.5 && q.z > 0.36 && q.y < 0.81;
+const bTorso = q => q.p === 'body' || q.p === 'belly' || q.p === 'neck';
+const bDots = q => (q.p === 'head' || q.p === 'brow') && Math.hypot(Math.abs(q.x) - 0.045, q.y - 0.748) < 0.017 && q.z > 0.4; // two thumbprints over the eyes
+const bLow = (q, y = 0.17) => q.p === 'paw' || (q.p === 'leg' && q.y < y);
+const bFront = q => bTorso(q) && q.z > 0.2 && q.y < 0.5 && Math.abs(q.x) < 0.1;
+// the puppy is see-through, so markings run right through the body: seen from the side, the far flank matches the near one
+const bX = q => q.p === 'head' || q.p === 'brow' || q.p === 'cheek' || q.p === 'muz' ? q.x : Math.abs(q.x) * 0.2;
+const COATS = {
+  solid: (a, b) => q => q.mix(a, b, 0.5 - q.dy * 0.5 + (q.p === 'paw' || q.p === 'muz' ? 0.35 : q.p === 'ear' ? -0.4 : 0)),
+  mask: (a, b, m, c) => q => q.p === 'muz' || (q.p === 'head' && q.z > 0.43 && q.y < 0.70) || (q.p === 'ear') || (q.p === 'cheek' && q.z > 0.43) ? m : c && (bFront(q) || q.p === 'paw') ? c : q.mix(a, b, 0.5 - q.dy * 0.5),
+  urajiro: (a, b, w) => q => q.p === 'cheek' || (q.p === 'muz' && q.y < 0.668) || q.p === 'belly' || bFront(q) || q.p === 'paw' || (q.p === 'leg' && q.y < 0.2) || (q.p === 'tail' && q.t > 0.55) || bDots(q) ? w : q.mix(a, b, 0.5 - q.dy * 0.6 + (q.p === 'ear' ? -0.3 : 0)),
+  corgi: (a, b, w) => q => q.p === 'muz' || bBlaze(q, 0.012) || bFront(q) || q.p === 'belly' || q.p === 'paw' || (q.p === 'leg' && q.y < 0.24) || (bTorso(q) && q.z > 0.15 && q.y < 0.47) || (q.p === 'neck' && q.y < 0.56 && q.z > 0.25) ? w : q.mix(a, b, 0.5 - q.dy * 0.55),
+  husky: (a, b, w) => q => q.p === 'cheek' || q.p === 'muz' || (q.p === 'head' && q.y < 0.735 + 0.9 * Math.abs(Math.abs(q.x) - 0.05) * (Math.abs(q.x) < 0.05 ? -1 : 0.25) + 0.012 && q.z > 0.36 && Math.abs(q.x) > 0.01) || q.p === 'belly' || bFront(q) || q.p === 'leg' || q.p === 'paw' || (q.p === 'thigh' && q.y < 0.3) || (bTorso(q) && q.y < 0.4) || (q.p === 'neck' && q.z > 0.3) || (q.p === 'tail' && (q.dy < -0.2 || q.t > 0.9)) ? w : q.mix(a, b, 0.4 - q.dy * 0.5 + (q.r - 0.5) * 0.7),
+  spots: (w, s, f = 7.6, ear) => q => { if (ear && q.p === 'ear') return q.r < 0.75 ? s : w; const hd = bX(q) === q.x && q.x !== 0, d = bCell(q.x, q.y, q.z, hd ? f * 1.5 : f, !hd); return d[0] < (hd ? 0.36 : 0.28) + 0.14 * d[1] && !(q.p === 'muz' && d[1] < 0.5) ? s : w; },
+  tri: (k, t, w) => q => { if (q.p === 'muz' || bBlaze(q, 0.008) || q.p === 'belly' || bFront(q) || q.p === 'paw' || q.p === 'leg') return w; if (q.p === 'tail') return q.t > 0.68 ? w : k; if (q.p === 'ear' || q.p === 'head' || q.p === 'cheek' || q.p === 'brow') return t; if (q.p === 'neck') return q.z > 0.3 || q.y < 0.52 ? w : t; const e = 0.43 + 0.05 * (bN(q.x, q.y, q.z, 14) - 0.5); return q.y > e && q.z < 0.17 ? k : q.p === 'thigh' ? (q.y > 0.34 ? t : w) : q.y > e - 0.06 ? t : w; },
+  collie: (k, w, t) => q => bBlaze(q, 0.014) || q.p === 'muz' || q.p === 'belly' || bFront(q) || q.p === 'paw' || (q.p === 'leg' && q.y < 0.22) || (q.p === 'neck' && (q.y < 0.56 || q.z > 0.31)) || (q.p === 'body' && q.z > 0.16 && q.z < 0.245) || (q.p === 'tail' && q.t > 0.72) ? w : t && (bDots(q) || q.p === 'cheek' || (q.p === 'leg' && q.y > 0.22)) ? t : q.mix(k, k.l, 0.35 + q.dy * 0.4),
+  bern: (k, w, t) => q => bBlaze(q, 0.008) || (q.p === 'muz' && Math.abs(q.x) < 0.045) || bFront(q) || q.p === 'paw' || (q.p === 'tail' && q.t > 0.88) ? w : bDots(q) || q.p === 'cheek' || q.p === 'muz' || q.p === 'leg' || (q.p === 'neck' && q.z > 0.33) ? t : q.mix(k, k.l, 0.35 + q.dy * 0.4),
+  points: (k, t) => q => bDots(q) || (q.p === 'muz' && (Math.abs(q.x) > 0.018 || q.y < 0.64)) || (q.p === 'cheek' && q.y < 0.66) || q.p === 'paw' || (q.p === 'leg' && q.y < 0.2) || (bTorso(q) && q.z > 0.22 && Math.abs(Math.abs(q.x) - 0.06) < 0.03 && q.y < 0.42) ? t : q.mix(k, k.l, 0.35 + q.dy * 0.4),
+  saddle: (k, t, c) => q => { if (q.p === 'muz') return q.y > 0.63 ? k : t; if (q.p === 'ear') return q.r < 0.55 ? k : t; if (q.p === 'tail') return q.dy > -0.3 ? k : t; if (q.p === 'paw' || q.p === 'leg' || q.p === 'belly' || q.p === 'cheek' || q.p === 'thigh') return q.r < 0.25 ? c : t; if (q.p === 'head' || q.p === 'brow') return q.y > 0.765 && q.r < 0.6 || (q.z > 0.43 && Math.abs(q.x) < 0.02) ? k : t; return q.y > 0.42 + 0.04 * (bN(q.x, q.y, q.z, 12) - 0.5) && q.z < 0.24 ? k : q.p === 'neck' && q.y > 0.56 && q.z < 0.29 ? k : t; },
+  patch: (w, a, ear = 1, f = 5.2, k = 0.56, s = 0) => q => { if (ear && (q.p === 'ear')) return a; if (q.p === 'muz' || bBlaze(q, 0.012) || q.p === 'paw' || q.p === 'leg' || q.p === 'belly' || bFront(q)) return w; if (ear && (q.p === 'head' || q.p === 'brow')) return Math.abs(q.x) > 0.026 && q.y > 0.655 ? a : w; if (q.p === 'cheek') return w; if (q.p === 'tail') return q.t < 0.45 ? a : w; return bN(bX(q) + s, q.y, q.z + 3, f) > k ? a : w; },
+  merle: (a, d, w, t) => q => { if (bBlaze(q, 0.012) || q.p === 'muz' || bFront(q) || q.p === 'belly' || q.p === 'paw' || (q.p === 'neck' && (q.y < 0.54 || q.z > 0.32))) return w; if (q.p === 'cheek' || bDots(q) || q.p === 'leg') return t; const n = bN(bX(q), q.y, q.z, 15) * 0.7 + bN(bX(q) + 5, q.y, q.z, 32) * 0.3; return n > 0.57 ? d : n > 0.5 ? d.l : a; },
+  silky: (b, t, t2) => q => q.p === 'body' || q.p === 'tail' || (q.p === 'hair' && q.z < 0.2) || (q.p === 'neck' && q.z < 0.27) || q.p === 'thigh' && q.y > 0.35 ? q.mix(b, b.l, 0.3 + q.dy * 0.4) : q.mix(t, t2, q.r),
+  schn: (a, w) => q => q.p === 'beard' || q.p === 'brow' || q.p === 'muz' || q.p === 'leg' || q.p === 'paw' || q.p === 'belly' || bFront(q) ? w : q.mix(a, a.l, q.r),
+  oes: (a, w) => q => q.p === 'body' && q.z < 0.06 || q.p === 'thigh' || q.p === 'tail' || (q.p === 'hair' && q.z < 0.05) || (q.p === 'leg' && q.z < 0 && q.y > 0.15) ? q.mix(a, a.l, q.r) : w,
+  brindle: (a, d, w) => q => bFront(q) || (w && q.p === 'paw') ? w || a : (q.p === 'muz' && q.y > 0.64) ? d : Math.sin(q.z * 95 + q.y * 30 + bN(bX(q), q.y, q.z, 16) * 7) > 0.35 && q.p !== 'paw' ? d : a,
+  harl: (w, k) => q => bN(bX(q) + 2, q.y, q.z, 9) * 0.7 + bN(bX(q), q.y + 4, q.z, 24) * 0.3 > (q.p === 'ear' ? 0.42 : 0.535) && q.p !== 'paw' ? q.mix(k, k.l, q.r * 0.6) : w,
+};
+for (const [a, b] of [['K', 'K2'], ['steel', 'blue'], ['grey2', 'grey'], ['choc2', 'choc'], ['choc', 'fawn2'], ['grey', 'W2'], ['red', 'fawn'], ['blue', 'W2'], ['sable', 'fawn2'], ['rust', 'red'], ['lilac', 'W2'], ['gold2', 'gold']]) BP[a].l = BP[b]; for (const k in BP) BP[k].l ||= BP[k];
+const { K: bK, W: bW, W2: bW2 } = BP, bP = BP;
+// ── the breeds: [id, name, what the title calls it, shape, [[coat name, swatch, coat], …], where it comes from and what it is like]
+const BREEDS = [
+  ['golden', 'Golden Retriever', 'golden', {}, [['Cream gold', '#f0bf7a', COATS.solid(bP.gold2, bP.cream)], ['Deep red', '#c9713a', COATS.solid(bP.red2, bP.fawn)]], 'Soft mouth, always carrying something'],
+  ['labrador', 'Labrador', 'Labrador', { fl: 0.35, tail: 'otter', hw: 1.05, el: 0.86, lt: 0.95 }, [['Yellow', '#f4d9a4', COATS.solid(bP.lemon, bP.cream)], ['Chocolate', '#8f5634', COATS.solid(bP.choc2, bP.choc)], ['Black', '#3c4870', COATS.solid(bK, bP.K2)], ['Fox red', '#c26a34', COATS.solid(bP.rust, bP.red)]], 'Loves water, snacks and everyone'],
+  ['corgi', 'Welsh Corgi', 'corgi', { size: 0.9, lk: 0.5, bl: 1.12, fl: 0.7, ear: 'prick', el: 1.25, ew: 1.15, ml: 1.15, mw: 0.85, tail: 'stub', hs: 1.02 }, [['Red', '#dd8440', COATS.corgi(bP.red, bP.fawn, bW)], ['Tricolour', '#3c4870', COATS.corgi(bK, bP.K2, bW)], ['Fawn', '#e6b57a', COATS.corgi(bP.fawn, bP.cream, bW)]], 'Short legs, big ears, fluffy trousers'],
+  ['husky', 'Siberian Husky', 'husky', { size: 1.02, lk: 1.04, fl: 0.9, ruff: 0.35, ear: 'prick', el: 0.9, tail: 'sickle', ml: 1.12, mw: 0.9, iris: '#8fd0ff', eye: '#10131c' }, [['Grey', '#8f98b4', COATS.husky(bP.grey2, bP.grey, bW)], ['Black', '#3c4870', COATS.husky(bK, bP.K2, bW)], ['Copper', '#c26a34', COATS.husky(bP.rust, bP.red, bW)]], 'Blue eyes, and a lot to say'],
+  ['shiba', 'Shiba Inu', 'Shiba', { size: 0.88, lk: 0.96, fl: 0.6, ruff: 0.15, ear: 'prick', el: 0.78, ew: 0.95, tail: 'curl', ml: 1, mw: 0.86, hw: 1.06 }, [['Red', '#dd8440', COATS.urajiro(bP.red, bP.fawn, bP.cream)], ['Black and tan', '#3c4870', COATS.points(bK, bP.tan)], ['Cream', '#fbe4c0', COATS.solid(bP.lemon, bW)]], 'A little fox with its own opinions'],
+  ['samoyed', 'Samoyed', 'Samoyed', { size: 1.04, fl: 1.7, ruff: 0.75, bw: 1.1, bd: 1.08, ear: 'prick', el: 0.72, ew: 1, tail: 'curl', tr: 1.5, ml: 1.02 }, [['White', '#f6f1ea', COATS.solid(bW2, bW)], ['Biscuit', '#f4d9a4', COATS.solid(bP.lemon, bW)]], 'A smiling cloud'],
+  ['dalmatian', 'Dalmatian', 'Dalmatian', { size: 1.06, lk: 1.1, fl: 0.15, bw: 0.9, lt: 0.86, tail: 'whip', ml: 1.15, mw: 0.92, el: 0.9 }, [['Black spots', '#3c4870', COATS.spots(bW, bK, 7.6, 1)], ['Liver spots', '#8f5634', COATS.spots(bW, bP.choc2, 7.6, 1)]], 'No two have the same spots'],
+  ['beagle', 'Beagle', 'beagle', { size: 0.86, lk: 0.86, fl: 0.15, ear: 'long', el: 1.1, tail: 'flag', ml: 1.08, lt: 0.92 }, [['Tricolour', '#c26a34', COATS.tri(bK, bP.tan, bW)], ['Lemon', '#f4d9a4', COATS.tri(bP.fawn, bP.lemon, bW)]], 'Led everywhere by its nose'],
+  ['dachshund', 'Dachshund', 'dachshund', { size: 0.8, lk: 0.42, bl: 1.34, bw: 0.84, bd: 0.84, fl: 0.15, ear: 'long', el: 0.95, ml: 1.5, mw: 0.78, tail: 'whip', lt: 0.9 }, [['Black and tan', '#3c4870', COATS.points(bK, bP.tan)], ['Red', '#c26a34', COATS.solid(bP.rust, bP.red)], ['Chocolate', '#8f5634', COATS.points(bP.choc, bP.tan)], ['Dapple', '#7f93bd', COATS.merle(bP.blue, bK, bP.steel, bP.tan)]], 'Long, low and brave'],
+  ['pug', 'Pug', 'pug', { size: 0.76, lk: 0.78, bw: 1.1, fl: 0.12, hs: 1.08, hw: 1.1, ml: 0.28, mw: 1.15, ck: 1.15, ear: 'fold', el: 0.9, tail: 'curl', tr: 0.6, tl: 0.8, es: 1.25, x: 'wrinkle' }, [['Fawn', '#e6b57a', COATS.mask(bP.fawn, bP.cream, bK)], ['Black', '#3c4870', COATS.solid(bK, bP.K2)]], 'Snores beautifully'],
+  ['frenchie', 'French Bulldog', 'French bulldog', { size: 0.78, lk: 0.74, bw: 1.16, fl: 0.1, hs: 1.06, hw: 1.14, ml: 0.3, mw: 1.3, ck: 1.2, ear: 'bat', el: 1.05, tail: 'stub', tl: 0.6, es: 1.12, lt: 1.05 }, [['Fawn', '#e6b57a', COATS.mask(bP.fawn, bP.cream, bP.grey2, bW)], ['Brindle', '#6e3f2c', COATS.brindle(bP.sable, bP.choc2, bW)], ['Blue', '#7f93bd', COATS.solid(bP.steel, bP.blue)], ['Pied', '#f6f1ea', COATS.patch(bW, bK, 1, 5, 0.66)]], 'Bat ears and a happy snort'],
+  ['poodle', 'Poodle', 'poodle', { size: 0.96, lk: 1.1, bw: 0.96, fl: 1.1, ear: 'long', el: 1, ew: 1.3, ml: 1.3, mw: 0.74, tail: 'pom', x: 'curl,top', pw: 1.1 }, [['Apricot', '#eeb083', COATS.solid(bP.apri2, bP.apri)], ['White', '#f6f1ea', COATS.solid(bW2, bW)], ['Black', '#3c4870', COATS.solid(bK, bP.K2)], ['Silver', '#8f98b4', COATS.solid(bP.grey, bW2)], ['Chocolate', '#8f5634', COATS.solid(bP.choc2, bP.choc)]], 'Curls on the outside, cleverness inside'],
+  ['pomeranian', 'Pomeranian', 'Pomeranian', { size: 0.64, lk: 0.8, bl: 0.86, fl: 2, ruff: 1, bw: 1.16, bd: 1.14, ear: 'prick', el: 0.55, ew: 0.75, ml: 0.72, mw: 0.72, tail: 'curl', tr: 1.7, hs: 1.05 }, [['Orange', '#dd8440', COATS.solid(bP.red, bP.fawn)], ['Cream', '#fbe4c0', COATS.solid(bP.lemon, bP.cream)], ['White', '#f6f1ea', COATS.solid(bW2, bW)], ['Black and tan', '#3c4870', COATS.points(bK, bP.tan)]], 'Mostly fluff'],
+  ['chihuahua', 'Chihuahua', 'chihuahua', { size: 0.56, lk: 0.96, bw: 0.84, bd: 0.9, fl: 0.15, hs: 1.16, hw: 1.06, dome: 1.12, ml: 0.62, mw: 0.66, ear: 'bat', el: 1.35, ew: 1.35, tail: 'sickle', tr: 0.45, es: 1.28, lt: 0.78, pw: 0.8 }, [['Fawn', '#e6b57a', COATS.urajiro(bP.fawn, bP.cream, bP.cream)], ['Black and tan', '#3c4870', COATS.points(bK, bP.tan)], ['White', '#f6f1ea', COATS.solid(bW2, bW)]], 'Pocket sized, lion hearted'],
+  ['collie', 'Border Collie', 'border collie', { size: 0.98, lk: 1.02, fl: 1, ruff: 0.3, ear: 'semi', el: 0.95, ml: 1.25, mw: 0.78 }, [['Black and white', '#3c4870', COATS.collie(bK, bW)], ['Red and white', '#c26a34', COATS.collie(bP.rust, bW)], ['Blue merle', '#7f93bd', COATS.merle(bP.blue, bK, bW, bW)]], 'Would like to herd your friends'],
+  ['aussie', 'Australian Shepherd', 'Australian shepherd', { size: 1, fl: 1.1, ruff: 0.35, ear: 'fold', el: 1.2, ml: 1.14, mw: 0.86, tail: 'stub', iris: '#8fd0ff', eye: '#10131c' }, [['Blue merle', '#7f93bd', COATS.merle(bP.blue, bK, bW, bP.tan)], ['Red merle', '#e6b57a', COATS.merle(bP.fawn, bP.rust, bW, bP.red)], ['Black tricolour', '#3c4870', COATS.collie(bK, bW, bP.tan)]], 'Painted like a night sky'],
+  ['shepherd', 'German Shepherd', 'German shepherd', { size: 1.1, lk: 1.06, fl: 0.75, ruff: 0.15, ear: 'prick', el: 1.3, ew: 1, ml: 1.28, mw: 0.9, tail: 'plume', tr: 0.85, x: 'slope' }, [['Black and tan', '#d08a48', COATS.saddle(bK, bP.tan, bP.fawn)], ['Sable', '#a8683c', COATS.saddle(bP.grey2, bP.fawn2, bP.fawn)], ['White', '#f6f1ea', COATS.solid(bW2, bW)]], 'Ears it has not grown into yet'],
+  ['bernese', 'Bernese Mountain Dog', 'Bernese mountain', { size: 1.16, fl: 1.2, bw: 1.08, hs: 1.02, lt: 1.14, pw: 1.14 }, [['Tricolour', '#3c4870', COATS.bern(bK, bW, bP.rust)]], 'A gentle giant in the making'],
+  ['bernard', 'Saint Bernard', 'Saint Bernard', { size: 1.22, fl: 1, bw: 1.14, bd: 1.06, hs: 1.06, hw: 1.1, ck: 1.25, ml: 0.92, mw: 1.15, lt: 1.2, pw: 1.2, x: 'lips' }, [['Red and white', '#c26a34', COATS.patch(bW, bP.rust, 1, 4.6, 0.46)], ['Mahogany', '#8f5634', COATS.patch(bW, bP.choc, 1, 4.6, 0.46, 3)]], 'Rescues people, then sits on them'],
+  ['rottie', 'Rottweiler', 'Rottweiler', { size: 1.12, fl: 0.15, bw: 1.12, hw: 1.1, ck: 1.1, ml: 0.95, mw: 1.1, el: 0.72, tail: 'otter', lt: 1.1 }, [['Black and rust', '#3c4870', COATS.points(bK, bP.rust)]], 'Strong, and soft as butter'],
+  ['boxer', 'Boxer', 'boxer', { size: 1.08, lk: 1.1, fl: 0.1, bw: 0.98, ml: 0.55, mw: 1.15, ck: 1.1, el: 0.75, tail: 'whip', tl: 0.7, lt: 0.92, x: 'wrinkle' }, [['Fawn', '#e6b57a', COATS.mask(bP.red, bP.fawn, bP.grey2, bW)], ['Brindle', '#6e3f2c', COATS.brindle(bP.sable, bP.choc2, bW)]], 'Dances on its back legs'],
+  ['dane', 'Great Dane', 'Great Dane', { size: 1.3, lk: 1.24, fl: 0.08, bw: 0.84, bd: 0.96, nk: 1.3, ml: 1.28, mw: 0.95, el: 0.86, tail: 'whip', tl: 1.1, lt: 0.88, hs: 0.92, tuck: 0.3 }, [['Harlequin', '#f6f1ea', COATS.harl(bW, bK)], ['Fawn', '#e6b57a', COATS.mask(bP.fawn2, bP.fawn, bK)], ['Blue', '#7f93bd', COATS.solid(bP.steel, bP.blue)]], 'Thinks it is a lap dog'],
+  ['whippet', 'Whippet', 'whippet', { size: 0.98, lk: 1.22, fl: 0.05, bw: 0.7, bd: 0.9, nk: 1.3, ml: 1.45, mw: 0.64, hw: 0.82, hs: 0.88, ear: 'fold', el: 0.8, tail: 'whip', tl: 1.15, lt: 0.68, pw: 0.8, tuck: 0.55 }, [['Fawn', '#e6b57a', COATS.urajiro(bP.fawn2, bP.fawn, bW)], ['Blue', '#7f93bd', COATS.urajiro(bP.steel, bP.blue, bW)], ['Brindle', '#6e3f2c', COATS.brindle(bP.sable, bP.choc2, bW)]], 'Very fast, then very asleep'],
+  ['cavalier', 'Cavalier King Charles', 'cavalier', { size: 0.78, lk: 0.84, fl: 1, ear: 'long', el: 1.15, ew: 1.35, ml: 0.72, mw: 0.9, es: 1.2, dome: 1.04, x: 'earfluff' }, [['Ruby and white', '#c26a34', COATS.patch(bW, bP.rust, 1, 5.4, 0.55)], ['Tricolour', '#3c4870', COATS.patch(bW, bK, 1, 5.4, 0.55)], ['Ruby', '#b9602a', COATS.solid(bP.red2, bP.red)]], 'Born to sit beside you'],
+  ['cocker', 'Cocker Spaniel', 'cocker spaniel', { size: 0.86, lk: 0.86, fl: 1, ear: 'long', el: 1.35, ew: 1.5, dome: 1.08, ml: 0.95, tail: 'stub', x: 'earfluff,skirt' }, [['Golden', '#d8974e', COATS.solid(bP.gold2, bP.gold)], ['Black', '#3c4870', COATS.solid(bK, bP.K2)], ['Chocolate', '#8f5634', COATS.solid(bP.choc2, bP.choc)], ['Blue roan', '#7f93bd', COATS.harl(bP.W2, bP.steel)]], 'Ears first, thoughts later'],
+  ['yorkie', 'Yorkshire Terrier', 'Yorkshire terrier', { size: 0.58, lk: 0.78, fl: 0.7, ear: 'prick', el: 0.85, ew: 0.8, ml: 0.78, mw: 0.8, tail: 'flag', tr: 1.2, es: 1.15, x: 'skirt,beard,top2' }, [['Steel and tan', '#6c7ea6', COATS.silky(bP.steel, bP.tan, bP.fawn)], ['Gold', '#f0bf7a', COATS.silky(bP.gold2, bP.fawn, bP.cream)]], 'A tiny dog in an evening gown'],
+  ['shihtzu', 'Shih Tzu', 'Shih Tzu', { size: 0.66, lk: 0.66, bl: 1.04, fl: 1.2, ear: 'long', el: 1, ew: 1.3, ml: 0.42, mw: 1, tail: 'curl', tr: 1.5, es: 1.25, x: 'skirt,beard,top2,earfluff' }, [['Gold and white', '#f0bf7a', COATS.patch(bW, bP.gold, 1, 5, 0.5)], ['Black and white', '#3c4870', COATS.patch(bW, bK, 1, 5, 0.5)], ['Silver', '#8f98b4', COATS.patch(bW, bP.grey, 1, 5, 0.42)]], 'The little lion of the palace'],
+  ['bichon', 'Bichon Frise', 'bichon', { size: 0.7, lk: 0.84, bl: 0.94, fl: 1.5, ruff: 0.5, bw: 1.08, ear: 'long', el: 0.7, ew: 1.3, ml: 0.68, mw: 0.86, tail: 'curl', tr: 1.5, es: 1.15, x: 'curl,top,puff' }, [['White', '#f6f1ea', COATS.solid(bW2, bW)], ['Cream', '#fbe4c0', COATS.solid(bP.cream, bW)]], 'A dandelion clock that wags'],
+  ['schnauzer', 'Miniature Schnauzer', 'schnauzer', { size: 0.76, lk: 0.94, fl: 0.5, ear: 'fold', el: 1, ml: 1.16, mw: 1.15, tail: 'stub', tl: 1.1, lt: 1.16, x: 'beard,brows' }, [['Salt and pepper', '#8f98b4', COATS.schn(bP.grey2, bW2)], ['Black and silver', '#3c4870', COATS.schn(bK, bW2)], ['White', '#f6f1ea', COATS.solid(bW2, bW)]], 'A very small grandfather'],
+  ['jack', 'Jack Russell', 'Jack Russell', { size: 0.72, lk: 0.9, fl: 0.15, bw: 0.9, ear: 'fold', el: 0.95, ml: 1.12, mw: 0.82, tail: 'flag', tl: 0.7, lt: 0.85 }, [['Brown and white', '#c26a34', COATS.patch(bW, bP.rust, 1, 4.6, 0.68)], ['Tricolour', '#3c4870', COATS.patch(bW, bK, 1, 4.6, 0.68)]], 'Runs on springs'],
+  ['papillon', 'Papillon', 'papillon', { size: 0.62, lk: 0.92, fl: 0.9, ruff: 0.3, bw: 0.9, ear: 'wing', el: 1.5, ew: 1.75, ml: 0.86, mw: 0.66, tail: 'sickle', tr: 1.4, lt: 0.8, es: 1.15 }, [['White and sable', '#a8683c', COATS.patch(bW, bP.sable, 1, 5, 0.6)], ['White and black', '#3c4870', COATS.patch(bW, bK, 1, 5, 0.6)]], 'Its ears are butterfly wings'],
+  ['basset', 'Basset Hound', 'basset hound', { size: 0.96, lk: 0.42, bl: 1.2, bw: 1.06, fl: 0.12, ear: 'long', el: 1.75, ew: 1.25, ck: 1.12, ml: 1.25, mw: 1.05, tail: 'flag', lt: 1.3, pw: 1.15, x: 'lips' }, [['Tricolour', '#c26a34', COATS.tri(bK, bP.tan, bW)], ['Lemon', '#f4d9a4', COATS.tri(bP.fawn, bP.lemon, bW)]], 'Trips on its ears, forgives them'],
+  ['bulldog', 'English Bulldog', 'bulldog', { size: 0.94, lk: 0.6, bw: 1.3, bd: 1.02, fl: 0.1, hs: 1.12, hw: 1.16, ml: 0.34, mw: 1.45, ck: 1.35, ear: 'fold', el: 0.8, tail: 'stub', tl: 0.6, lt: 1.2, x: 'wrinkle,lips' }, [['Red and white', '#c26a34', COATS.patch(bW, bP.red, 1, 4.4, 0.44)], ['White', '#f6f1ea', COATS.solid(bW2, bW)], ['Fawn', '#e6b57a', COATS.mask(bP.fawn, bP.cream, bP.cream, bW)]], 'Built like a sofa, and as comfortable'],
+  ['chow', 'Chow Chow', 'chow', { size: 1, lk: 0.9, bl: 0.9, bw: 1.16, bd: 1.08, fl: 1.7, ruff: 1, hw: 1.1, ml: 0.62, mw: 1.15, ear: 'prick', el: 0.5, ew: 0.8, tail: 'curl', tr: 1.6, es: 0.85 }, [['Red', '#c26a34', COATS.solid(bP.rust, bP.red)], ['Cream', '#fbe4c0', COATS.solid(bP.lemon, bP.cream)], ['Blue', '#7f93bd', COATS.solid(bP.steel, bP.blue)]], 'Half bear, half pillow'],
+  ['akita', 'Akita', 'Akita', { size: 1.12, lk: 1.02, fl: 0.9, ruff: 0.3, hw: 1.14, hs: 1.04, ear: 'prick', el: 0.66, ew: 0.9, ml: 0.95, tail: 'curl', tr: 1.25, lt: 1.1 }, [['Red', '#dd8440', COATS.urajiro(bP.red, bP.fawn, bW)], ['Brindle', '#626c90', COATS.brindle(bP.grey, bP.grey2, bW)], ['White', '#f6f1ea', COATS.solid(bW2, bW)]], 'Quiet, and endlessly loyal'],
+  ['sheepdog', 'Old English Sheepdog', 'Old English sheepdog', { size: 1.1, fl: 1.9, ruff: 0.5, bw: 1.12, bd: 1.05, hw: 1.06, el: 0.9, ew: 1.3, tail: 'stub', lt: 1.3, pw: 1.25, x: 'puff,fringe,earfluff' }, [['Blue and white', '#7f93bd', COATS.oes(bP.steel, bW)], ['Grey and white', '#8f98b4', COATS.oes(bP.grey, bW)]], 'There are eyes in there somewhere'],
+].map(([id, name, kind, sh, coats, about]) => ({ id, name, kind, about, sh: { ...BR0, ...sh }, coats: coats.map(([n, sw, f]) => ({ n, sw, f })) }));
+const BRID = Object.fromEntries(BREEDS.map((b, i) => [b.id, i]));
+// a one-off puppy: a body, ears, tail and coat borrowed from different breeds, always the same for the same number
+function mixBreed(num) {
+  let s = (num % 2147483646) + 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647, pk = () => BREEDS[(r() * BREEDS.length) | 0]; for (let i = 0; i < 4; i++) r();
+  const a = pk().sh, b = pk().sh, e = pk().sh, t = pk().sh, c = pk(), f = c.coats[(r() * c.coats.length) | 0], sh = { ...BR0 }, k = 0.35 + 0.3 * r();
+  for (const q in BR0) if (typeof BR0[q] === 'number') sh[q] = lerp(a[q], b[q], k);
+  sh.ear = e.ear; sh.el = e.el; sh.ew = e.ew; sh.tail = t.tail; sh.tl = t.tl; sh.tr = t.tr; sh.iris = r() < 0.2 ? '#8fd0ff' : ''; sh.x = a.x;
+  return { id: 'mix', name: 'One of a kind', kind: 'one-of-a-kind', about: 'A little of everything, and no other like it', sh, coats: [{ n: 'Its own', sw: f.sw, f: f.f }] };
+}
+const breedOf = (id, num = 1) => id === 'mix' ? mixBreed(Math.abs(num | 0) || 1) : BREEDS[BRID[id] || 0];
+// where every joint sits for a given shape, and the numbers the walking and sitting need
+function brFrame(s) {
+  const yb = 0.42 - 0.37 * (1 - s.lk), R = restP0.map(v => v.clone()), B = (x, y, z) => V3(x * s.bw, yb + (y - 0.42) * s.bd, z * s.bl), set = (n, v) => R[BI[n]].copy(v);
+  set('pelvis', B(0, 0.42, -0.17)); set('chest', B(0, 0.44, 0.17)); set('neck', B(0, 0.53, 0.27));
+  const N = R[BI.neck], H = V3(0, N.y + 0.13 * s.nk, N.z + 0.06 * (0.5 + 0.5 * s.nk)); set('head', H);
+  for (const n of ['earL', 'earR']) { const g = restP0[BI[n]]; set(n, brHead(s, H, g.x, g.y, g.z)); }
+  const TS = { plume: [[0, 0.05, -0.09], [0, 0.105, -0.17], [0, 0.185, -0.29]], otter: [[0, 0.02, -0.1], [0, 0.03, -0.19], [0, 0.05, -0.28]], whip: [[0, 0.01, -0.09], [0, 0.02, -0.18], [0, 0.06, -0.28]], flag: [[0, 0.08, -0.06], [0, 0.17, -0.1], [0, 0.27, -0.12]], sickle: [[0, 0.08, -0.08], [0, 0.17, -0.1], [0, 0.25, -0.05]], curl: [[0, 0.085, -0.05], [0.01, 0.15, -0.005], [0.035, 0.13, 0.075]], stub: [[0, 0.012, -0.018], [0, 0.022, -0.034], [0, 0.03, -0.055]], pom: [[0, 0.06, -0.05], [0, 0.12, -0.08], [0, 0.18, -0.1]] }[s.tail], t0 = B(0, 0.47, -0.325);
+  set('tail1', t0); const T = [t0, ...TS.map(v => t0.clone().addScaledVector(V3(...v), s.tl))]; set('tail2', T[1]); set('tail3', T[2]);
+  for (const [p, sx, z0] of [['fl', 1, 0.21], ['fr', -1, 0.21], ['hl', 1, -0.2], ['hr', -1, -0.2]]) for (const [q, y] of [['U', z0 > 0 ? 0.40 : 0.41], ['L', z0 > 0 ? 0.21 : 0.22], ['P', 0.04]]) set(p + q, V3(sx * 0.09 * lerp(1, s.bw, 0.85), 0.04 + (y - 0.04) * s.lk, z0 * s.bl));
+  const dr = clamp((yb - 0.165 * s.bd) / 0.255, 0.12, 1.6), sp = Math.asin(clamp(0.7579 * dr / s.bl, 0, 0.93)) / 0.86;
+  return { R, T, yb, dr: s === BR0 ? 1 : dr, sp: s === BR0 ? 1 : sp, H };
+}
+function brHead(s, H, x, y, z) { // the golden head, stretched: wider skull, shorter or longer muzzle
+  const m = smooth(0.705, 0.665, y), dz = z - 0.33; let X = x * s.hw, Y = y - 0.66, Zz = dz; if (Y > 0.05) Y = 0.05 + (Y - 0.05) * s.dome; if (dz > 0.07) { Zz = 0.07 + (dz - 0.07) * lerp(1, s.ml, m); X *= lerp(1, s.mw / s.hw, m * smooth(0.07, 0.115, dz)); }
+  return V3(H.x + X * s.hs, H.y + Y * s.hs, H.z + Zz * s.hs);
+}
+const brCache = new Map(), BKEY = (b, c, q) => `${b.id}|${b.num || 0}|${c}|${q}`;
+// all of a puppy's points: sorted out in the golden puppy's measurements first (that decides the colour), then moved to where this breed has them
+function brBuild(B, coatN, q) {
+  const key = BKEY(B, coatN, q); if (brCache.has(key)) return brCache.get(key);
+  const s0 = seed; seed = 4000 + [...B.id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0) + (B.num || 0) % 1000;
+  const s = B.sh, F = brFrame(s), { R, T, yb, H } = F, coat = (B.coats[coatN] || B.coats[0]).f, X = k => s.x.split(',').includes(k), la = [], lb = [], sk = [], col = [], sz = [], tmp = new THREE.Color(), up = (1 + (1 / Math.sqrt(q) - 1) * 0.55) * Math.pow(s.size, s.size < 1 ? 0.95 : 0.5), N = R[BI.neck], w0 = 1 + 0.16 * s.ruff + 0.05 * Math.max(0, s.fl - 1);
+  const P = { p: '', x: 0, y: 0, z: 0, dy: 0, t: 0, r: 0, mix: (a, b, k) => tmp.copy(a).lerp(b, clamp(k, 0, 1)) };
+  const put = (v, ba, bb, w, c, size, a, b = 0.82 + 0.36 * rnd()) => { const A = R[ba], D = R[bb]; la.push(v.x - A.x, v.y - A.y, v.z - A.z); lb.push(v.x - D.x, v.y - D.y, v.z - D.z); sk.push(ba, bb, w, rnd()); col.push(c.r * b, c.g * b, c.b * b); sz.push(size * up * (0.7 + 0.6 * rnd()), a); };
+  const body = (x, y, z) => { const tk = s.tuck * smooth(0.1, -0.12, z) * smooth(-0.3, -0.16, z) * smooth(0.46, 0.3, y); return V3(x * s.bw * (1 - 0.3 * s.tuck * smooth(0.08, -0.1, z)), yb + (y - 0.42) * s.bd + tk * 0.11 - (X('slope') ? 0.03 * smooth(-0.05, -0.3, z) : 0), z * s.bl); };
+  const neck = (x, y, z) => V3(N.x + x * s.nw * lerp(s.bw, 1, smooth(0.5, 0.62, y)), N.y + (y - 0.53) * s.nk, N.z + (z - 0.27));
+  const head = (x, y, z) => brHead(s, H, x, y, z);
+  const leg = (sx, front, x, y, z) => { const x0 = sx * 0.09, z0 = front ? 0.21 : -0.2, k = y < 0.06 ? s.pw : s.lt * (1 + 0.12 * Math.max(0, s.fl - 1)); return V3(sx * 0.09 * lerp(1, s.bw, 0.85) + (x - x0) * k, y < 0.04 ? 0.04 + (y - 0.04) * Math.min(1.1, s.pw) : 0.04 + (y - 0.04) * s.lk, z0 * s.bl + (z - z0) * k); };
+  const paint = (p, x, y, z, dy, t = 0) => { P.p = p; P.x = x; P.y = y; P.z = z; P.dy = dy; P.t = t; P.r = rnd(); return rnd() < 0.035 ? BP.bright : coat(P); };
+  const curl = X('curl');
+  function ell(p, W, cx, cy, cz, rx, ry, rz, n, bf, fluffy, skip, a = 0.2) {
+    n = Math.round(n * q); const fl = fluffy * Math.min(1.5, 0.35 + 0.65 * s.fl), ext = 0.22 * (0.25 + 0.75 * s.fl);
+    for (let i = 0; i < n; i++) {
+      const [dx, dy, dz] = randDir(), f = rnd() < fl; let u = f ? 1 + rnd() * ext : rnd() < 0.82 ? 0.88 + rnd() * 0.12 : Math.pow(rnd(), 0.5);
+      if (curl) u *= 1 + 0.09 * Math.sin(dx * 15 + cz * 40) * Math.sin(dy * 15) * Math.sin(dz * 15 + cy * 30) * 3 * 0.45;
+      const x = cx + dx * rx * u, y = cy + dy * ry * u, z = cz + dz * rz * u; if (skip && skip(x, y, z)) continue;
+      const [ba, bb, w] = bf(x, y, z); put(W(x, y, z), ba, bb, w, paint(p, x, y, z, dy), f ? 0.017 : 0.018, f ? 0.12 : a);
+    }
+  }
+  const bw = (x, y, z) => [BI.chest, BI.pelvis, smooth(-0.12, 0.12, z)], hd = one(BI.head), skip = X('fringe') ? null : (x, y, z) => faceSkip(x, y, z), rf = s.ruff;
+  ell('body', body, 0, 0.43, 0, 0.175, 0.165, 0.29, 3400, bw, 0.28); ell('body', body, 0, 0.39, 0.19, 0.15, 0.16, 0.12, 1000, one(BI.chest), 0.4);
+  ell('belly', body, 0, 0.335, 0.01, 0.14, 0.085, 0.22, 520, bw, 0.35); ell('body', body, 0, 0.44, -0.23, 0.16, 0.15, 0.13, 900, one(BI.pelvis), 0.28);
+  ell('neck', neck, 0, 0.56, 0.28, 0.115, 0.12, 0.105, 800, (x, y) => [BI.neck, BI.chest, smooth(0.47, 0.6, y)], 0.35);
+  if (rf) ell('neck', neck, 0, 0.535, 0.255, 0.13 + 0.07 * rf, 0.125 + 0.055 * rf, 0.11 + 0.045 * rf, 700 + 1100 * rf, (x, y) => [BI.neck, BI.chest, smooth(0.42, 0.62, y)], 0.55, (x, y, z) => z > 0.37 && y > 0.6, 0.16);
+  ell('head', head, 0, 0.695, 0.35, 0.132, 0.126, 0.126, 1450, hd, 0.22, skip);
+  for (const sx of [0.072, -0.072]) ell('cheek', head, sx, 0.648 - 0.02 * (s.ck - 1), 0.405, 0.066 * s.ck, 0.06 * s.ck, 0.064, 190 * s.ck, hd, 0.18, skip);
+  ell('muz', head, 0, 0.637, 0.458, 0.058, 0.048, 0.058, 380 * Math.max(0.7, s.ml), hd, 0.08, skip);
+  if (X('lips')) for (const sx of [0.034, -0.034]) ell('muz', head, sx, 0.604, 0.452, 0.028, 0.036, 0.05, 170, hd, 0.05);
+  if (X('wrinkle')) for (let k = 0; k < 130 * q; k++) { const u = rr(-1, 1), j = k % 2; put(head(u * 0.045, 0.757 + j * 0.018 - Math.abs(u) * 0.014, 0.452 - j * 0.008), BI.head, BI.head, 1, BP.grey2, 0.011, 0.3, 1); }
+  for (const sx of [0.05, -0.05]) for (let k = 0; k < 40 * q; k++) { const x = sx + gauss() * 0.012, y = 0.738 + gauss() * 0.006, z = 0.45 + gauss() * 0.008; put(head(x, y, z), BI.head, BI.head, 1, paint('brow', x, y, z, 0.5), 0.015, 0.22); }
+  // ears
+  const E = s.ear, EL = s.el, EW = s.ew, ef = X('earfluff');
+  for (const [sd, b] of [[1, BI.earL], [-1, BI.earR]]) {
+    const np = (E === 'flop' ? 620 * EL : E === 'long' ? 720 * Math.sqrt(EL) * (ef ? 1.25 : 1) : E === 'fold' ? 400 : 380 * Math.sqrt(EL * EW)) * q;
+    for (let k = 0; k < np; k++) {
+      let x, y, z, t = Math.pow(rnd(), 0.9), edge, inn = false; const u = rr(-1, 1);
+      if (E === 'flop' || E === 'long') { const lg = E === 'long', wz = (lg ? 0.058 : 0.068) * EW * (lg ? (0.62 + 0.5 * Math.sin(Math.PI * Math.min(1, t * 1.02))) * (t > 0.86 ? Math.sqrt(1 - ((t - 0.86) / 0.145) ** 2) : 1) : (1 - 0.55 * Math.pow(t, 1.4)) * (t > 0.8 ? Math.sqrt(1 - ((t - 0.8) / 0.2) ** 2) : 1)); edge = Math.abs(u) > 0.8 || t > 0.92; const fz = ef ? gauss() * 0.012 + (rnd() < 0.3 ? rnd() * 0.02 : 0) : gauss() * 0.009; x = sd * (0.11 + (lg ? 0.018 : 0.03) * t + fz + (edge ? 0.004 : 0)); y = (lg ? 0.742 : 0.752) - t * 0.17 * EL - (ef && edge ? rnd() * 0.02 : 0); z = 0.348 - 0.012 * t + u * wz; }
+      else if (E === 'fold') { edge = Math.abs(u) > 0.8; if (t < 0.34) { const a = t / 0.34; x = sd * (0.084 + 0.014 * a + u * 0.036); y = 0.772 + a * 0.05 * EL - Math.abs(u) * 0.01; z = 0.345 + a * 0.012; } else { const a = (t - 0.34) / 0.66, w = 0.042 * (1 - a * 0.85); x = sd * (0.098 + 0.018 * a + u * w); y = 0.822 + (EL - 1) * 0.05 - a * 0.085 * EL - Math.abs(u) * 0.006; z = 0.36 + Math.sin(a * 1.7) * 0.05 * EL; } x += gauss() * 0.005; z += gauss() * 0.005; }
+      else { const wing = E === 'wing', bat = E === 'bat', semi = E === 'semi', w = 0.052 * EW * (bat ? Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.6))) * (0.85 + 0.3 * t) : 1 - Math.pow(t, 1.15) * 0.97), h = 0.125 * EL, lean = wing ? 0.8 : bat ? 0.2 : 0.24; edge = Math.abs(u) > 0.8 || t > 0.93; inn = !edge && rnd() < 0.5; let a = t; const f = semi && t > 0.55 ? (t - 0.55) / 0.45 : 0; a -= f * 0.45 * 1.5; x = sd * (0.066 + a * h * lean + u * w); y = 0.765 + a * h - Math.abs(u) * (1 - t) * 0.016; z = 0.345 - (1 - u * u) * 0.014 * (inn ? 1 : 1.6) + f * 0.045 - a * 0.012; if (wing && edge) { x += sd * rnd() * 0.03; y -= rnd() * 0.03; } x += gauss() * 0.004; z += gauss() * 0.006; }
+      const c = inn && E !== 'semi' ? tmp.copy(paint('ear', x, y, z, 0, t)).lerp(BP.pink, 0.55) : paint('ear', x, y, z, edge ? 0.4 : -0.2, t);
+      put(head(x, y, z), b, b, 1, c, edge ? 0.017 : 0.018, edge ? 0.16 : 0.2);
+    }
+  }
+  // the glint on eyes and nose, the rim round the nose, and the tongue that only shows when panting
+  const e0 = e => head(...e), nz0 = head(...NOSE);
+  for (const e of EYE) { const c = e0(e); for (let k = 0; k < 4; k++) put(V3(c.x + rr(-0.004, 0.004) + Math.sign(e[0]) * 0.004, c.y + 0.008, c.z + 0.012), BI.head, BI.head, 1, BP.bright, 0.013 / up, 0.9); }
+  for (let k = 0; k < 4; k++) put(V3(nz0.x + rr(-0.012, 0.012), nz0.y + 0.013, nz0.z + 0.014), BI.head, BI.head, 1, C('#d8ecff'), 0.012 / up, 0.4);
+  for (let k = 0; k < 60 * q; k++) { const a = rnd() * TAU; put(V3(nz0.x + Math.cos(a) * 0.033 * s.hs, nz0.y + Math.sin(a) * 0.026 * s.hs, nz0.z - 0.008), BI.head, BI.head, 1, paint('muz', Math.cos(a) * 0.033, 0.655 + Math.sin(a) * 0.026, 0.505, 0.3), 0.014, 0.28); }
+  for (let k = 0; k < 110 * q; k++) put(head(rr(-0.018, 0.018), rr(0.594, 0.604), rr(0.47, 0.525)), BI.head, BI.head, 1, C('#ff7a9a'), 0.015, -0.75);
+  // tail
+  const TB = [BI.tail1, BI.tail2, BI.tail3], tt = s.tail, rad = u => s.tr * (tt === 'plume' ? tailR(u) : tt === 'otter' ? 0.036 - 0.022 * u : tt === 'whip' ? 0.022 - 0.015 * u : tt === 'flag' ? 0.024 - 0.012 * u : tt === 'stub' ? 0.034 - 0.006 * u : tt === 'pom' ? (u < 0.62 ? 0.016 : 0.016 + 0.05 * Math.sin(Math.PI * clamp((u - 0.62) / 0.4, 0, 1))) : 0.03 + 0.026 * Math.sin(Math.PI * Math.min(1, u * 1.05 + 0.08)));
+  for (let i = 0; i < (tt === 'stub' ? 220 : tt === 'whip' ? 260 : tt === 'flag' ? 320 : tt === 'otter' ? 520 : tt === 'pom' ? 620 : 1300 * Math.min(1.25, s.tr)) * q; i++) {
+    const s2 = (tt === 'pom' ? Math.pow(rnd(), 0.55) : rnd()) * 3, sg = Math.min(2, s2 | 0), f = s2 - sg, P0 = T[sg], P1 = T[sg + 1], u3 = s2 / 3, rd = rad(u3), a = rnd() * TAU, u = Math.pow(rnd(), 0.4) * (1 + (rnd() < 0.3 * s.fl ? rnd() * 0.5 * s.fl : 0)), fe = tt === 'plume' && rnd() < 0.5 ? rnd() * 0.12 * s.tr * Math.min(1.1, s.fl) * Math.sin(Math.PI * Math.min(1, s2 / 2.8)) : 0;
+    const v = V3(lerp(P0.x, P1.x, f) + Math.cos(a) * rd * u, lerp(P0.y, P1.y, f) + Math.sin(a) * rd * u - fe, lerp(P0.z, P1.z, f) + gauss() * 0.3 * rd);
+    put(v, TB[sg], TB[Math.min(2, sg + 1)], 1 - smooth(0.45, 1, f) * 0.5, paint('tail', 0, 0.5, -0.4, Math.sin(a) * 0.9 - fe * 6, u3), 0.018, fe > 0.02 || u > 1 ? 0.13 : 0.2);
+  }
+  // legs
+  const puff = X('puff') ? 1.14 : 1;
+  for (const [u, l, p, front, sx] of [[BI.flU, BI.flL, BI.flP, 1, 1], [BI.frU, BI.frL, BI.frP, 1, -1], [BI.hlU, BI.hlL, BI.hlP, 0, 1], [BI.hrU, BI.hrL, BI.hrP, 0, -1]]) {
+    const U0 = restP0[u], L0 = restP0[l], P0 = restP0[p], W = (x, y, z) => leg(sx, front, x, y, z), ky = v => 0.04 + (v - 0.04) * s.lk, yL = ky(L0.y), cut = (x, y, z) => { const v = W(x, y, z); return smooth(yL - 0.04, yL + 0.05, v.y); };
+    if (front) ell('thigh', W, U0.x, (U0.y + L0.y) / 2, U0.z, 0.058 * puff, 0.115, 0.062 * puff, 460, (x, y, z) => [u, l, cut(x, y, z)], 0.32);
+    else ell('thigh', W, U0.x * 1.05, (U0.y + L0.y) / 2 + 0.03, U0.z + 0.01, 0.072, 0.135, 0.092, 600, (x, y, z) => [u, l, cut(x, y, z)], 0.34);
+    ell('leg', W, L0.x, (L0.y + P0.y) / 2, L0.z, (front ? 0.047 : 0.045) * puff, 0.1, 0.05 * puff, 360, (x, y) => [l, p, smooth(0.04, 0.04 + 0.05 * s.lk, ky(y))], 0.3);
+    ell('paw', W, P0.x, P0.y - 0.004, P0.z + 0.027, 0.058 * puff, 0.035, 0.072 * puff, 300, one(p), 0.15);
+  }
+  // hair: beards, brows, topknots, fringes and skirts
+  const tuft = (p, W, cx, cy, cz, rx, ry, rz, n, b = BI.head) => ell(p, W, cx, cy, cz, rx, ry, rz, n, one(b), 0.5, p === 'fringe' ? null : skip, 0.17);
+  if (X('beard')) { tuft('beard', head, 0, 0.598, 0.462, 0.058, 0.05, 0.045, 360); for (const d of [1, -1]) tuft('beard', head, d * 0.042, 0.618, 0.468, 0.036, 0.04, 0.036, 170); }
+  if (X('brows')) for (const d of [1, -1]) for (let k = 0; k < 130 * q; k++) { const t = rnd(), x = d * (0.03 + 0.045 * rnd() + t * 0.008), y = 0.742 + gauss() * 0.006 - t * 0.008, z = 0.462 + t * 0.04; put(head(x, y, z), BI.head, BI.head, 1, paint('brow', x, y, z, 0.3), 0.015, 0.22); }
+  if (X('top')) tuft('head', head, 0, 0.795, 0.345, 0.118, 0.088, 0.11, 900);
+  if (X('puff')) tuft('head', head, 0, 0.72, 0.34, 0.158, 0.14, 0.13, 900);
+  if (X('top2')) { for (let k = 0; k < 260 * q; k++) { const a = rnd() * TAU, t = rnd(), r = 0.012 + 0.034 * t * rnd(), x = Math.cos(a) * r, y = 0.812 + 0.07 * Math.sin(t * 2.2), z = 0.385 - 0.03 * t + Math.sin(a) * r; put(head(x, y, z), BI.head, BI.head, 1, paint('hair', x, y, 0.3, 0.3), 0.015, 0.2); } for (let k = 0; k < 40; k++) put(head(gauss() * 0.014, 0.815 + gauss() * 0.005, 0.392 + gauss() * 0.006), BI.head, BI.head, 1, C('#ff8ab8'), 0.014, 0.6); }
+  if (X('fringe')) for (let k = 0; k < 620 * q; k++) { const u = rr(-1, 1), t = rnd(), x = u * 0.105, y = 0.79 - t * 0.115 - Math.abs(u) * 0.02, z = 0.43 + 0.055 * Math.sin(t * 2.4) * (1 - u * u * 0.6) - Math.abs(u) * 0.03; if (rnd() < 0.5 && Math.hypot(Math.abs(x) - 0.056, y - 0.705) < 0.03) continue; put(head(x, y, z), BI.head, BI.head, 1, paint('fringe', x, y, z, 0.3), 0.016, 0.17); }
+  if (X('skirt')) for (let k = 0; k < 1500 * q; k++) { const d = rnd() < 0.5 ? 1 : -1, z = rr(-0.27, 0.27), t = Math.pow(rnd(), 0.8), y = 0.42 - t * 0.29, x = d * (0.168 + 0.02 * Math.sin(z * 60) * t) * Math.sqrt(1 - (z / 0.36) ** 2), [ba, bb, w] = bw(x, y, z), v = V3(x * s.bw, Math.max(0.022, lerp(yb, 0.03, t * 0.92)), z * s.bl); put(v, ba, bb, w, paint('hair', x, y, z, 0.3 - t * 0.6), 0.016, 0.14); }
+  for (const [x, y, z, b, s2] of [[0, 0.44, 0.12, BI.chest, 0.55], [0, 0.44, -0.18, BI.pelvis, 0.55], [0, 0.42, 0, BI.chest, 0.9]]) put(body(x, y, z), b, b, 1, paint('body', 0.1, 0.45, 0, 0), s2 / up, 0.035);
+  { // the Christmas scarf, cut to fit
+    const RED = C('#ff3346'), GRN = C('#2fd86a'), ax = V3(0, 0.81, 0.59).normalize(), u = V3(1, 0, 0), w = V3().crossVectors(ax, u), c = neck(0, 0.532, 0.258), v = V3(), rd = V3(), r0 = 0.138 * w0 * lerp(1, s.nw * (0.5 + 0.5 * s.bw), 0.7);
+    for (let i = 0; i < 1000 * q; i++) { const th = rnd() * TAU, ph = rnd() * TAU, tr = 0.03 * (0.8 + 0.2 * rnd()); rd.set(0, 0, 0).addScaledVector(u, Math.cos(th)).addScaledVector(w, Math.sin(th)); v.copy(c).addScaledVector(rd, r0 + Math.cos(ph) * tr).addScaledVector(ax, Math.sin(ph) * tr * 1.3); put(v, BI.neck, BI.chest, 0.6, Math.floor(th / TAU * 16) % 2 ? RED : GRN, 0.017, -2.34); }
+    const len0 = Math.min(1, yb / 0.36);
+    for (const [sx, len] of [[0.045, 0.17], [0.1, 0.12]]) for (let i = 0; i < 320 * q; i++) { const t = rnd(), L = len * len0, V = body(sx + rr(-0.022, 0.022), 0.47, 0.19); V.y = N.y - 0.05 - t * L; V.z = N.z + 0.10 * w0 + t * 0.02 - Math.max(0, t * L - 0.08) * 0.25 + rr(-0.008, 0.008); put(V, BI.chest, BI.chest, 1, Math.floor(t * L / 0.028) % 2 ? RED : GRN, 0.016, -2.38); }
+  }
+  const G = new THREE.BufferGeometry(), at = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
+  at('position', la, 3); at('aLB', lb, 3); at('aSk', sk, 4); at('aColor', col, 3); at('aSz', sz, 2);
+  const o = { G, FG: brFace(s, head, H, skip === null), F, w0 }; brCache.set(key, o); seed = s0;
+  if (brCache.size > 40) { const k = brCache.keys().next().value; brCache.get(k).G.dispose(); brCache.get(k).FG.dispose(); brCache.delete(k); } // the oldest is forgotten; it can always be made again
+  return o;
+}
+function brFace(s, head, H, hidden) { // eyes and nose, drawn dark on top of the glow
+  const fp = [], fn = [], fs = [], fc = [], fk = [], add = (v, nx, ny, nz, size, c, a, k = 0) => { fp.push(v.x - H.x, v.y - H.y, v.z - H.z); fn.push(nx, ny, nz); fs.push(size, a); fc.push(c.r, c.g, c.b); fk.push(k); }, DK = C(s.eye), NS = C(s.nose), es = s.es * (0.55 + 0.45 * s.hs), N = head(...NOSE), d = (v, x, y, z) => V3(v.x + x, v.y + y, v.z + z), ns = s.hs * lerp(1, s.mw, 0.35), A = hidden ? 0.55 : 0.92;
+  for (const e0 of EYE) { const sx = Math.sign(e0[0]), e = head(...e0); add(e, sx * 0.35, 0.1, 0.93, 0.056 * es, DK, A, 1); add(d(e, sx * 0.008, -0.002, -0.004), sx * 0.4, 0.1, 0.9, 0.042 * es, DK, A, 3); add(d(e, 0, 0, 0.002), sx * 0.35, 0.1, 0.93, 0.036 * es, C(s.iris || '#a8642c'), (s.iris ? 0.95 : 0.5) * A, 2); add(d(e, 0, 0, 0.004), sx * 0.35, 0.1, 0.93, 0.021 * es, C('#07060a'), 0.95 * A, 2); }
+  add(d(N, 0, 0.006, 0), 0, 0.15, 1, 0.058 * ns, NS, 0.95); add(d(N, -0.012 * ns, -0.006, -0.002), -0.2, 0, 1, 0.04 * ns, NS, 0.92); add(d(N, 0.012 * ns, -0.006, -0.002), 0.2, 0, 1, 0.04 * ns, NS, 0.92); add(d(N, 0, -0.03 * ns, -0.012), 0, -0.2, 1, 0.016, C('#3a2216'), 0.6);
+  for (const e0 of EYE) { const e = head(...e0), sx = Math.sign(e0[0]); add(d(e, sx * 0.004 - 0.004, 0.009, 0.012), sx * 0.35, 0.1, 0.93, 0.014 * es, C('#fff8ec'), 0.95 * (hidden ? 0.7 : 1), 2); }
+  add(d(N, -0.008, 0.013, 0.006), 0, 0.3, 1, 0.012, C('#c8d8e8'), 0.7);
+  const G = new THREE.BufferGeometry(), at = (n, a, k) => G.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); at('position', fp, 3); at('aN', fn, 3); at('aSz', fs, 2); at('aColor', fc, 3); at('aK', fk, 1); return G;
+}
+// the breed you are playing as; numbers the movement code reads every frame
+const BRD = { b: BREEDS[0], coat: 0, num: 0, s: BR0, yb: 0.42, dr: 1, sp: 1, lk: 1, bl: 1, sz: 1, cad: 1, earK: 1, tailK: 1, eye: 1, w0: 1, kind: 'golden', F: null, voice: 1, mouth: V3(0, -0.058, 0.19), nose: V3(0, -0.005, 0.19), wx: {} };
+const EARK = { flop: 1, long: 1, fold: 0.18, prick: -0.14, bat: -0.12, semi: -0.12, wing: -0.2 }, TAILK = { plume: 1, otter: 1, whip: 1, flag: 0.5, sickle: 0.4, curl: 0.16, stub: 0.25, pom: 0.5 };
+const PUPG0 = { G: PUPPTS.geometry, FG: BODIES[0].pts[1].geometry };
+function brNumbers(o, B, F) { const s = B.sh; o.s = s; o.yb = F.yb; o.dr = F.dr; o.sp = F.sp; o.lk = s.lk; o.bl = s.bl; o.sz = s.size; o.cad = 1 / Math.sqrt(s.lk * s.size); o.earK = EARK[s.ear]; o.tailK = TAILK[s.tail]; o.eye = lerp(1, s.size * (F.H.y + 0.045) / 0.705, 0.75); return o; }
+function brWear(h, R, w0) { // whatever it wears is cut to fit
+  const M = (sx, sy, sz, x = 0, y = 0, z = 0) => new THREE.Matrix4().makeScale(sx, sy, sz).setPosition(x, y, z), nr = w0 * lerp(1, h.nw * (0.5 + 0.5 * h.bw), 0.7), Nc = V3().subVectors(R[BI.neck], R[BI.chest]), top = /(^|,)(top|puff|top2)(,|$)/.test(h.x) ? 0.045 : 0;
+  return { collar: M(nr, nr, nr), crown: M(h.hs * h.hw, h.hs, h.hs, 0, h.hs * (h.dome - 1) * 0.1 + top, 0), bandana: M(nr, 1, nr, 0, Nc.y - 0.09, Nc.z - 0.10 * nr), wings: M(lerp(1, h.bw, 0.5), 1, 1, 0, (h.bd - 1) * 0.16, 0), moon: M(1, 1, 1, 0, 0.2 * (h.hs - 1) + top, 0) };
+}
+// wet fur is drawn darker; a dark coat keeps more of its glow, or it would vanish in the pond
+const brWetK = D => { if (D.wk !== undefined) return D.wk; const a = D.G.attributes.aColor.array; let q = 0, n = 0; for (let i = 0; i < a.length; i += 30) { q += Math.max(a[i], a[i + 1], a[i + 2]); n++; } return D.wk = clamp((q / n - 0.3) / 0.25, 0.15, 1); };
+function setBreed(id, coat = 0, num = 1, quiet = false) {
+  const B = breedOf(id, num); if (B.id === 'mix') B.num = num; coat = clamp(coat | 0, 0, B.coats.length - 1);
+  const first = B.id === 'golden' && !coat, D = first ? { G: PUPG0.G, FG: PUPG0.FG, F: { ...brFrame(BR0), R: restP0, yb: 0.42, dr: 1, sp: 1 }, w0: 1 } : brBuild(B, coat, PQ);
+  BRD.b = B; BRD.coat = coat; BRD.num = num; BRD.F = D.F; BRD.w0 = D.w0; BRD.kind = B.kind; brNumbers(BRD, B, D.F); BRD.wetK = brWetK(D);
+  D.F.R.forEach((v, i) => { restP[i].copy(v); const p = BD[i][1]; if (p >= 0) { bones[i].restPos.copy(v).sub(D.F.R[p]); bones[i].position.copy(bones[i].restPos); } });
+  for (const L of LEGS) { L.l1 = restP[L.u].y - restP[L.l].y; L.l2 = restP[L.l].y - restP[L.p].y; L.rest.copy(restP[L.p]); }
+  root.scale.setScalar(S * BRD.sz); PUPPTS.geometry = D.G; BODIES[0].pts[1].geometry = D.FG; if (KTBODY[0]) KTBODY[0].geometry = D.G;
+  const h = B.sh, H = D.F.H;
+  BRD.voice = clamp(Math.pow(1 / h.size, 0.8), 0.75, 1.5); BRD.mouth.copy(first ? V3(0, -0.058, 0.19) : brHead(h, H, 0, 0.602, 0.515).sub(H)); BRD.nose.copy(first ? V3(0, -0.005, 0.19) : brHead(h, H, 0, 0.655, 0.52).sub(H));
+  BRD.wx = first ? {} : brWear(h, restP, D.w0);
+  updateTitle(); if (!quiet) brPoof();
+}
+function brPoof() { const sea = world === 'sea', y = sea ? pup.sy : pupY(pup.x, pup.z) + 0.55 * BRD.sz; for (let k = 0; k < 90; k++) { const [x, q, z] = randDir(); emit(pup.x + x * 0.35, y + q * 0.35, pup.z + z * 0.35, x * 1.2, q * 1.2 + 0.5, z * 1.2, pick(FFC), 0.055, rr(0.7, 1.5), 3, 0.9); } }
+// ── little portraits for the chooser and the friends list, drawn straight from the same points
+function brPortrait(cv, B, coat, W = 132, H = 120) {
+  const D = brBuild(B, coat, 0.45), R = D.F.R, g = D.G.attributes, n = g.position.count, buf = new Float32Array(W * H * 3), ya = 0.72, c = Math.cos(ya), s = Math.sin(ya), sh = B.sh, top = R[BI.head].y + 0.2 * sh.hs + (/prick|bat|wing|semi/.test(sh.ear) ? 0.09 * sh.el : 0), k = Math.min(H * 0.9 / Math.max(0.62, top), W * 0.95 / (0.46 + 0.55 * sh.bl)), cx = W * 0.5 - 0.06 * k, cy = H * 0.95;
+  const pj = (x, y, z) => { const X = x * c + z * s, Zd = -x * s + z * c; return [cx + X * k, cy - y * k - Zd * 0.10 * k]; };
+  for (let i = 0; i < n; i++) { const a = g.aSz.getY(i); if (a < 0 || g.aSz.getX(i) > 0.1) continue; const b = R[g.aSk.getX(i) + 0.5 | 0], [x, y] = pj(b.x + g.position.getX(i), b.y + g.position.getY(i), b.z + g.position.getZ(i)), r = 1.7, x0 = Math.ceil(x - r), y0 = Math.ceil(y - r), r0 = g.aColor.getX(i) * a, g0 = g.aColor.getY(i) * a, b0 = g.aColor.getZ(i) * a; for (let yy = y0; yy <= y + r; yy++) for (let xx = x0; xx <= x + r; xx++) { if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const d = ((xx - x) ** 2 + (yy - y) ** 2) / (r * r), w = (1 - Math.min(1, d)) ** 2, o = (yy * W + xx) * 3; buf[o] += r0 * w; buf[o + 1] += g0 * w; buf[o + 2] += b0 * w; } }
+  cv.width = W; cv.height = H; const x = cv.getContext('2d'), I = x.createImageData(W, H), m = 2.5; for (let i = 0; i < W * H; i++) { const r = 1 - Math.exp(-buf[i * 3] * m), q = 1 - Math.exp(-buf[i * 3 + 1] * m), b = 1 - Math.exp(-buf[i * 3 + 2] * m); const a = Math.max(r, q, b); I.data[i * 4] = a ? 255 * Math.pow(r / a, 0.72) : 0; I.data[i * 4 + 1] = a ? 255 * Math.pow(q / a, 0.72) : 0; I.data[i * 4 + 2] = a ? 255 * Math.pow(b / a, 0.72) : 0; I.data[i * 4 + 3] = 255 * Math.min(1, a * 1.25); } x.putImageData(I, 0, 0);
+  const Hh = D.F.H, dot = (e, r, col) => { const v = brHead(sh, Hh, ...e), [X, Y] = pj(v.x, v.y, v.z); x.fillStyle = col; x.beginPath(); x.arc(X, Y, r * k, 0, TAU); x.fill(); return [X, Y]; };
+  for (const e of EYE) { const [X, Y] = dot(e, 0.021 * sh.es, '#120b0a'); if (sh.iris) { x.fillStyle = sh.iris; x.beginPath(); x.arc(X, Y, 0.013 * k, 0, TAU); x.fill(); x.fillStyle = '#08070c'; x.beginPath(); x.arc(X, Y, 0.007 * k, 0, TAU); x.fill(); } x.fillStyle = '#fff'; x.beginPath(); x.arc(X + 0.006 * k, Y - 0.008 * k, Math.max(0.6, 0.006 * k), 0, TAU); x.fill(); } dot(NOSE, 0.021, '#0e0909');
+}
+
 // ───────────────────────── the ground itself: dark earth, moss, leaf litter or moonlit snow beneath the grass and flowers
 const GWET = { value: 0 };
 const groundMesh = (() => {
@@ -3262,7 +3555,7 @@ function updateShadows() {
   const h = Math.max(0, root.position.y - pupY(pup.x, pup.z)), k = 0.95 * Math.exp(-h * 1.6) * (pupInPond() ? 0.4 : 1) * smooth(0.6, 1, U.uIntro.value), hx = Math.sin(pup.h), hz = Math.cos(pup.h), L = 1 - 0.5 * pose.sit;
   shadow(pup.x + hx * 0.3 * L, pup.z + hz * 0.3 * L, 0.36 + h * 0.3, k); shadow(pup.x - hx * 0.28 * L, pup.z - hz * 0.28 * L, 0.38 + h * 0.3, k);
   for (const W of WALKERS) if (W.active && !W.hidden && W.alpha > 0.3) { const p = W.c.pts.position, y = topY(p.x, p.z), hh = Math.max(0, p.y - y), r = W.def.shR || 0.35; shadow(p.x, p.z, r + hh * 0.3, 0.85 * W.alpha * Math.exp(-hh * 1.4)); }
-  if (RAB.active) shadow(RAB.x, RAB.z, 0.3, 0.7);
+  if (RAB.active) shadow(RAB.x, RAB.z, 0.3, 0.7); netShadows();
   for (const s of NY.on && world === 'winter' ? NYSH : SHW[world]) shadow(...s);
 }
 function keepCameraUp() {
@@ -3721,7 +4014,7 @@ const W_SPRING = [['run', 2.4], ['trot', 3], ['walk', 2], ['sniff', 2.3], ['idle
 const W_WINTER = [['run', 2], ['trot', 2.2], ['walk', 1.8], ['sniff', 1], ['idle', 0.9], ['sit', 0.7], ['bow', 0.7], ['roll', 1.2], ['stalk', 0.9], ['scratch', 0.35], ['dig', 1.6], ['nose', 1.2], ['snap', 1.3], ['circle', 1], ['fireGo', 1.1], ['tentGo', 1.0]];
 function nextState() {
   const p = pup.state, w = world === 'winter';
-  { const g = GAME.next(p); if (g) return g; }
+  { const g = GAME.next(p) || NET.next(p); if (g) return g; }
   { const sn = seasonNext(p) || nyNext(p); if (sn) return sn; }
   switch (p) {
     case 'roll': return 'shake';
@@ -3778,7 +4071,7 @@ function pounce() {
 }
 const VAPOR = C('#dfe8ff');
 function bark() {
-  pup.barkPulse = 1; barkSound();
+  pup.barkPulse = 1; barkSound(); NET.bark();
   const fx = Math.sin(pup.h), fz = Math.cos(pup.h), w = world === 'winter';
   for (let k = 0; k < (w ? 10 : 6); k++) emit(pup.nose.x, pup.nose.y, pup.nose.z, fx * rr(0.5, 1.1) + gauss() * 0.2, rr(0.05, 0.35), fz * rr(0.5, 1.1) + gauss() * 0.2, w ? VAPOR : pick(FFC), w ? 0.06 : 0.035, rr(0.7, 1.3), 1, w ? 0.25 : 0.6);
   // visitors react to the noise
@@ -3902,17 +4195,17 @@ function pupPose(dt, t, STc, F, winter) {
   const wT = smooth(0.75, 1.15, v), wG = smooth(1.9, 2.6, v);
   const duty = lerp(lerp(0.62, 0.45, wT), 0.32, wG);
   for (let i = 0; i < 4; i++) OFF[i] = lerp(lerp(GAIT.walk[i], GAIT.trot[i], wT), GAIT.bound[i], wG);
-  const f = 1.25 + 0.72 * Math.pow(v, 0.7);
+  const f = (1.25 + 0.72 * Math.pow(v, 0.7)) * BRD.cad;
   pup.phase = (pup.phase + f * dt) % 1;
   const quiet = clamp(1 - Math.max(P.sit, P.bow, P.roll, P.leap, P.lie, P.crouch * 0.6), 0, 1);
-  const moveW = smooth(0.04, 0.3, v) * quiet, ph = pup.phase * TAU, stride = (v / S) * duty / f;
-  let pdy = 0.04 * P.rear + (pup.state === 'spin' ? 0.03 * Math.abs(Math.sin(pup.t * 11)) : 0) + 0.012 * pup.barkPulse - 0.02 - 0.225 * P.sit - 0.1 * P.crouch - 0.03 * P.sniff - 0.235 * P.roll - 0.255 * P.lie + P.pd;
+  const moveW = smooth(0.04, 0.3, v) * quiet, ph = pup.phase * TAU, stride = (v / (S * BRD.sz)) * duty / f;
+  let pdy = 0.04 * P.rear + (pup.state === 'spin' ? 0.03 * Math.abs(Math.sin(pup.t * 11)) : 0) + 0.012 * pup.barkPulse - 0.02 * BRD.lk + BRD.dr * (P.pd - 0.225 * P.sit - 0.1 * P.crouch - 0.03 * P.sniff - 0.235 * P.roll - 0.255 * P.lie);
   const gaitPitch = moveW * wG * 0.11 * Math.sin(ph + 0.9);
-  let ppitch = -0.62 * P.rear - 0.86 * P.sit + 0.42 * P.bow + 0.12 * P.crouch + gaitPitch + P.pp - 0.15 * pup.swim + 0.45 * pupDive;
+  let ppitch = -0.62 * P.rear - 0.86 * BRD.sp * P.sit + 0.42 * Math.min(1, 0.25 + 0.75 * BRD.lk) * P.bow + 0.12 * P.crouch + gaitPitch + P.pp - 0.15 * pup.swim + 0.45 * pupDive;
   pdy += moveW * ((1 - wT) * -0.007 * Math.cos(2 * ph) + wT * (1 - wG) * 0.014 * Math.abs(Math.sin(ph)) + wG * 0.04 * Math.sin(ph - 0.6));
   const prance = (pup.state === 'carry' || pup.state === 'carryChew') ? 1 : 0;
   pdy += prance * moveW * 0.012 * Math.abs(Math.sin(ph * 2));
-  const chestPitch = 0.34 * P.sit - moveW * wG * 0.15 * Math.sin(ph + 0.3);
+  const chestPitch = 0.34 * BRD.sp * P.sit - moveW * wG * 0.15 * Math.sin(ph + 0.3);
   let lift = OW.on ? 0 : POV.y, roll = 0, shake = 0, shakeEnv = 0;
   if (STc.leap) { const q = clamp(pup.t / pup.dur, 0, 1); lift += pup.leapH * Math.sin(Math.PI * q); ppitch += -0.35 * Math.cos(Math.PI * q) * (pup.state === 'leap' ? 1 : 0.6); }
   if (pup.state === 'roll') {
@@ -3934,7 +4227,7 @@ function pupPose(dt, t, STc, F, winter) {
   // root
   const gy = pupY(pup.x, pup.z), hx = Math.sin(pup.h), hz = Math.cos(pup.h);
   const slope = (groundY(pup.x + hx * 0.45, pup.z + hz * 0.45) - groundY(pup.x - hx * 0.45, pup.z - hz * 0.45)) / 0.9;
-  root.position.set(pup.x, gy + lift, pup.z); root.rotation.set(-Math.atan(slope) * 0.8 * (1 - pup.swim), pup.h, 0);
+  root.position.set(pup.x, gy + lift + pup.swim * (0.42 - BRD.yb * BRD.sz) * S, pup.z); root.rotation.set(-Math.atan(slope) * 0.8 * (1 - pup.swim), pup.h, 0);
   const pel = bones[BI.pelvis], ch = bones[BI.chest], nk = bones[BI.neck], hd = bones[BI.head];
   pel.position.copy(pel.restPos); pel.position.y += pdy; pel.position.z += 0.05 * P.sit;
   const wiggle = (pup.state === 'stalk' ? 0.14 * smooth(0.7, 0.95, pup.t) * Math.sin(t * 24) : 0) + P.dig * 0.05 * Math.sin(t * 14) + P.wig * 0.22 * Math.sin(t * 17);
@@ -3960,7 +4253,7 @@ function pupPose(dt, t, STc, F, winter) {
   pup.tiltT -= dt; if (pup.tiltT < 0) pup.tiltT = rr(3, 7);
   const tilt = (pup.state === 'idle' || pup.state === 'sit' || pup.state === 'watch' || pup.state === 'beg' || pup.state === 'paw' || pup.state === 'petHead') ? 0.3 * smooth(0, 0.4, pup.tiltT) * smooth(1.6, 1.2, pup.tiltT) : 0;
   const chewO = P.chew * 0.07 * Math.sin(t * 16);
-  nk.rotation.set(0.75 * P.sniff + 0.42 * P.sit - 0.55 * P.bow - 0.1 * P.crouch - gaitPitch * 0.7 - 0.2 * P.lie + P.nx, pup.lookYaw * 0.45 - 0.3 * P.scratch + 0.75 * P.curl, 0);
+  nk.rotation.set(0.75 * P.sniff + 0.42 * BRD.sp * P.sit - 0.55 * P.bow - 0.1 * P.crouch - gaitPitch * 0.7 - 0.2 * P.lie + P.nx, pup.lookYaw * 0.45 - 0.3 * P.scratch + 0.75 * P.curl, 0);
   hd.rotation.set(0.35 * P.sniff + 0.08 * P.sit - 0.55 * P.yawn - 0.1 * P.bow + pup.lookPitch + P.sniff * 0.06 * Math.sin(t * 14) + P.hx + chewO - sneeze * 0.25, pup.lookYaw * 0.55 + P.chew * 0.05 * Math.sin(t * 8), -shake * 0.8 * Math.sin(sw - 1) + 0.35 * P.scratch + tilt + sneeze * 0.3);
   // tail
   pup.wagPh += dt * TAU * P.wagF;
@@ -3968,14 +4261,14 @@ function pupPose(dt, t, STc, F, winter) {
   const down = Math.max(P.sit, P.lie), tl = P.tail * (1 - 0.6 * down), sag = clamp(1 - P.tail, 0, 1.2);
   // carried low and level at rest, higher when happy; the end lags behind the root and lifts in a soft curve; flat along the ground when sitting or lying
   pup.tailLag = lerp(pup.tailLag || 0, clamp(-pup.turn * 0.28, -0.5, 0.5), 1 - Math.exp(-dt * 5)); pup.tailBob = lerp(pup.tailBob || 0, clamp(-pup.lastAy * 0.004, -0.35, 0.35), 1 - Math.exp(-dt * 9));
-  bones[BI.tail1].rotation.set(tl * 0.95 - 0.42 * (1 - down) + tb + 0.62 * P.sit - 0.95 * P.lie, wg * Math.sin(pup.wagPh) + pup.tailLag * 0.6 + 0.9 * P.curl, 0);
-  bones[BI.tail2].rotation.set((0.12 - 0.3 * sag) * (1 - down) + 0.28 * P.lie - 0.12 * P.sit + pup.tailBob, wg * 0.95 * Math.sin(pup.wagPh - 0.8) + pup.tailLag * 0.8 + 0.7 * P.curl, 0);
-  bones[BI.tail3].rotation.set((0.42 - 0.1 * sag) * (1 - down) + 0.12 * P.lie - 0.05 * P.sit + pup.tailBob * 1.3, wg * 0.95 * Math.sin(pup.wagPh - 1.6) + pup.tailLag + 0.6 * P.curl, 0);
+  bones[BI.tail1].rotation.set(BRD.tailK * (tl * 0.95 - 0.42 * (1 - down) + tb + 0.62 * P.sit - 0.95 * P.lie), wg * Math.sin(pup.wagPh) + pup.tailLag * 0.6 + 0.9 * P.curl, 0);
+  bones[BI.tail2].rotation.set(BRD.tailK * ((0.12 - 0.3 * sag) * (1 - down) + 0.28 * P.lie - 0.12 * P.sit + pup.tailBob), wg * 0.95 * Math.sin(pup.wagPh - 0.8) + pup.tailLag * 0.8 + 0.7 * P.curl, 0);
+  bones[BI.tail3].rotation.set(BRD.tailK * ((0.42 - 0.1 * sag) * (1 - down) + 0.12 * P.lie - 0.05 * P.sit + pup.tailBob * 1.3), wg * 0.95 * Math.sin(pup.wagPh - 1.6) + pup.tailLag + 0.6 * P.curl, 0);
   // ears
   const earT = 0.1 + clamp(-pup.lastAy * 0.004, -0.3, 0.9) + shakeEnv * 0.9 * Math.sin(sw - 0.9) + 0.25 * P.bow + Math.abs(sneeze) * 0.4 + 0.2 * P.point + 0.3 * pup.barkPulse;
   pup.earV += (60 * (earT - pup.earA) - 5 * pup.earV) * dt; pup.earA = clamp(pup.earA + pup.earV * dt, -0.3, 1.4);
   const earX = clamp(v * 0.12, 0, 0.5);
-  bones[BI.earL].rotation.set(earX, 0, pup.earA); bones[BI.earR].rotation.set(earX, 0, -pup.earA);
+  bones[BI.earL].rotation.set(earX * Math.abs(BRD.earK), 0, pup.earA * BRD.earK); bones[BI.earR].rotation.set(earX * Math.abs(BRD.earK), 0, -pup.earA * BRD.earK);
   root.updateMatrixWorld(true);
   // legs
   for (let i = 0; i < 4; i++) {
@@ -3985,8 +4278,8 @@ function pupPose(dt, t, STc, F, winter) {
     else { const s = (p - duty) / (1 - duty); zo = stride * (-0.5 + ease(s)); lf = (0.045 + 0.05 * wG + 0.03 * prance) * Math.sin(Math.PI * s); }
     if (L.prev > p && moveW > 0.5 && pup.swim < 0.4) footfall(L, wG);
     L.prev = p;
-    _t.set(L.rest.x * (1 + (L.front ? 0 : 0.42 * P.sit)), 0.04 + lf * moveW,
-      L.rest.z + zo * moveW + (L.front ? 0.2 * P.bow + 0.05 * P.crouch - 0.075 * P.sit : 0.225 * P.sit + 0.03 * P.crouch));
+    _t.set(L.rest.x * (1 + (L.front ? 0 : 0.42 * P.sit)), 0.04 + lf * moveW * BRD.lk,
+      L.rest.z + zo * moveW + BRD.lk * (L.front ? 0.2 * P.bow + 0.05 * P.crouch - 0.075 * P.sit : 0.225 * P.sit + 0.03 * P.crouch));
     root.localToWorld(_t); bones[L.par].worldToLocal(_t);
     const tw = Math.max(P.roll, P.leap, P.lie, L.front ? Math.max(P.dig, P.rear) : 0, i === 3 ? P.scratch : 0, i === 0 ? P.point : 0, pup.swim);
     if (tw > 0.001) {
@@ -3999,7 +4292,7 @@ function pupPose(dt, t, STc, F, winter) {
       if (L.front && P.rear > 0.3) { oy = -0.14 + 0.03 * Math.sin(t * 9 + i * 3); oz = 0.12; }
       if (i === 0 && P.point > 0.3 && P.lie < 0.3) { ox = 0; oy = -0.2; oz = 0.14; }
       if (i === 3 && P.scratch > 0.3) { ox = 0.02; oy = -0.02 + 0.03 * Math.sin(t * 28); oz = 0.24 + 0.02 * Math.sin(t * 28); }
-      _t2.set(hip.x + ox, hip.y + oy, hip.z + oz); _t.lerp(_t2, tw);
+      _t2.set(hip.x + ox * BRD.lk, hip.y + oy * BRD.lk, hip.z + oz * BRD.lk); _t.lerp(_t2, tw);
     }
     solveLeg(L, _t, L.front ? 1 : -1);
   }
@@ -4007,7 +4300,7 @@ function pupPose(dt, t, STc, F, winter) {
   const UB = pupMat.uniforms.uB.value;
   for (let i = 0; i < NB; i++) UB[i].copy(bones[i].matrixWorld);
   FACE.squint.value = P.squint; FACE.blinkT -= dt; if (FACE.blinkT < 0) FACE.blinkT = rr(2.5, 6); FACE.blink.value = FACE.blinkT < 0.13 ? 1 : 0;
-  pup.mouth.set(0, -0.058, 0.19).applyMatrix4(hd.matrixWorld); pup.nose.set(0, -0.005, 0.19).applyMatrix4(hd.matrixWorld);
+  pup.mouth.copy(BRD.mouth).applyMatrix4(hd.matrixWorld); pup.nose.copy(BRD.nose).applyMatrix4(hd.matrixWorld);
   if (pup.held) {
     const ty = pup.held; ty.p.copy(pup.mouth); hd.getWorldQuaternion(ty.q); ty.v.set(0, 0, 0);
     if (pup.state === 'eat') ty.inst.pts.scale.setScalar(Math.max(0.01, 1 - pup.t / pup.dur));
@@ -4126,13 +4419,14 @@ function throwToy(type, O, vel) {
   ty.land = predictLand(ty.p, ty.v); ty.landOut = !inside(ty.land.x, ty.land.z, 0.3);
   toys.push(ty);
   for (let k = 0; k < 14; k++) emit(O.x, O.y, O.z, gauss() * 0.6 + vel.x * 0.2, gauss() * 0.6 + vel.y * 0.2, gauss() * 0.6 + vel.z * 0.2, isWinter() ? pick(ICE) : pick(FFC), 0.04, rr(0.5, 1), 3);
+  if (!NET.threw(ty)) return;
   if (pup.held) releaseToy();
   if (!['leap', 'catch', 'roll'].includes(pup.state)) { pup.toy = ty; setState('fetch', { label: TOYDEF[type].label }); }
   else pup.pendingToy = ty;
   chime(0.03); whoosh(clamp(vel.length() / 9, 0.3, 1));
 }
 function killToy(ty) { ty.inst.busy = false; ty.inst.pts.visible = false; const i = toys.indexOf(ty); if (i >= 0) toys.splice(i, 1); if (pup.toy === ty) pup.toy = null; if (pup.held === ty) pup.held = null; }
-function grabToy(ty) { if (ty.fade > 0) return; ty.state = 'held'; ty.t = 0; pup.held = ty; pup.toy = ty; chime(0.07); }
+function grabToy(ty) { if (ty.fade > 0) return; ty.state = 'held'; ty.t = 0; pup.held = ty; pup.toy = ty; chime(0.07); NET.grabbed(ty); }
 function releaseToy() {
   const ty = pup.held; if (!ty) return;
   pup.held = null; pup.toy = null; ty.state = 'air'; ty.v.set(Math.sin(pup.h) * 0.4, 0.3, Math.cos(pup.h) * 0.4); ty.land = predictLand(ty.p, ty.v); ty.done = true; ty.fadeAt = T + rr(3, 4.5);
@@ -5978,7 +6272,7 @@ function updateSummerBits(dt, t) {
   }
   // wet fur looks darker and clumped
   const wt = pup.wetSrc === 'pond' ? (pup.swim > 0.3 || pondQ(pup.x, pup.z) < 1 ? 1 : clamp(pup.wetT / 9, 0, 1)) : pup.wetSrc === 'rain' ? 0.35 : 0;
-  WETU.value += (wt - WETU.value) * Math.min(1, dt * 2);
+  WETU.value += (wt * BRD.wetK - WETU.value) * Math.min(1, dt * 2);
 }
 // night sounds: cicadas swelling and fading, a frog chorus, the willow rustling in the wind
 function cicadaSnd(p, v = 1) {
@@ -6810,7 +7104,7 @@ function updateSeaPup(dt, t) {
     if (SP.st === 'fetch') { const ty = pup.toy; if (!ty || ty.fade > 0) { pup.toy = null; done = true; } else { SP.tx = ty.p.x - Math.sin(pup.h) * 0.5; SP.ty = ty.p.y - 0.28; SP.tz = ty.p.z - Math.cos(pup.h) * 0.5; if (ty.p.distanceTo(pup.mouth) < 0.42 || (Math.hypot(ty.p.x - pup.x, ty.p.z - pup.z) < 0.75 && Math.abs(ty.p.y - pup.sy) < 0.8)) { grabToy(ty); if (ty.type === 'treat') return seaSet('eat', { dur: 1.7 }); return seaSet('bring', { sp: 2.3, dur: 3.4 }); } } }
     if (SP.st === 'bring') { _sv.set(pup.x - camera.position.x, 0, pup.z - camera.position.z).normalize(); SP.tx = camera.position.x + _sv.x * 2.4; SP.tz = camera.position.z + _sv.z * 2.4; SP.ty = seaClampY(SP.tx, camera.position.y - 0.6, SP.tz); }
     if (SP.st === 'school' && SP.who) { const S = SP.who; SP.tx = S.x - Math.sin(S.h) * 0.6; SP.ty = S.y - 0.3; SP.tz = S.z - Math.cos(S.h) * 0.6; if (Math.hypot(S.x - pup.x, S.z - pup.z) > 16) done = true; }
-    if ((SP.st === 'greet' || SP.st === 'meet') && SP.who) { const b = SP.who, g = b.def.gap || 1.5; if (!b.on) done = true; else { const ex = pup.x - b.x, ez = pup.z - b.z, l = Math.hypot(ex, ez) || 1; if (SP.st === 'greet') { SP.tx = b.x + ex / l * g; SP.ty = b.y + (b.def.oy || 0); SP.tz = b.z + ez / l * g; if (Math.hypot(b.x - pup.x, (b.y - pup.sy) * 0.8, b.z - pup.z) < g + 0.7) { met(b.kind); if (b.def.hello) b.def.hello(b); return seaSet('meet', { dur: rr(2.5, 4), foc: () => V3(b.x, b.y + 0.2, b.z), label: b.def.say || 'nose to nose' }); } } } }
+    if ((SP.st === 'greet' || SP.st === 'meet') && SP.who) { const b = SP.who, g = b.def.gap || 1.5; if (!b.on) done = true; else { const ex = pup.x - b.x, ez = pup.z - b.z, l = Math.hypot(ex, ez) || 1; if (SP.st === 'greet') { SP.tx = b.x + ex / l * g; SP.ty = b.y + (b.def.oy || 0); SP.tz = b.z + ez / l * g; if (Math.hypot(b.x - pup.x, (b.y - pup.sy) * 0.8, b.z - pup.z) < g + 0.7) { if (!b.net) met(b.kind); if (b.def.hello) b.def.hello(b); return seaSet('meet', { dur: rr(2.5, 4), foc: () => V3(b.x, b.y + 0.2, b.z), label: b.def.say || 'nose to nose' }); } } } }
     if (!D.still) { dx = SP.tx - pup.x; dy = SP.ty - pup.sy; dz = SP.tz - pup.z; const l = Math.hypot(dx, dy, dz); sp = SP.sp * clamp(l / 0.9, 0.3, 1); if (l < 0.45 && SP.st !== 'school') { if (SP.st === 'bring') { releaseToy(); keepT('fetch'); return seaSet('look', { dur: 3.5, foc: camPos, label: 'again? again?' }); } if (SP.st !== 'spin' && SP.st !== 'greet' && SP.st !== 'fetch') done = true; } dx /= l || 1; dy /= l || 1; dz /= l || 1; }
   }
   if (done) { if (SP.st === 'bring' && pup.held) { releaseToy(); keepT('fetch'); return seaSet('look', { dur: 3.5, foc: camPos, label: 'again? again?' }); } if (SP.st === 'eat') { finishTreat(); return seaSet('look', { dur: 3, foc: camPos, label: 'any more treats?' }); } const a = SP.after; SP.after = null; if (a) return a(); return seaNext(); }
@@ -6828,26 +7122,26 @@ function updateSeaPup(dt, t) {
   const P = pose, v = pup.v, mv = Math.hypot(v, SP.vy), gr = Math.max(P.sit, P.dig * 0.8), sw = 1 - gr, tilt = Math.atan2(SP.vy, v + 0.35);
   SP.stroke += dt * (3.6 + mv * 2.5); SP.pit = lerp(SP.pit, clamp(tilt * 0.85, -1.0, 1.0) * sw + (mv < 0.35 ? 0.30 * sw * (1 - P.sniff) : 0), 1 - Math.exp(-dt * 3.2)); SP.rol = lerp(SP.rol, clamp(-pup.turn * 0.24, -0.6, 0.6) * sw, 1 - Math.exp(-dt * 3));
   let spin = 0; if (SP.st === 'spin') { spin = TAU * ease(SP.t / 1.4); if (rnd() < dt * 26) bubble(pup.x + gauss() * 0.3, pup.sy, pup.z + gauss() * 0.3, rr(0.03, 0.07), 2); }
-  const bob = 0.05 * Math.sin(t * 1.5) * sw; root.rotation.set(-SP.pit, pup.h, SP.rol + spin); root.scale.setScalar(S); _sv.set(0, 0.44 * S, 0).applyEuler(root.rotation); root.position.set(pup.x - _sv.x, pup.sy + bob - _sv.y, pup.z - _sv.z);
+  const bob = 0.05 * Math.sin(t * 1.5) * sw; root.rotation.set(-SP.pit, pup.h, SP.rol + spin); root.scale.setScalar(S * BRD.sz); _sv.set(0, (BRD.yb + 0.02) * S * BRD.sz, 0).applyEuler(root.rotation); root.position.set(pup.x - _sv.x, pup.sy + bob - _sv.y, pup.z - _sv.z);
   const pel = bones[BI.pelvis], ch = bones[BI.chest], nk = bones[BI.neck], hd = bones[BI.head], st = SP.stroke;
-  pel.position.copy(pel.restPos); pel.position.y += -0.225 * P.sit + P.pd + 0.008 * Math.sin(st * 2) * sw; pel.position.z += 0.05 * P.sit;
-  pel.rotation.set(-0.86 * P.sit + 0.42 * P.bow + 0.05 * Math.sin(st) * sw, 0.05 * Math.sin(st + 1) * sw + P.dig * 0.05 * Math.sin(t * 14), 0.06 * Math.sin(st) * sw + 0.17 * P.lean);
-  ch.position.copy(ch.restPos); ch.rotation.set(0.34 * P.sit - 0.05 * Math.sin(st) * sw, clamp(pup.turn * 0.13, -0.32, 0.32) - 0.07 * Math.sin(st + 1) * sw, -0.05 * Math.sin(st) * sw);
+  pel.position.copy(pel.restPos); pel.position.y += BRD.dr * (P.pd - 0.225 * P.sit) + 0.008 * Math.sin(st * 2) * sw; pel.position.z += 0.05 * P.sit;
+  pel.rotation.set(-0.86 * BRD.sp * P.sit + 0.42 * P.bow + 0.05 * Math.sin(st) * sw, 0.05 * Math.sin(st + 1) * sw + P.dig * 0.05 * Math.sin(t * 14), 0.06 * Math.sin(st) * sw + 0.17 * P.lean);
+  ch.position.copy(ch.restPos); ch.rotation.set(0.34 * BRD.sp * P.sit - 0.05 * Math.sin(st) * sw, clamp(pup.turn * 0.13, -0.32, 0.32) - 0.07 * Math.sin(st + 1) * sw, -0.05 * Math.sin(st) * sw);
   let yd = clamp(pup.turn * 0.25, -0.5, 0.5), pd = 0; if (F) { yd = clamp(wrapA(Math.atan2(F.x - pup.x, F.z - pup.z) - pup.h), -1.05, 1.05); pd = -clamp(Math.atan2(F.y - pup.nose.y, Math.hypot(F.x - pup.x, F.z - pup.z)), -0.6, 0.8); } else if (mv < 0.5) { yd = 0.5 * Math.sin(t * 0.55); pd = 0.15 * Math.sin(t * 0.4); }
   pup.lookYaw = lerp(pup.lookYaw, yd, 1 - Math.exp(-dt * 4)); pup.lookPitch = lerp(pup.lookPitch, pd, 1 - Math.exp(-dt * 4)); const level = SP.pit * 0.32 * sw;
   nk.rotation.set(0.75 * P.sniff + 0.42 * P.sit - 0.55 * P.bow + 0.22 * sw + level + P.nx, pup.lookYaw * 0.45, 0); hd.rotation.set(0.2 * P.sniff + 0.08 * P.sit - 0.1 * P.bow - 0.2 * sw + level * 0.8 + pup.lookPitch + P.chew * 0.07 * Math.sin(t * 16), pup.lookYaw * 0.55, 0.2 * Math.sin(t * 0.7) * (D.still ? 1 : 0.2));
-  pup.wagPh += dt * TAU * P.wagF; const wg = P.wag; bones[BI.tail1].rotation.set(-0.5 * sw + 0.12 * Math.sin(st * 0.5) * sw + 0.5 * P.sit, wg * Math.sin(pup.wagPh) - pup.turn * 0.1, 0); bones[BI.tail2].rotation.set(0.14 * Math.sin(st * 0.5 - 1) * sw, wg * Math.sin(pup.wagPh - 0.8), 0); bones[BI.tail3].rotation.set(0.2 * Math.sin(st * 0.5 - 2) * sw, wg * 1.1 * Math.sin(pup.wagPh - 1.6), 0);
-  const ea = 0.45 + 0.22 * Math.sin(t * 1.3) + clamp(v * 0.13, 0, 0.35) - SP.vy * 0.15 - 0.2 * P.sit; pup.earA = lerp(pup.earA, ea, 1 - Math.exp(-dt * 4)); bones[BI.earL].rotation.set(clamp(v * 0.14, 0, 0.45), 0, pup.earA); bones[BI.earR].rotation.set(clamp(v * 0.14, 0, 0.45), 0, -pup.earA - 0.1 * Math.sin(t * 1.1));
+  pup.wagPh += dt * TAU * P.wagF; const wg = P.wag; bones[BI.tail1].rotation.set(BRD.tailK * (-0.5 * sw + 0.12 * Math.sin(st * 0.5) * sw + 0.5 * P.sit), wg * Math.sin(pup.wagPh) - pup.turn * 0.1, 0); bones[BI.tail2].rotation.set(0.14 * Math.sin(st * 0.5 - 1) * sw, wg * Math.sin(pup.wagPh - 0.8), 0); bones[BI.tail3].rotation.set(0.2 * Math.sin(st * 0.5 - 2) * sw, wg * 1.1 * Math.sin(pup.wagPh - 1.6), 0);
+  const ea = 0.45 + 0.22 * Math.sin(t * 1.3) + clamp(v * 0.13, 0, 0.35) - SP.vy * 0.15 - 0.2 * P.sit; pup.earA = lerp(pup.earA, ea, 1 - Math.exp(-dt * 4)); bones[BI.earL].rotation.set(clamp(v * 0.14, 0, 0.45) * Math.abs(BRD.earK), 0, pup.earA * BRD.earK); bones[BI.earR].rotation.set(clamp(v * 0.14, 0, 0.45) * Math.abs(BRD.earK), 0, (-pup.earA - 0.1 * Math.sin(t * 1.1)) * BRD.earK);
   root.updateMatrixWorld(true);
   for (let i = 0; i < 4; i++) { const L = LEGS[i], hip = bones[L.u].position, a = st + SOFF[i], c = Math.cos(a), s = Math.sin(a), am = 0.5 + 0.5 * Math.min(1, mv);
-    _t.set(L.rest.x * (1 + (L.front ? 0 : 0.42 * P.sit)), 0.04, L.rest.z + (L.front ? 0.2 * P.bow - 0.075 * P.sit : 0.225 * P.sit)); root.localToWorld(_t); bones[L.par].worldToLocal(_t);
-    if (L.front) _t2.set(hip.x, hip.y - 0.165 + 0.055 * c * am, hip.z + 0.075 + 0.105 * s * am); else _t2.set(hip.x, hip.y - 0.185 + 0.045 * c * am, hip.z - 0.085 + 0.095 * s * am); if (L.front && P.dig > 0.3) { const q = Math.sin(t * 15 + i * Math.PI); _t2.set(hip.x, hip.y - 0.17 + 0.05 * q, hip.z + 0.09 + 0.07 * q); }
+    _t.set(L.rest.x * (1 + (L.front ? 0 : 0.42 * P.sit)), 0.04, L.rest.z + BRD.lk * (L.front ? 0.2 * P.bow - 0.075 * P.sit : 0.225 * P.sit)); root.localToWorld(_t); bones[L.par].worldToLocal(_t);
+    if (L.front) _t2.set(hip.x, hip.y - 0.165 + 0.055 * c * am, hip.z + 0.075 + 0.105 * s * am); else _t2.set(hip.x, hip.y - 0.185 + 0.045 * c * am, hip.z - 0.085 + 0.095 * s * am); if (L.front && P.dig > 0.3) { const q = Math.sin(t * 15 + i * Math.PI); _t2.set(hip.x, hip.y - 0.17 + 0.05 * q, hip.z + 0.09 + 0.07 * q); } if (BRD.lk !== 1) _t2.sub(hip).multiplyScalar(BRD.lk).add(hip);
     _t.lerp(_t2, L.front && P.dig > 0.3 ? P.dig : sw); solveLeg(L, _t, L.front ? 1 : -1); }
   root.updateMatrixWorld(true); const UB = pupMat.uniforms.uB.value; for (let i = 0; i < NB; i++) UB[i].copy(bones[i].matrixWorld);
   FACE.squint.value = P.squint; FACE.blinkT -= dt; if (FACE.blinkT < 0) FACE.blinkT = rr(2.5, 6); FACE.blink.value = FACE.blinkT < 0.13 ? 1 : 0; pupMat.uniforms.uPant.value = lerp(pupMat.uniforms.uPant.value, 0, dt * 4); pup.pant = 0;
-  pup.mouth.set(0, -0.058, 0.19).applyMatrix4(hd.matrixWorld); pup.nose.set(0, -0.005, 0.19).applyMatrix4(hd.matrixWorld);
+  pup.mouth.copy(BRD.mouth).applyMatrix4(hd.matrixWorld); pup.nose.copy(BRD.nose).applyMatrix4(hd.matrixWorld);
   if (pup.held) { const ty = pup.held; ty.p.copy(pup.mouth); hd.getWorldQuaternion(ty.q); ty.v.set(0, 0, 0); if (SP.st === 'eat') ty.inst.pts.scale.setScalar(Math.max(0.01, 1 - SP.t / SP.dur)); }
-  HELM.position.set(0, 0.015, 0.045).applyMatrix4(hd.matrixWorld); HELM.scale.setScalar(0.42); HELM.visible = seaOn();
+  HELM.position.set(0, 0.015, 0.045).applyMatrix4(hd.matrixWorld); HELM.scale.setScalar(0.42 * clamp(BRD.sz * BRD.b.sh.hs, 0.75, 1.6)); HELM.visible = seaOn();
   SPUP.value.set(pup.x, pup.sy, pup.z);
   if ((SP.bub -= dt) < 0) { SP.bub = rr(0.7, 2.2) / (1 + mv * 0.5); const n = 1 + (rnd() * 4 | 0); for (let k = 0; k < n; k++) bubble(pup.nose.x + gauss() * 0.06, pup.nose.y + 0.22, pup.nose.z + gauss() * 0.06, rr(0.025, 0.075), rr(2, 4)); if (rnd() < 0.3) blipSnd(0.5); }
   if (P.dig > 0.5 && rnd() < dt * 30) emit(pup.mouth.x + gauss() * 0.2, pup.sy - 0.55, pup.mouth.z + gauss() * 0.2, gauss() * 0.5, rr(0.3, 1), gauss() * 0.5, C('#e8d0a0'), 0.05, rr(1, 2), 9, 0.5);
@@ -6859,7 +7153,7 @@ function seaThrow(type, O, vel) {
   inst.busy = true; inst.pts.visible = true; inst.u.uA.value = 1; inst.pts.scale.setScalar(inst.pts.userData.s || 1);
   const ty = { type, inst, p: O.clone(), v: vel.clone(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 3, rnd() * 3, rnd() * 3)), w: V3(gauss(), gauss(), gauss()), state: 'air', t: 0, fade: 0, fadeAt: Infinity, land: O.clone() }; toys.push(ty);
   for (let k = 0; k < 16; k++) bubble(O.x + gauss() * 0.05, O.y, O.z + gauss() * 0.05, rr(0.02, 0.06), rr(1, 2.4), vel.x * 0.15 + gauss() * 0.3, rr(0, 0.6), vel.z * 0.15 + gauss() * 0.3);
-  if (pup.held) releaseToy(); pup.toy = ty; seaSet('fetch', { sp: 3 }); bubbleSnd();
+  if (!NET.threw(ty)) return; if (pup.held) releaseToy(); pup.toy = ty; seaSet('fetch', { sp: 3 }); bubbleSnd();
 }
 function updateSeaToys(dt) {
   for (let n = toys.length - 1; n >= 0; n--) { const ty = toys[n]; ty.t += dt;
@@ -7004,7 +7298,7 @@ const ttl = document.getElementById('ttl'), sub = document.getElementById('sub')
 const WTITLE = { mush: ['Dream Mushrooms', 'a golden puppy among lanterns with gills'], cabin: ['Dream Cabin', 'a golden puppy by an emerald lake'], kite: ['Dream Kites', 'a golden puppy under one enormous cloud'], spring: ['Dream Meadow', 'a golden puppy in a field of light'], summer: ['Dream Summer', 'a golden puppy by a pond of light'], fall: ['Dream Autumn', 'a golden puppy among the falling leaves'], ny: ['Dream New Year', 'a golden puppy on New Year’s Eve'], winter: ['Dream Winter', 'a golden puppy by a campfire of light'], sea: ['Dream Ocean', 'a golden puppy in a sea of light'] };
 function updateTitle() {
   const w = world === 'winter', ny = wKey() === 'ny', x = w && xmasOn && !ny, [a, b] = ny ? WTITLE.ny : x ? ['Dream Christmas', 'a golden puppy beneath the twinkling tree'] : WTITLE[world];
-  ttl.textContent = a; sub.textContent = b;
+  ttl.textContent = a; sub.textContent = b.replace('a golden puppy', `${/^[AEIO]/i.test(BRD.kind) && !/^one/.test(BRD.kind) ? 'an' : 'a'} ${BRD.kind} puppy`);
   document.body.classList.toggle('xmas', x);
   paintFireflies(ny ? 5 : x ? 2 : w ? 1 : world === 'summer' ? 3 : world === 'fall' ? 4 : 0);
 }
@@ -7103,7 +7397,7 @@ let AC = null, outGain = null, master = null, musicBus = null, verb = null, nois
 let windF = null, windFt = 0, windGain = null, wind2Gain = null, crackleGain = null, rumbleGain = null, rustleGain = null, rainGain = null, waterGain = null, leafGain = null;
 let soundOn = false, musicOn = false, volume = 0.5, nextChime = 0;
 const PREF = (() => { try { return JSON.parse(localStorage.getItem('dreamMeadowPrefs') || '{}') || {}; } catch (e) { return {}; } })();
-function savePrefs() { try { localStorage.setItem('dreamMeadowPrefs', JSON.stringify({ sound: soundOn, music: musicOn, vol: volume, xmas: xmasOn, nySky: NY.sky, nyAmt: NY.amt, lily: +LILY.value.toFixed(4) })); } catch (e) { /* storage blocked: fine */ } }
+function savePrefs() { try { localStorage.setItem('dreamMeadowPrefs', JSON.stringify({ sound: soundOn, music: musicOn, vol: volume, xmas: xmasOn, nySky: NY.sky, nyAmt: NY.amt, breed: BRD.b.id, coat: BRD.coat, mix: BRD.num, lily: +LILY.value.toFixed(4) })); } catch (e) { /* storage blocked: fine */ } }
 if (typeof PREF.vol === 'number') volume = clamp(PREF.vol, 0, 1);
 function noiseBuf(sec, fn, ch = 1) { const b = AC.createBuffer(ch, Math.floor(AC.sampleRate * sec), AC.sampleRate); for (let c = 0; c < ch; c++) fn(b.getChannelData(c), c); return b; }
 function initAudio() {
@@ -7166,11 +7460,11 @@ function chime(vol = 0.1) {
   const notes = [1046.5, 1174.7, 1318.5, 1568, 1760, 2093];
   osc(aNow(), pick(notes), 'sine', vol * 0.8, 0.01, 1.8, chimeBus);
 }
-function barkSound() {
-  if (!can()) return;
-  const now = aNow(), o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), v = 0.09 * near(pup.x, pup.z, 6);
-  o.type = 'sawtooth'; o.frequency.setValueAtTime(rr(520, 620), now); o.frequency.exponentialRampToValueAtTime(260, now + 0.12);
-  f.type = 'bandpass'; f.frequency.value = 950; f.Q.value = 1.2;
+function barkSound(k = BRD.voice, x = pup.x, z = pup.z) {
+  if (!can()) return; if (typeof k !== 'number') k = BRD.voice;
+  const now = aNow(), o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(), v = 0.09 * near(x, z, 6);
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(rr(520, 620) * k, now); o.frequency.exponentialRampToValueAtTime(260 * k, now + 0.12);
+  f.type = 'bandpass'; f.frequency.value = 950 * k; f.Q.value = 1.2;
   g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(v, now + 0.012); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
   o.connect(f).connect(g).connect(master); o.start(now); o.stop(now + 0.2);
 }
@@ -7766,7 +8060,7 @@ canvas.addEventListener('pointerup', e => {
   const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
   if (GAME.tapA(e, moved)) return;
   if (moved < 8 && performance.now() - downT < 450) {
-    const part = hitPuppy(e.clientX, e.clientY, e.pointerType === 'touch'); if (part) { pet(part); return; }
+    const part = hitPuppy(e.clientX, e.clientY, e.pointerType === 'touch'); if (NET.tap(e)) return; if (part) { pet(part); return; }
     if (!armed && GAME.tapB(e)) return;
     if (world === 'sea') { seaTap(e, moved); return; }
     if (!armed && world === 'winter' && nyTap(e.clientX, e.clientY, e.pointerType === 'touch')) return;
@@ -8008,7 +8302,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
     const wing = sd => { const Q = [], R = restP[BI.chest]; for (let i = 0; i < 520 * k; i++) { const up = rnd() < 0.62, a = rnd() * Math.PI, e = rnd() < 0.42, r = e ? 1 : Math.sqrt(rnd()), l = up ? 0.44 : 0.28, an = up ? 0.95 : -0.12, wd = up ? 0.19 : 0.13, px = Math.sin(a) * r, py = Math.cos(a) * r * 0.5, d = px * l * (0.5 + 0.5 * Math.sin(a)), n = py * wd * 2 * Math.sin(a * 0.5 + 0.8); Q.push([R.x + sd * (Math.cos(an) * d - Math.sin(an) * n), R.y + Math.sin(an) * d + Math.cos(an) * n, R.z - d * 0.28, e ? pick([C('#e8f0ff'), C('#ffd8f4')]) : pick([C('#a8c8ff'), C('#d8a8ff'), C('#a8fff0')]), e ? 0.02 : 0.016, e ? 0.75 : 0.34]); } return Object.assign(mk(Q, BI.chest), { sd }); }; WO.wings = [wing(1), wing(-1)];
     L = gpts('moon').filter(() => rnd() < 0.24 * k).map(([x, y, e]) => [x * 0.075, 1.02 + y * 0.075, 0.36 + gauss() * 0.006, e ? C('#fff6d0') : C('#ffe08a'), e ? 0.018 : 0.014, e ? 0.85 : 0.5]); WO.moon = [mk(L, BI.head)]; WO.dust = []; seed = s0;
   }
-  const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(); function wearTick(dt, t) { const hid = HS.on; for (const [k] of WEAR) for (const o of WO[k]) { const want = D.wear[k] && !hid ? U.uIntro.value : 0; o.u.uA.value += (want - o.u.uA.value) * (1 - Math.exp(-dt * 5)); o.M.visible = o.u.uA.value > 0.02; if (!o.M.visible) continue; o.M.matrix.copy(bones[o.bone].matrixWorld); if (o.sd) { _m.makeTranslation(o.sd * 0.03, 0.09, -0.1).multiply(_m2.makeRotationZ(o.sd * (0.1 + 0.42 * Math.sin(t * (pup.v > 1.6 || seaOn() ? 7 : 2.4))))); o.M.matrix.multiply(_m); } else if (k === 'moon') o.M.matrix.multiply(_m.makeTranslation(0, 0.012 * Math.sin(t * 1.6), 0)); o.M.matrixWorldNeedsUpdate = true; } if (D.wear.dust && !hid && (pup.v > 0.7 || (seaOn() && Math.abs(SP.vy) > 0.4)) && rnd() < dt * 22) { bones[LEGS[(rnd() * 4) | 0].p].getWorldPosition(_c); emit(_c.x, _c.y + 0.03, _c.z, gauss() * 0.08, rr(0.02, 0.2), gauss() * 0.08, pick([C('#ffe08a'), C('#a8d8ff'), C('#ffb0e0')]), rr(0.03, 0.065), rr(0.9, 1.9), 6, 0.9); } }
+  const _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(); function wearTick(dt, t) { const hid = HS.on; for (const [k] of WEAR) for (const o of WO[k]) { const want = D.wear[k] && !hid ? U.uIntro.value : 0; o.u.uA.value += (want - o.u.uA.value) * (1 - Math.exp(-dt * 5)); o.M.visible = o.u.uA.value > 0.02; if (!o.M.visible) continue; o.M.matrix.copy(bones[o.bone].matrixWorld); if (BRD.wx[k]) o.M.matrix.multiply(BRD.wx[k]); if (o.sd) { _m.makeTranslation(o.sd * 0.03, 0.09, -0.1).multiply(_m2.makeRotationZ(o.sd * (0.1 + 0.42 * Math.sin(t * (pup.v > 1.6 || seaOn() ? 7 : 2.4))))); o.M.matrix.multiply(_m); } else if (k === 'moon') o.M.matrix.multiply(_m.makeTranslation(0, 0.012 * Math.sin(t * 1.6), 0)); o.M.matrixWorldNeedsUpdate = true; } if (D.wear.dust && !hid && (pup.v > 0.7 || (seaOn() && Math.abs(SP.vy) > 0.4)) && rnd() < dt * 22) { bones[LEGS[(rnd() * 4) | 0].p].getWorldPosition(_c); emit(_c.x, _c.y + 0.03, _c.z, gauss() * 0.08, rr(0.02, 0.2), gauss() * 0.08, pick([C('#ffe08a'), C('#a8d8ff'), C('#ffb0e0')]), rr(0.03, 0.065), rr(0.9, 1.9), 6, 0.9); } }
   // ── wishes, and the stars they light
   const c_ = (k, n) => () => [cnt(k), n], pl = id => () => [D.place[id] ? 1 : 0, 1], mt = (...k) => () => [k.some(q => D.met[q]) ? 1 : 0, 1];
   const WISH = [['pet', 'Pet {n} three times', c_('pet', 3)], ['fetch', 'Play fetch twice', c_('fetch', 2)], ['treat', 'Share three treats', c_('treat', 3)], ['dig', 'Tap something sparkling and see what {n} digs up', c_('dig', 1)], ['friend', 'Meet two animals in the meadow', () => [LANDK.filter(k => D.met[k[0]]).length, 2]], ['sea', 'Dive under the sea', () => [D.worlds.sea ? 1 : 0, 1]], ['tune', 'Play eight notes on the flowers', c_('tune', 8)], ['plant', 'Plant three glowing flowers in spring', c_('plant', 3)], ['photo', 'Take a photo to remember today', c_('photo', 1)], ['hide', 'Find {n} at hide and seek', c_('hide', 1)], ['kelp', 'Follow the golden fish to the Kelp Cathedral', pl('kelp')], ['pop', 'Blow bubbles in summer until {n} pops five', c_('pop', 5)], ['pile', 'Watch {n} leap into a pile of fall leaves', c_('pile', 1)], ['snow', 'Throw three snowballs in winter', c_('snow', 3)], ['ring', 'Blow a bubble ring and swim through it', c_('ring', 1)], ['nap', 'Sit quietly until {n} falls asleep and dreams', c_('nap', 1)], ['ship', 'Find the Sleeping Ship', pl('ship')], ['axo', 'Meet the axolotl in the summer pond', mt('axolotl')], ['star', 'Wish on a falling star in winter', c_('star', 1)], ['manta', 'Meet a manta ray in the sunlit water', mt('manta')], ['fw', 'Light five fireworks on New Year’s Eve', c_('fw', 5)], ['fold', 'Fold three dumplings with the family', c_('fold', 3)], ['coin', 'See who finds the lucky coin', c_('coin', 1)], ['newyear', 'Count down to the New Year', c_('newyear', 1)], ['breath', 'Take three slow breaths together', c_('breath', 3)], ['puddle', 'Splash in the puddles when it rains', c_('puddle', 1)], ['ruins', 'Find the Moonlit Temple', pl('ruins')], ['glow', 'Meet a creature that carries its own light', mt('angler', 'lantern', 'dragon', 'hatchet')], ['digs', 'Collect ten treasures', () => [Object.keys(D.keep).length, 10]], ['all', 'Meet twenty-five friends', () => [Object.keys(D.met).length, 25]]];
@@ -8065,7 +8359,7 @@ void main(){ float g = clamp((uNow - aRoot.w)/14.0, 0.0, 1.0); g = g*g*(3.0 - 2.
     if (pup.state === 'nap' && pup.t > 3) { if ((dreamT -= dt) < 0) { dreamT = 6.5; const [k, c] = DREAMS[(dreamN++ * 3 + (D.done.length % 3)) % DREAMS.length]; const S1 = SHOW.mode === 'dream' && SHOW.on; show(k, c, 'dream', 7.5); if (!S1) { keepT('nap'); for (const x of SHOW.x) { x[0] = gauss() * 0.4; x[1] = gauss() * 0.4; } } } if (rnd() < dt * 0.5) sigh(); } else if (SHOW.mode === 'dream' && SHOW.on) { SHOW.on = 0; dreamT = 0; }
   }
   setTimeout(lightSky, 0); setExtra(); card0.inert = true; brEl.inert = true;
-  return { canPlay, D, update, next, met, found, reached, keepT, note, show, SPK, HS, BR, SOAP, SHOW, MET, WO, wearTick, NAMES, sendDig, hideStart, foundIt, breathe, photo, openBook, give, WISH, WEAR, lightSky, extraHint: () => EXTRA[wKey()][1],
+  return { canPlay, askName, hello() { D.asked = 1; }, D, update, next, met, found, reached, keepT, note, show, SPK, HS, BR, SOAP, SHOW, MET, WO, wearTick, NAMES, sendDig, hideStart, foundIt, breathe, photo, openBook, give, WISH, WEAR, lightSky, extraHint: () => EXTRA[wKey()][1],
     tapA(e, moved) { if (HS.on) { if (moved > 8) return true; const h = groundHit(e.clientX, e.clientY); if (!h) return true; const d = Math.hypot(h.x - HS.x, h.z - HS.z); if (d < 1.35) foundIt(); else { note(d < 2.6 ? 'So close!' : d < HS.last - 0.4 ? 'Warmer…' : d > HS.last + 0.4 ? 'Colder…' : 'Hmm, not there', ''); noteT = Math.min(noteT, 0); HS.last = d; rustleSnd(0.3); } return true; } if (armed === 'extra') { if (moved > 40) return true; EXTRA[wKey()][2](e); return true; } return false; },
     tapB(e) { if (SPK.on) { const s = scr(SPK.x, SPK.y, SPK.z); if (s && Math.hypot(s[0] - e.clientX, s[1] - e.clientY) < 44) { sendDig(); chime(0.05); return true; } } if (seaOn()) return false; if (tapStar(e)) return true; tapFlower(e); return false; } };
 })();
@@ -8829,9 +9123,9 @@ function owCamera(dt, snap) {
   const sea = world === 'sea', sH = Math.sin(pup.h), cH = Math.cos(pup.h), k = snap ? 1 : 1 - Math.exp(-dt * 16), v = OWP.sp; let ex, ey, ez; OWP.eye = lerp(OWP.eye, 0, 1 - Math.exp(-dt * 7));
   if (!OW.view) { // through the puppy's own eyes
     const mv = reduceMotion ? 0 : smooth(0.2, 1.4, v) * (OWP.air || sea ? 0 : 1) * (1 - pup.swim), ph = pup.phase * TAU, b1 = mv * (0.018 + 0.022 * smooth(2, 5, v)) * Math.sin(ph * (v > 2.3 ? 1 : 2) + 0.6), sw = mv * 0.014 * Math.sin(ph), sit = pose.sit * 0.12; OWP.bob = b1;
-    if (sea) { const cp = Math.cos(SP.pit || 0); ex = pup.x + sH * 0.56 * cp; ez = pup.z + cH * 0.56 * cp; ey = pup.sy + 0.36 + Math.sin(SP.pit || 0) * 0.3 + (reduceMotion ? 0 : 0.03 * Math.sin(T * 1.5)); } else { ex = pup.x + sH * (0.56 - sit); ez = pup.z + cH * (0.56 - sit); const hs = owFloor(ex, ez), tg = OWP.y + lerp(1.17, 1.13, pup.swim) + b1 + OWP.eye - sit * 0.6 - 0.34 * Math.max(pose.sniff, 0); ey = Math.max(tg, OW.h(ex, ez) + 0.28); void hs; }
+    if (sea) { const cp = Math.cos(SP.pit || 0); ex = pup.x + sH * 0.56 * cp; ez = pup.z + cH * 0.56 * cp; ey = pup.sy + 0.36 + Math.sin(SP.pit || 0) * 0.3 + (reduceMotion ? 0 : 0.03 * Math.sin(T * 1.5)); } else { ex = pup.x + sH * (0.56 - sit); ez = pup.z + cH * (0.56 - sit); const hs = owFloor(ex, ez), tg = OWP.y + lerp(1.17, 1.13, pup.swim) * BRD.eye + b1 + OWP.eye - sit * 0.6 - 0.34 * Math.max(pose.sniff, 0); ey = Math.max(tg, OW.h(ex, ez) + 0.28); void hs; }
     _ct.set(ex, ey, ez); if (snap || camera.position.distanceTo(_ct) > 3) camera.position.copy(_ct); else { camera.position.x = ex; camera.position.z = ez; camera.position.y = lerp(camera.position.y, ey, k); } _ce.set(clamp(OWP.pitch, -1.35, 1.35), OWP.yaw + Math.PI, sw * 0.5 + (reduceMotion ? 0 : clamp(-pup.turn * 0.006, -0.02, 0.02))); camera.quaternion.setFromEuler(_ce); if (sea && camera.position.y > SEA_TOP - 0.1) camera.position.y = SEA_TOP - 0.1;
-  } else { const D = isMobile ? 4.0 : 3.7, pt = clamp(OWP.pitch - 0.22, -1.3, 0.95), cp = Math.cos(pt), hy = (sea ? pup.sy + 0.15 : OWP.y + 0.95); ex = pup.x - Math.sin(OWP.yaw) * cp * D; ez = pup.z - Math.cos(OWP.yaw) * cp * D; ey = hy - Math.sin(pt) * D + 0.25; if (sea) ey = clamp(ey, seaY(ex, ez) + 0.4, SEA_TOP - 0.2); else ey = Math.max(ey, OW.top(ex, ez) + 0.3); _ct.set(ex, ey, ez); if (snap || camera.position.distanceTo(_ct) > 6) camera.position.copy(_ct); else { camera.position.x += (ex - camera.position.x) * k; camera.position.z += (ez - camera.position.z) * k; camera.position.y += (ey - camera.position.y) * (1 - Math.exp(-dt * 9)); } camera.lookAt(pup.x, hy + 0.35, pup.z); }
+  } else { const D = isMobile ? 4.0 : 3.7, pt = clamp(OWP.pitch - 0.22, -1.3, 0.95), cp = Math.cos(pt), hy = (sea ? pup.sy + 0.15 : OWP.y + 0.95 * BRD.eye); ex = pup.x - Math.sin(OWP.yaw) * cp * D; ez = pup.z - Math.cos(OWP.yaw) * cp * D; ey = hy - Math.sin(pt) * D + 0.25; if (sea) ey = clamp(ey, seaY(ex, ez) + 0.4, SEA_TOP - 0.2); else ey = Math.max(ey, OW.top(ex, ez) + 0.3); _ct.set(ex, ey, ez); if (snap || camera.position.distanceTo(_ct) > 6) camera.position.copy(_ct); else { camera.position.x += (ex - camera.position.x) * k; camera.position.z += (ez - camera.position.z) * k; camera.position.y += (ey - camera.position.y) * (1 - Math.exp(-dt * 9)); } camera.lookAt(pup.x, hy + 0.35, pup.z); }
   camera.updateMatrixWorld(); PUPFP.value = OW.view ? 0 : 1; U.uFocus.value = 7; OWU.uPupP.value.set(pup.x, sea ? -99 : OWP.y, pup.z); OWU.uOrg.value.copy(camera.position); OWX2.stars.material.uniforms.uPx.value = DPR; OWSEA.position.set(camera.position.x, SEA_TOP, camera.position.z);
 }
 // ── small things that happen when you get there
@@ -9750,8 +10044,8 @@ function povCamera(dt) { // true while it has the camera
   if (POV.k < 1) POV.k = Math.min(1, POV.k + dt / 1.1); const e = POV.k * POV.k * (3 - 2 * POV.k);
   if (POV.on) {
     if (pup.state !== 'steer' && T - POV.look > 1.6 && !POVSTILL.has(pup.state) && POV.lk < 0) { const d = wrapA(pup.h + pup.lookYaw * 0.7 - POV.yaw); POV.yaw += clamp(d * 2.2, -1.7, 1.7) * dt; POV.pitch += (clamp(-pup.lookPitch * 0.5 - 0.35 * pose.sniff - 0.04, -0.6, 0.45) - POV.pitch) * (1 - Math.exp(-dt * 1.8)); }
-    const P = pose, sH = Math.sin(pup.h), cH = Math.cos(pup.h), fw = 0.56 - 0.12 * P.sit, ex = pup.x + sH * fw, ez = pup.z + cH * fw, v = pup.v, mv = reduceMotion ? 0 : smooth(0.2, 1.4, v) * (1 - pup.swim), ph = pup.phase * TAU, bob = mv * (0.014 + 0.016 * smooth(1.8, 3, v)) * Math.sin(ph * (v > 2.3 ? 1 : 2) + 0.6);
-    const tg = lerp(1.17, 1.10, pup.swim) - 0.05 * P.sit - 0.32 * Math.max(P.sniff, 0) - 0.42 * P.lie - 0.5 * P.roll - 0.25 * P.bow - 0.18 * P.crouch - 0.2 * P.dig; POV.ey += (tg - POV.ey) * (1 - Math.exp(-dt * 6));
+    const P = pose, sH = Math.sin(pup.h), cH = Math.cos(pup.h), fw = (0.56 - 0.12 * P.sit) * BRD.eye, ex = pup.x + sH * fw, ez = pup.z + cH * fw, v = pup.v, mv = reduceMotion ? 0 : smooth(0.2, 1.4, v) * (1 - pup.swim), ph = pup.phase * TAU, bob = mv * (0.014 + 0.016 * smooth(1.8, 3, v)) * Math.sin(ph * (v > 2.3 ? 1 : 2) + 0.6);
+    const tg = BRD.eye * (lerp(1.17, 1.10, pup.swim) - 0.05 * P.sit - 0.32 * Math.max(P.sniff, 0) - 0.42 * P.lie - 0.5 * P.roll - 0.25 * P.bow - 0.18 * P.crouch - 0.2 * P.dig); POV.ey += (tg - POV.ey) * (1 - Math.exp(-dt * 6));
     const lift = Math.max(0, root.position.y - pupY(pup.x, pup.z)); POV.p.set(ex, Math.max(pupY(pup.x, pup.z) + POV.ey + bob + lift, topY(ex, ez) + 0.22), ez); _pe.set(POV.pitch, POV.yaw + Math.PI, mv * 0.007 * Math.sin(ph)); POV.q.setFromEuler(_pe);
     camera.position.lerpVectors(POV.fp, POV.p, e); camera.quaternion.slerpQuaternions(POV.fq, POV.q, e); const fv = innerWidth < innerHeight ? 74 : 62; if (Math.abs(camera.fov - fv) > 0.01) povFov(lerp(POV.ff, fv, e));
     camera.updateMatrixWorld(); camera.getWorldDirection(_w); controls.target.copy(camera.position).addScaledVector(_w, 5); U.uFocus.value = lerp(U.uFocus.value, 7, e);
@@ -9807,7 +10101,7 @@ const nyBell = (f, v = 0.03) => { if (can()) { const t = aNow(); osc(t, f, 'sine
 // ── rockets
 const _ny1 = V3(), _ny2 = V3(), _ny3 = V3();
 function nySkyPt(sx, sy, D) { _ny1.set(sx, sy, 0.5).unproject(camera).sub(camera.position).normalize(); const fl = Math.hypot(_ny1.x, _ny1.z) || 1, el = clamp(Math.atan2(_ny1.y, fl), 0.16, 1.2), p = V3(camera.position.x + _ny1.x / fl * Math.cos(el) * D, camera.position.y + Math.sin(el) * D, camera.position.z + _ny1.z / fl * Math.cos(el) * D); p.y = Math.max(p.y, 7.5); return p; }
-function nyRocket(from, to, kind = fwPick(), R = rr(4, 5.4), cs = pick(FWCOL), soft = false, D = rr(1.15, 1.5)) { if (FW.R.length > 16) return; FW.R.push({ from, to, kind, R, cs, soft, t: 0, D, w: rnd() * TAU, c: C(cs[1]) }); if (!soft) nyWhis(1); return true; }
+function nyRocket(from, to, kind = fwPick(), R = rr(4, 5.4), cs = pick(FWCOL), soft = false, D = rr(1.15, 1.5)) { if (FW.R.length > 16) return; FW.R.push({ from, to, kind, R, cs, soft, t: 0, D, w: rnd() * TAU, c: C(cs[1]) }); if (!soft) { nyWhis(1); NET.rocket(from, to, kind, R, cs, D); } return true; }
 function nyFireOne(o = {}) { // light one from the boxes by the plum tree
   const B = pick(NYT.boxes), to = o.to || nySkyPt(rr(-0.55, 0.55), rr(0.5, 0.82), rr(23, 29)); lastInteract = T; for (let k = 0; k < 14; k++) emit(B.x, B.y + B.h, B.z, gauss() * 0.6, rr(0.8, 2.4), gauss() * 0.6, pick(NYC.gold), 0.05, rr(0.3, 0.6), 2, 0.9); return nyRocket(V3(B.x, B.y + B.h, B.z), to, o.kind, o.R, o.cs); }
 function nyToy(e) { // the Firework button: tap the sky or the snow
@@ -9824,7 +10118,7 @@ function nySeen(b) { // heads go up; the puppy may stop to watch as well
 }
 
 // ── firecrackers: lit at the bottom, they climb the string and leave red paper on the snow
-function nyCrack() { if (NY.cr || NY.crBack > 0) { if (!NY.cr) nyNote('A new string is on its way', 'Give the smoke a moment to clear'); return; } const C0 = NYT.cr; NY.cr = { t: -0.9, i: 0 }; lastInteract = T; hintEl.classList.add('dim'); keepT('crack'); if (can()) { nz(aNow(), 0.9, 'bandpass', 1800, 0.8, 0.02); nyPlay(nyCrB(), 0.2 * near(C0.x, C0.z, 12), 0, 1, 0.9); }
+function nyCrack() { if (NY.cr || NY.crBack > 0) { if (!NY.cr) nyNote('A new string is on its way', 'Give the smoke a moment to clear'); return; } NET.ny('ck'); const C0 = NYT.cr; NY.cr = { t: -0.9, i: 0 }; lastInteract = T; hintEl.classList.add('dim'); keepT('crack'); if (can()) { nz(aNow(), 0.9, 'bandpass', 1800, 0.8, 0.02); nyPlay(nyCrB(), 0.2 * near(C0.x, C0.z, 12), 0, 1, 0.9); }
   if (!GAME.HS.on && !STATES[pup.state].leap && !pup.held) setTimeout(() => { if (NY.on && !OW.on && !POV.on) setState('nyHide'); }, 700); for (const P of NYFAM) { P.look = 0; P.act = P.kid ? 'ears' : P.act; P.at = 0; } }
 function nyCracker(dt) {
   const C0 = NYT.cr, K = nyBits2.K;
@@ -9887,7 +10181,7 @@ function nyPeople(dt, t) {
 }
 
 // ── the countdown: ten to one, and then the whole sky
-function nyCount() { if (NY.cd >= 0 || NY.fin > 0) return; NY.cd = 10.6; NY.cn = 99; NY.said = 0; NY.fuS = 0; nyEl('nyBig').classList.remove('end'); lastInteract = T; document.body.classList.add('nycd'); for (const P of NYFAM) { P.act = 'wave'; P.at = 0; } }
+function nyCount() { if (NY.cd >= 0 || NY.fin > 0) return; NET.ny('cd'); NY.cd = 10.6; NY.cn = 99; NY.said = 0; NY.fuS = 0; nyEl('nyBig').classList.remove('end'); lastInteract = T; document.body.classList.add('nycd'); for (const P of NYFAM) { P.act = 'wave'; P.at = 0; } }
 function nyCounting(dt) {
   const E = nyEl('nyBig');
   if (NY.cd >= 0) { NY.cd -= dt; const n = Math.ceil(NY.cd); if (n !== NY.cn && n > 0 && n <= 10) { NY.cn = n; E.firstElementChild.textContent = n; E.lastElementChild.textContent = ''; E.classList.remove('pop'); void E.offsetWidth; E.classList.add('on', 'pop'); nyBell(n > 3 ? 659 : 784, 0.03); if (n === 2) for (const x of [-0.5, 0.5]) nyFireOne({ kind: 'willow', to: nySkyPt(x, 0.62, 27) }); }
@@ -9974,7 +10268,7 @@ function advance(dt) {
   updateWorld(dt);
   pup.stateAtStart = pup.state;
   if (world === 'sea') { seaSteer(); updateSeaPup(dt, T); updateSeaToys(dt); updateSea(dt, T); } else {
-  povPre(dt); updatePuppy(dt, T);
+  povPre(dt); NET.pre(dt); updatePuppy(dt, T);
   updateToys(dt);
   updateButterflies(dt, T);
   updateVisitors(dt, T);
@@ -10010,9 +10304,10 @@ function frame(now) {
   const raw = clamp((now - last) / 1000, 0.001, 0.3), dt = Math.min(0.05, raw); last = now; T += dt; U.uTime.value = T;
   if (introStart < 0) introStart = T;
   if (!reduceMotion) U.uIntro.value = Math.min(1, (T - introStart) / (gate === 'flight' || FL ? 7 : 4.5));
-  advance(dt);
+  advance(dt); NET.tick(dt);
   composer.render();
   // adaptive resolution: step down when slow, back up when there is headroom
+  const cw0 = canvas.width, ch0 = canvas.height;
   if (T - introStart > 2 && !trans) {
     fpsT += raw; fpsN++;
     if (fpsT > 2) {
@@ -10024,14 +10319,292 @@ function frame(now) {
       else goodWin = 0;
     }
   }
+  if (canvas.width !== cw0 || canvas.height !== ch0) composer.render(); // a new size wipes the picture: draw it again at once, or the screen blinks black
 }
 requestAnimationFrame(frame);
 if (PREF.xmas) setXmas(true, true);
 if (typeof PREF.lily === 'number') LILY.value = clamp(PREF.lily, 0.3, 1);
 for (const b of document.querySelectorAll('#seaPad button')) { const k = b.dataset.k, on = v => e => { if (v) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } } SPAD[k] = v; b.classList.toggle('dn', !!v); }; b.addEventListener('pointerdown', on(1)); for (const q of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(q, on(0)); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { SPAD[k] = 1; e.preventDefault(); } }); b.addEventListener('keyup', on(0)); b.addEventListener('blur', on(0)); }
+// ───────────────────────── playing together: the connection
+// Players' browsers talk to each other directly (WebRTC). A public PeerJS broker only introduces them; the room code is the address.
+// One player's browser is the hub: everybody connects to it and it passes messages on. If that player leaves, another takes over.
+const NET = { on: false, st: 'off', code: '', slot: 0, hub: false, P: new Map(), inn: null, got: 0, err: '', busy: '' };
+const NETV = 1, NETMAX = 6, NETABC = 'ABCDEFGHJKMNPQRSTUVWXYZ', NETPRE = 'dream-puppy-', NETSITE = 'https://sabrber.github.io/dream/', NETLEN = 144;
+const PLACES = ['spring', 'summer', 'fall', 'winter', 'ny', 'sea', 'kite', 'mush', 'cabin', 'open', 'open:sea', 'open:kite', 'open:mush', 'open:cabin'];
+const netPlace = () => OW.on ? (KT.on ? 'open:' + KT.kind : world === 'sea' ? 'open:sea' : 'open') : wKey();
+const netCode = () => { const r = crypto.getRandomValues(new Uint32Array(5)); return [...r].map(v => NETABC[v % NETABC.length]).join(''); };
+const netClean = v => String(v || '').toUpperCase().replace(/[^A-HJKMNP-Z]/g, '').slice(0, 5);
+const netWait = ms => new Promise(r => setTimeout(r, ms)), netLimit = (p, ms, why) => Promise.race([p, netWait(ms).then(() => { throw new Error(why); })]);
+let netLib = null, netPeer = null, netUp = null, netRun = 0; // netPeer: our place at the broker, netUp: a guest's line to the hub, netRun: which room visit this is
+const netOld = [];
+function netLoad() { // the library is only fetched when somebody wants to play together
+  return netLib || (netLib = new Promise((ok, no) => { if (window.Peer) return ok(window.Peer); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.integrity = 'sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR'; s.crossOrigin = 'anonymous'; s.onload = () => window.Peer ? ok(window.Peer) : no(new Error('lib')); s.onerror = () => { s.remove(); no(new Error('lib')); }; document.head.append(s); }).catch(e => { netLib = null; throw e; }));
+}
+async function netOpen(id) { // take a place at the broker, under our own name or a room's name
+  const Peer = await netLimit(netLoad(), 15000, 'lib'), o = { debug: 0, ...(window.__peerOpts || {}) }, p = id ? new Peer(id, o) : new Peer(o);
+  try { await netLimit(new Promise((ok, no) => { p.on('open', ok); p.on('error', e => no(new Error(e.type || 'network'))); }), 12000, 'network'); } catch (e) { p.destroy(); throw e; }
+  let back = 0; p.on('disconnected', () => { if (p.destroyed || (p !== netPeer)) return; setTimeout(() => { if (!p.destroyed && p === netPeer && p.disconnected) try { p.reconnect(); } catch (e) { /* tried again at the next drop */ } }, Math.min(30000, 1500 * 2 ** back++)); }); p.on('open', () => { back = 0; });
+  return p;
+}
+// ── nothing that arrives is trusted: every field is checked, trimmed or thrown away
+const nNum = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : d;
+const nVec = (v, m) => Array.isArray(v) && v.length === 3 && v.every(q => typeof q === 'number' && isFinite(q) && Math.abs(q) <= m) ? V3(...v) : null;
+function nProfile(p) { p = p && typeof p === 'object' ? p : {}; return { n: (typeof p.n === 'string' ? p.n : '').replace(/[\p{C}\p{Zl}\p{Zp}]/gu, '').trim().slice(0, 16), b: p.b === 'mix' || Object.hasOwn(BRID, p.b) ? p.b : 'golden', c: nNum(p.c, 0, 9) | 0, m: nNum(p.m, 1, 2147483000, 1) | 0, w: PLACES.includes(p.w) ? p.w : 'spring', a: nNum(p.a, 0, 63) | 0, g: nNum(p.g, 0, 9999) | 0 }; }
+const netMe = () => ({ n: GAME.D.name || '', b: BRD.b.id, c: BRD.coat, m: BRD.num || 1, w: netPlace(), a: GAME.HS.on ? 0 : GAME.WEAR.reduce((s, [k], i) => s | (GAME.D.wear[k] ? 1 << i : 0), 0), g: NET.got });
+const netParse = d => { if (typeof d !== 'string' || d.length > 2400) return null; try { const m = JSON.parse(d); return m && typeof m === 'object' && typeof m.t === 'string' ? m : null; } catch (e) { return null; } };
+function netBudget(L) { const now = performance.now(); L.tok = Math.min(90, (L.tok ?? 90) + (now - (L.tt || now)) * 0.045); L.tt = now; L.last = now; return --L.tok > 0; } // about 45 messages a second, with room for a burst
+const netPush = (c, d) => { if (c && c.open) try { const ch = c.dataChannel; if (typeof d !== 'string' && ch && ch.bufferedAmount > 48000) return; c.send(d); } catch (e) { /* closing */ } };
+// ── saying things
+function netSay(m) { if (!NET.on) return; if (NET.hub) { m.s = 0; const d = JSON.stringify(m); for (const p of NET.P.values()) netPush(p.conn, d); } else netPush(netUp, JSON.stringify(m)); }
+function netTell(s, m) { m.to = s; if (NET.hub) { const p = NET.P.get(s); if (p) { m.s = 0; netPush(p.conn, JSON.stringify(m)); } } else netPush(netUp, JSON.stringify(m)); }
+function netSnap(buf) { const v = new Uint8Array(buf); v[1] = NET.slot; if (!NET.hub) return netPush(netUp, buf); for (const p of NET.P.values()) if (p.w === netPlaceNow) netPush(p.conn, buf); }
+let netPlaceNow = 'spring';
+function netAdd(s, prof) { const o = NET.P.get(s); if (o) { const mv = o.w !== prof.w; Object.assign(o, prof); o.look = 1; if (mv) friendMoved(o); } else { const p = { s, ...prof, look: 1, last: performance.now() }; NET.P.set(s, p); return p; } return o; }
+function netDrop(s, quiet) { const p = NET.P.get(s); if (!p) return; NET.P.delete(s); friendGone(p); if (!quiet) GAME.note(`${netName(p)} went home`, 'Come back soon'); if (NET.hub) { const d = JSON.stringify({ t: '-', x: s, s: 0 }); for (const q of NET.P.values()) netPush(q.conn, d); } mpDraw(); }
+const netName = p => p.n || (p.b === 'mix' ? 'A puppy' : `A ${BREEDS[BRID[p.b]].name} puppy`);
+// ── being the hub
+function netListen(p) {
+  p.on('connection', c => {
+    if (!NET.on || !NET.hub || p !== netPeer) { c.on('open', () => c.close()); return; }
+    const L = { s: -1 }, late = setTimeout(() => { if (L.s < 0) c.close(); }, 12000);
+    c.on('data', d => {
+      if (!NET.hub || !netBudget(L)) return;
+      if (typeof d !== 'string') { if (L.s > 0 && d instanceof ArrayBuffer && d.byteLength === NETLEN) { const P = NET.P.get(L.s), v = new Uint8Array(d); if (!P || P.conn !== c || v[0] !== 1) return; P.last = L.last; v[1] = L.s; const w = PLACES[v[2]]; friendSnap(P, d); for (const q of NET.P.values()) if (q !== P && q.w === w) netPush(q.conn, d); } return; }
+      const m = netParse(d); if (!m) return;
+      if (L.s < 0) {
+        if (m.t !== 'hi') return; clearTimeout(late); if (m.v !== NETV) { netPush(c, '{"t":"no","y":"old"}'); setTimeout(() => c.close(), 600); return; }
+        let s = 0; for (let i = 1; i < NETMAX && !s; i++) if (!NET.P.has(i)) s = i; if (!s) { netPush(c, '{"t":"no","y":"full"}'); setTimeout(() => c.close(), 600); return; }
+        L.s = s; const pr = nProfile(m.p); netPush(c, JSON.stringify({ t: 'in', s: 0, you: s, ps: [{ x: 0, p: netMe() }, ...[...NET.P.values()].map(q => ({ x: q.s, p: nProfile(q) }))] })); const P = netAdd(s, pr); P.conn = c;
+        const j = JSON.stringify({ t: '+', s: 0, x: s, p: pr }); for (const q of NET.P.values()) if (q !== P) netPush(q.conn, j); friendCame(P); mpDraw(); return;
+      }
+      const P = NET.P.get(L.s); if (!P || P.conn !== c) return; P.last = L.last; if (m.t === 'pg') return; if (m.t === 'bye') { netDrop(L.s); c.close(); return; }
+      if (!NETSHARE.has(m.t)) return; m.s = L.s; if (m.t === 'me') m.p = nProfile(m.p);
+      if (typeof m.to === 'number') { if (m.to === 0) netHear(P, m); else { const q = NET.P.get(m.to); if (q) netPush(q.conn, JSON.stringify(m)); } return; }
+      const j = JSON.stringify(m); for (const q of NET.P.values()) if (q !== P) netPush(q.conn, j); netHear(P, m);
+    });
+    c.on('close', () => { clearTimeout(late); const P = NET.P.get(L.s); if (P && P.conn === c) netDrop(L.s); }); c.on('error', () => { /* close follows */ });
+  });
+}
+async function netHost(code, keep) { // open a room; with a code already given, take over that room
+  const run = ++netRun; let p; for (let i = 0; ; i++) { const k = code || netCode(); try { p = await netOpen(NETPRE + k); NET.code = k; break; } catch (e) { if (e.message !== 'unavailable-id' || code || i > 4) throw e; } }
+  if (run !== netRun) { p.destroy(); throw new Error('stopped'); } if (!keep) NET.got = 0; netPeer = p; NET.on = NET.hub = true; NET.slot = 0; NET.st = 'in'; netListen(p); return true;
+}
+// ── being a guest
+async function netJoin(code, wait = 15000) {
+  const run = ++netRun, p = await netOpen(); if (run !== netRun) { p.destroy(); throw new Error('stopped'); } let c;
+  try {
+    await netLimit(new Promise((ok, no) => {
+      p.on('error', e => no(new Error(e.type || 'network'))); c = p.connect(NETPRE + code, { serialization: 'raw', reliable: true }); const L = {}; c.on('open', () => netPush(c, JSON.stringify({ t: 'hi', v: NETV, p: netMe() }))); c.on('error', () => no(new Error('link'))); c.on('close', () => { no(new Error('link')); if (netUp === c) netLost(); });
+      c.on('data', d => {
+        if (!netBudget(L)) { if (typeof d !== 'string') return; } c.last = performance.now();
+        if (typeof d !== 'string') { if (netUp === c && d instanceof ArrayBuffer && d.byteLength === NETLEN) { const v = new Uint8Array(d), P = NET.P.get(v[1]); if (P && v[0] === 1) friendSnap(P, d); } return; }
+        const m = netParse(d); if (!m) return;
+        if (m.t === 'no') return no(new Error(m.y === 'full' ? 'full' : 'old'));
+        if (m.t === 'in' && netUp !== c) { if (!Array.isArray(m.ps) || run !== netRun) return; for (const q of [...NET.P.values()]) friendGone(q); NET.P.clear(); NET.slot = nNum(m.you, 1, NETMAX - 1, 1) | 0; netUp = c; netPeer = p; NET.code = code; NET.hub = false; NET.on = true; NET.st = 'in'; for (const q of m.ps.slice(0, NETMAX)) { const s = nNum(q && q.x, 0, NETMAX - 1, -1) | 0; if (s >= 0 && s !== NET.slot) netAdd(s, nProfile(q.p)); } return ok(); }
+        if (netUp !== c) return;
+        if (m.t === 'out') { netQuit(true); NET.err = 'You were asked to leave that room.'; mpDraw(); GAME.note('You left the room', 'The player who opened it closed the gate'); return; }
+        if (m.t === 'code') { const k = netClean(m.c); if (k.length === 5) { NET.code = k; mpDraw(); } return; }
+        if (m.t === '+') { const s = nNum(m.x, 0, NETMAX - 1, -1) | 0; if (s >= 0 && s !== NET.slot && !NET.P.has(s)) { friendCame(netAdd(s, nProfile(m.p))); mpDraw(); } return; }
+        if (m.t === '-') { netDrop(nNum(m.x, 0, NETMAX - 1, -1) | 0); return; }
+        if (m.t === 'bye') { netLost(); return; }
+        const P = NET.P.get(m.s); if (P && NETSHARE.has(m.t)) netHear(P, m);
+      });
+    }), wait, 'link');
+  } catch (e) { p.destroy(); throw e; }
+  return true;
+}
+function netLost() { // the hub went away: whoever is next in line opens the same room again and the others follow
+  if (!NET.on || NET.hub || NET.st === 'lost') return; const run = ++netRun, code = NET.code, all = [NET.slot, ...[...NET.P.values()].map(p => p.s).filter(s => s > 0)].sort((a, b) => a - b), rank = all.indexOf(NET.slot), alone = all.length === 1; NET.st = 'lost'; netUp = null; const p = netPeer; netPeer = null; if (p) p.destroy(); for (const q of [...NET.P.values()]) friendGone(q); NET.P.clear(); mpDraw(); GAME.note('Finding each other again', alone ? 'The room will stay open for you' : 'One moment');
+  (async () => {
+    let mine = run; for (let k = 0; k < 13; k++) { await netWait(k ? 2600 : 500 + rank * 900); if (mine !== netRun) return;
+      if (rank || k) try { mine = netRun + 1; await netJoin(code, 7000); mpDraw(); GAME.note('Together again'); return; } catch (e) { if (mine !== netRun) return; if (e.message === 'full' || e.message === 'old') break; }
+      if (k >= rank * 2) try { mine = netRun + 1; await netHost(code, true); mpDraw(); return; } catch (e) { if (mine !== netRun) return; } }
+    netQuit(true); NET.err = 'The room has closed. You can start a new one.'; mpDraw(); GAME.note('The room has closed');
+  })();
+}
+function netQuit(quiet) { netRun++; if (NET.on && !quiet) { netSay({ t: 'bye' }); } const ps = [netPeer, ...netOld.splice(0)]; netPeer = netUp = null; setTimeout(() => { for (const p of ps) if (p) p.destroy(); }, quiet ? 0 : 250); for (const q of [...NET.P.values()]) friendGone(q); NET.P.clear(); NET.on = NET.hub = false; NET.st = 'off'; NET.slot = 0; NET.code = ''; NET.busy = ''; friendsOff(); }
+async function netRemove(s) { // ask someone to leave, and change the code so they cannot walk back in
+  const P = NET.P.get(s); if (!P || !NET.hub) return; netPush(P.conn, '{"t":"out","s":0}'); const c = P.conn; setTimeout(() => c.close(), 400); netDrop(s, true);
+  for (let i = 0; i < 4; i++) { const k = netCode(), run = netRun; try { const p = await netOpen(NETPRE + k); if (run !== netRun || !NET.hub) { p.destroy(); return; } netOld.push(netPeer); const o = netPeer; netPeer = p; netListen(p); NET.code = k; try { o.disconnect(); } catch (e) { /* already */ } netSay({ t: 'code', c: k }); mpDraw(); return; } catch (e) { /* another code */ } }
+}
+setInterval(() => { // a quiet knock now and then, so a lost friend is noticed
+  if (!NET.on || NET.st !== 'in') return; const now = performance.now(); netSay({ t: 'pg' });
+  if (NET.hub) { for (const p of [...NET.P.values()]) if (now - p.last > 25000) { const c = p.conn; netDrop(p.s); if (c) c.close(); } } else if (netUp && now - (netUp.last || now) > 25000) { const c = netUp; netLost(); c.close(); }
+}, 4000);
+addEventListener('pagehide', () => { if (NET.on) { netSay({ t: 'bye' }); if (netPeer) netPeer.destroy(); } });
+// ───────────────────────── playing together: your friends' puppies, drawn from the poses their own browsers send
+const NETSHARE = new Set(['me', 'toy', 'gr', 'em', 'pet', 'bk', 'rk', 'cd', 'ck']), NETHZ = 15, NETLAG = 150;
+const EMOTE = [['woof', 'Woof!'], ['hi', 'Hello!'], ['come', 'Come here!'], ['play', 'Let’s play!'], ['love', '♥']];
+const netL = document.getElementById('netL'), _fm = new THREE.Matrix4(), _fm2 = new THREE.Matrix4(), _fv = V3(), _fq = new THREE.Quaternion();
+const friendHere = p => p.w === netPlaceNow && p.f && p.f.on;
+const friendsHere = () => [...NET.P.values()].filter(friendHere);
+function friendMake(p) { // a puppy of their breed, with its own skeleton and its own light
+  const f = p.f || (p.f = { on: false, buf: [], off: null, pos: V3(), head: V3(), h: 0, v: 0, wo: {}, toy: {}, toyA: 0, toyK: 0, em: 0, scale: S, seen: 0 }), q = isMobile ? 0.36 : 0.72, B = breedOf(p.b, p.m); if (B.id === 'mix') B.num = p.m;
+  const D = brBuild(B, clamp(p.c, 0, B.coats.length - 1), q); f.B = B; f.D = D; f.num = brNumbers({}, B, D.F); f.scale = S * B.sh.size; f.voice = clamp(Math.pow(1 / B.sh.size, 0.8), 0.75, 1.5); f.wx = brWear(B.sh, D.F.R, D.w0); f.key = `${p.b}|${p.c}|${p.m}`;
+  if (!f.pts) {
+    f.b = BD.map(([, a]) => { const o = new THREE.Object3D(); if (a >= 0) f.b0[a].add(o); (f.b0 || (f.b0 = [])).push(o); return o; }, f.b0 = []); f.uB = { value: f.b.map(() => new THREE.Matrix4()) }; f.u = { uB: f.uB, uPant: { value: 0 }, uWet: { value: 0 }, uFP: { value: 0 } };
+    const M = pupMat, mk = (src, u) => new THREE.ShaderMaterial({ uniforms: { ...src.uniforms, ...u }, vertexShader: src.vertexShader, fragmentShader: src.fragmentShader, transparent: true, depthWrite: false, ...(src === M ? GLOWB : {}) });
+    f.pts = new THREE.Points(D.G, mk(M, f.u)); f.uS = { value: 0 }; f.uBl = { value: 0 }; f.face = new THREE.Points(D.FG, mk(BODIES[0].pts[1].material, { uB: f.uB, uSquint: f.uS, uBlink: f.uBl })); f.face.renderOrder = 5; for (const o of [f.pts, f.face]) { o.frustumCulled = false; o.visible = false; scene.add(o); }
+    f.el = document.createElement('div'); f.el.className = 'nl'; f.el.append(document.createElement('i'), document.createElement('b')); f.el.hidden = true; netL.append(f.el);
+  } else { f.pts.geometry = D.G; f.face.geometry = D.FG; if (f.kb) f.kb.geometry = D.G; }
+  for (let i = 1; i < NB; i++) { f.b[i].restPos = D.F.R[i].clone().sub(D.F.R[BD[i][1]]); f.b[i].position.copy(f.b[i].restPos); } f.b[0].scale.setScalar(f.scale); f.el.lastChild.textContent = netName(p); p.look = 0;
+}
+const fParts = f => [f.pts, f.face, f.kb, f.air, ...Object.values(f.toy), ...Object.values(f.wo).flat().map(w => w.M)].filter(Boolean);
+function friendGone(p) { const f = p.f; if (!f) return; if (f.on) sparkPuff(f.pos.x, f.pos.y + 0.5, f.pos.z, 50); for (const o of fParts(f)) { scene.remove(o); if (o !== f.air) o.material.dispose(); } f.el.remove(); p.f = null; if (NET.pal === p) NET.pal = null; }
+function friendsOff() { netL.replaceChildren(); document.body.classList.remove('net'); if (pup.state === 'frGo' || pup.state === 'frSniff' || pup.state === 'frChase') setState('idle'); mpDraw(); }
+function friendCame(p) { NET.cd = T + 2; GAME.note(`${netName(p)} is here!`, p.w === netPlace() ? 'Go and say hello' : `Playing in ${MPW[p.w]}`); chime(0.05); }
+function friendMoved(p) { if (p.f) { p.f.buf.length = 0; p.f.off = null; } if (NET.st === 'in') GAME.note(`${netName(p)} went to ${MPW[p.w]}`, p.w === netPlace() ? 'You are in the same place' : 'Open Together to follow'); mpDraw(); }
+const sparkPuff = (x, y, z, n) => { for (let k = 0; k < n; k++) { const [a, b, c] = randDir(); emit(x + a * 0.3, y + b * 0.3, z + c * 0.3, a, b + 0.5, c, pick(FFC), 0.05, rr(0.6, 1.3), 3, 0.9); } };
+// ── the pose, packed small: where the puppy is, how every joint is turned, and the toy it carries
+const netBuf = new ArrayBuffer(NETLEN), netV = new DataView(netBuf); const q16 = v => Math.round(clamp(v, -1, 1) * 32767), q8 = v => Math.round(clamp(v, -1, 1) * 127), TOYK = ['', 'ball', 'stick', 'treat'];
+function netPack() {
+  const V = netV, ty = pup.held || toys.find(t => t.mine && !t.fade), R = root.position, pel = bones[BI.pelvis], Q = root.quaternion; V.setUint8(0, 1); V.setUint8(1, NET.slot); V.setUint8(2, PLACES.indexOf(netPlaceNow)); V.setUint8(3, (FACE.squint.value > 0.5 ? 1 : 0) | (FACE.blink.value > 0.5 ? 2 : 0)); V.setUint32(4, performance.now() >>> 0, true); V.setUint8(8, ty ? TOYK.indexOf(ty.type) : 0); V.setUint8(9, clamp(pupMat.uniforms.uPant.value, 0, 1) * 255); V.setUint8(10, clamp(WETU.value, 0, 1) * 255); V.setUint8(11, 0);
+  [R.x, R.y, R.z].forEach((v, i) => V.setFloat32(12 + i * 4, v, true)); [pel.position.x - pel.restPos.x, pel.position.y - pel.restPos.y, pel.position.z - pel.restPos.z, 0].forEach((v, i) => V.setInt16(24 + i * 2, clamp(v, -2, 2) * 16000, true)); const tp = ty ? ty.p : R; [tp.x, tp.y, tp.z].forEach((v, i) => V.setFloat32(32 + i * 4, v, true)); [Q.x, Q.y, Q.z, Q.w].forEach((v, i) => V.setInt16(44 + i * 2, q16(v), true)); const tq = ty ? ty.q : Q; [tq.x, tq.y, tq.z, tq.w].forEach((v, i) => V.setInt16(52 + i * 2, q16(v), true));
+  for (let b = 1; b < NB; b++) { const q = bones[b].quaternion, o = 60 + (b - 1) * 4; V.setInt8(o, q8(q.x)); V.setInt8(o + 1, q8(q.y)); V.setInt8(o + 2, q8(q.z)); V.setInt8(o + 3, q8(q.w)); }
+  return netBuf;
+}
+function friendSnap(p, d) { // unpack, check, and keep the last second or so
+  const V = new DataView(d), w = PLACES[V.getUint8(2)], now = performance.now(); if (!w || w !== netPlace()) return; const F3 = o => [V.getFloat32(o, true), V.getFloat32(o + 4, true), V.getFloat32(o + 8, true)], pos = F3(12), tp = F3(32); if (![...pos, ...tp].every(v => isFinite(v) && Math.abs(v) < 4000)) return;
+  if (p.w !== w) { p.w = w; mpDraw(); } if (!p.f || p.look) friendMake(p); const f = p.f, t = V.getUint32(4, true), o = now - t; if (f.off === null || Math.abs(o - f.off) > 4000) { f.off = o; f.buf.length = 0; } else f.off += (o - f.off) * (o < f.off ? 0.3 : 0.01);
+  const nq = (r, a, k) => { let x = r(a), y = r(a + k), z = r(a + 2 * k), W = r(a + 3 * k), l = Math.hypot(x, y, z, W); if (!(l > 0)) { x = y = z = 0; W = l = 1; } return [x / l, y / l, z / l, W / l]; }, i16 = a => V.getInt16(a, true), i8 = a => V.getInt8(a), q = [nq(i16, 44, 2)]; for (let b = 1; b < NB; b++) q.push(nq(i8, 60 + (b - 1) * 4, 1));
+  const s = { t, pos, pel: [i16(24) / 16000, i16(26) / 16000, i16(28) / 16000], q, tk: V.getUint8(8) & 3, tp, tq: nq(i16, 52, 2), fl: V.getUint8(3), pa: V.getUint8(9) / 255, wet: V.getUint8(10) / 255 }, L = f.buf[f.buf.length - 1]; if (L && t <= L.t) return; f.buf.push(s); if (f.buf.length > 24) f.buf.shift(); f.seen = now;
+}
+function friendToy(f, k) { if (!f.toy[k]) { const g = TOYPOOL[TOYK[k]][0].pts, m = g.material, o = new THREE.Points(g.geometry, new THREE.ShaderMaterial({ uniforms: { ...m.uniforms, uA: { value: 1 } }, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, transparent: true, depthWrite: false, ...GLOWB })); o.frustumCulled = false; o.renderOrder = 59; scene.add(o); f.toy[k] = o; } return f.toy[k]; }
+function friendWear(f, mask, t) { GAME.WEAR.forEach(([k], i) => { const on = mask >> i & 1 && k !== 'dust'; if (!on && !f.wo[k]) return; if (!f.wo[k]) f.wo[k] = GAME.WO[k].map(o => { const M = new THREE.Points(o.M.geometry, new THREE.ShaderMaterial({ uniforms: { ...o.M.material.uniforms, uA: { value: 1 } }, vertexShader: o.M.material.vertexShader, fragmentShader: o.M.material.fragmentShader, transparent: true, depthWrite: false, ...GLOWB })); M.matrixAutoUpdate = false; M.frustumCulled = false; M.renderOrder = 58; scene.add(M); return { M, bone: o.bone, sd: o.sd }; }); for (const o of f.wo[k]) { o.M.visible = !!on; if (!on) continue; o.M.matrix.copy(f.b[o.bone].matrixWorld).multiply(f.wx[k]); if (o.sd) o.M.matrix.multiply(_fm.makeTranslation(o.sd * 0.03, 0.09, -0.1).multiply(_fm2.makeRotationZ(o.sd * (0.1 + 0.42 * Math.sin(t * (f.v > 1.6 ? 7 : 2.4)))))); o.M.matrixWorldNeedsUpdate = true; } }); }
+function friendDraw(p, dt, now) {
+  let f = p.f; const here = p.w === netPlaceNow && f && f.buf.length && now - f.seen < 60000; if (!here) { if (f && f.on) { f.on = false; for (const o of fParts(f)) o.visible = false; f.el.hidden = true; } return; }
+  if (p.look) friendMake(p); f = p.f; const L = f.buf, rt = now - f.off - NETLAG; while (L.length > 2 && L[1].t <= rt) L.shift(); const A = L[0], B = L[1] || A, k = B === A ? 0 : clamp((rt - A.t) / Math.max(1, B.t - A.t), 0, 1), far = Math.hypot(B.pos[0] - A.pos[0], B.pos[1] - A.pos[1], B.pos[2] - A.pos[2]) > 3.5, e = far ? (k < 0.5 ? 0 : 1) : k, mix = (a, b) => a + (b - a) * e, qm = (o, a, b) => { const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1; o.set(mix(a[0], b[0] * s), mix(a[1], b[1] * s), mix(a[2], b[2] * s), mix(a[3], b[3] * s)).normalize(); };
+  const x0 = f.pos.x, z0 = f.pos.z, fresh = !f.on; f.pos.set(mix(A.pos[0], B.pos[0]), mix(A.pos[1], B.pos[1]), mix(A.pos[2], B.pos[2])); f.b[0].position.copy(f.pos); for (let i = 0; i < NB; i++) qm(f.b[i].quaternion, A.q[i], B.q[i]); const pel = f.b[BI.pelvis]; pel.position.set(pel.restPos.x + mix(A.pel[0], B.pel[0]), pel.restPos.y + mix(A.pel[1], B.pel[1]), pel.restPos.z + mix(A.pel[2], B.pel[2])); f.b[0].updateMatrixWorld(true); for (let i = 0; i < NB; i++) f.uB.value[i].copy(f.b[i].matrixWorld);
+  const S1 = e < 0.5 ? A : B; f.u.uPant.value = S1.pa; f.u.uWet.value = S1.wet; f.uS.value += ((S1.fl & 1) - f.uS.value) * Math.min(1, dt * 7); f.uBl.value = S1.fl & 2 ? 1 : 0; _fv.set(0, 0, 1).applyQuaternion(f.b[0].quaternion); f.h = Math.atan2(_fv.x, _fv.z); if (!fresh && dt > 0) f.v += (Math.min(6, Math.hypot(f.pos.x - x0, f.pos.z - z0) / dt) - f.v) * Math.min(1, dt * 6);
+  f.on = true; f.pts.visible = f.face.visible = true; f.pts.layers.mask = PUPPTS.layers.mask; f.b[BI.head].getWorldPosition(f.head); if (fresh) { sparkPuff(f.pos.x, f.pos.y + 0.5, f.pos.z, 60); f.v = 0; }
+  const day = KTBODY[0] && KTBODY[0].visible; if (day && !f.kb) { f.kb = ktBody(f.pts, 1.45, 1.32); const i = KTBODY.indexOf(f.kb); if (i >= 0) KTBODY.splice(i, 1); scene.add(f.kb); } if (f.kb) { f.kb.visible = !!day; f.kb.layers.mask = f.pts.layers.mask; }
+  if (world === 'sea' && !f.air) { f.air = new THREE.Mesh(HELM.geometry, HELM.material); f.air.renderOrder = HELM.renderOrder; scene.add(f.air); } if (f.air) { f.air.visible = world === 'sea'; f.air.layers.mask = f.pts.layers.mask; f.air.position.set(0, 0.015, 0.045).applyMatrix4(f.b[BI.head].matrixWorld); f.air.scale.setScalar(0.42 * clamp(f.B.sh.size * f.B.sh.hs, 0.75, 1.6)); }
+  for (const q in f.toy) f.toy[q].visible = false; if (S1.tk) { const o = friendToy(f, S1.tk); o.visible = true; const same = A.tk === B.tk; o.position.set(...(same ? [0, 1, 2].map(i => mix(A.tp[i], B.tp[i])) : S1.tp)); if (same) qm(o.quaternion, A.tq, B.tq); else o.quaternion.set(...S1.tq); o.scale.setScalar(S1.tk === 3 ? 1.3 : 1); if (Math.hypot(o.position.x - f.head.x, o.position.z - f.head.z) > 30) o.visible = false; }
+  friendWear(f, p.a, T);
+  // its name, floating just above the ears
+  const away = now - f.seen > 4000; _fv.copy(f.head); _fv.y += 0.42 * f.scale; const d = camera.position.distanceTo(_fv); _fv.project(camera); const vis = _fv.z < 1 && Math.abs(_fv.x) < 1.05 && Math.abs(_fv.y) < 1.05 && d < (OW.on ? 90 : 60) && U.uIntro.value > 0.9; if (f.el.hidden === vis) f.el.hidden = !vis;
+  if (vis) { f.el.style.transform = `translate(-50%,-100%) translate(${((_fv.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - _fv.y) / 2 * innerHeight).toFixed(1)}px)`; f.el.style.opacity = clamp(1.25 - d / (OW.on ? 90 : 60), 0.35, 1) * (away ? 0.5 : 1); } if (f.em && T > f.em) { f.em = 0; f.el.firstChild.textContent = ''; f.el.classList.remove('say'); }
+}
+function netShadows() { if (!NET.on) return; for (const p of NET.P.values()) { const f = p.f; if (!friendHere(p)) continue; const y = Math.max(0, f.pos.y - pupY(f.pos.x, f.pos.z)), k = 0.9 * Math.exp(-y * 1.6), hx = Math.sin(f.h), hz = Math.cos(f.h), r = f.B.sh.size; shadow(f.pos.x + hx * 0.3 * r, f.pos.z + hz * 0.3 * r, 0.36 * r, k); shadow(f.pos.x - hx * 0.28 * r, f.pos.z - hz * 0.28 * r, 0.38 * r, k); } }
+// ── hearing what friends do
+const fSay = (p, i) => { if (!p.f) return; p.f.em = T + 3; p.f.el.firstChild.textContent = EMOTE[i][1]; p.f.el.classList.add('say'); };
+const onIsle = () => !OW.on && world !== 'sea';
+function netHear(p, m) {
+  const here = friendHere(p), t = m.t;
+  if (t === 'me') { netAdd(p.s, nProfile(m.p)); mpDraw(); return; }
+  if (t === 'gr') { p.g = Math.min(9999, p.g + 1); const ty = typeof m.id === 'string' && toys.find(q => q.nid === m.id); if (ty && !(ty.mine && NET.slot < p.s)) { const was = pup.toy === ty || pup.held === ty; killToy(ty); if (was) { if (onIsle()) setState('watch', { focus: () => p.f ? p.f.head : null, label: `${netName(p)} got there first!`, dur: 2.6 }); else if (world === 'sea') seaSet('look', { dur: 2.5, foc: () => p.f ? p.f.head : camPos(), label: `${netName(p)} got there first!` }); } } mpDraw(); return; }
+  if (!here) return;
+  if (t === 'bk') { const now = T; if (now - (p.bk || 0) < 0.3) return; p.bk = now; barkSound(p.f.voice, p.f.pos.x, p.f.pos.z); return; }
+  if (t === 'em') { const i = nNum(m.i, 0, EMOTE.length - 1, -1) | 0; if (i < 0 || T - (p.emt || -9) < 0.5) return; p.emt = T; fSay(p, i); const k = EMOTE[i][0]; if (k === 'love') hearts(_fv.copy(p.f.head).add(V3(0, 0.3, 0)).clone(), 1); if (k === 'woof') barkSound(p.f.voice, p.f.pos.x, p.f.pos.z); else chime(0.03); if (k === 'come') friendGo(p, `running to ${netName(p)}`); if (k === 'play' && onIsle() && isFree() && !POV.on) { pup.afterBow = null; setState('bow', { focus: () => p.f ? p.f.head : null, label: `playing with ${netName(p)}`, after: { s: 'frChase', o: { pal: p } } }); } return; }
+  if (t === 'pet') { if (m.to !== NET.slot || T - (p.pt || -9) < 0.4) return; p.pt = T; if (OW.on) { hearts(V3(pup.x, OWP.y + 1.3, pup.z), 0.9); } else if (gate === 'done' && !GAME.HS.on) { const l = lastInteract; if (POV.on) hearts(_fv.copy(pup.nose).add(V3(0, 0.25, 0)).clone(), 0.9); else pet('head'); lastInteract = l; } if (T - (p.pn || -99) > 12) { p.pn = T; GAME.note('{n} was petted', `by ${netName(p)}’s person`); } return; }
+  if (t === 'toy') { const O = nVec(m.o, 60), v = nVec(m.v, 25), k = m.k === 'stick' ? 'stick' : 'ball'; if (!O || !v || typeof m.id !== 'string' || m.id.length > 16 || OW.on || trans || toys.some(q => q.nid === m.id)) return; NET.inn = { id: m.id }; try { throwToy(k, O, v); } finally { NET.inn = null; } return; }
+  if (!NY.on || OW.on) return;
+  if (t === 'rk') { const a = nVec(m.f, 90), b = nVec(m.o, 90); if (!a || !b || !FWKIND.some(([k]) => k === m.k)) return; NET.inn = {}; try { nyRocket(a, b, m.k, nNum(m.R, 1, 7, 4), FWCOL[nNum(m.c, 0, FWCOL.length - 1) | 0], false, nNum(m.D, 0.8, 2, 1.3)); } finally { NET.inn = null; } return; }
+  if (t === 'cd' || t === 'ck') { NET.inn = {}; try { if (t === 'cd') nyCount(); else if (!NY.cr && !(NY.crBack > 0)) nyCrack(); } finally { NET.inn = null; } GAME.note(t === 'cd' ? `${netName(p)} started the countdown` : `${netName(p)} lit the firecrackers`); }
+}
+// ── telling friends what we do. NET.inn is set while acting on a friend's message, so nothing echoes back
+const r2 = v => Math.round(v * 100) / 100, a2 = V => [r2(V.x), r2(V.y), r2(V.z)];
+Object.assign(NET, { cd: 0, tk: 0, pal: null, last: '',
+  threw(ty) { // true when our own puppy should run for it
+    if (!this.inn) { if (ty.type === 'treat') ty.mine = 1; else if (this.on && !OW.on) { ty.nid = NET.slot + (Math.random() * 1e9 | 0).toString(36); netSay({ t: 'toy', id: ty.nid, k: ty.type, o: a2(ty.p), v: a2(ty.v) }); } return true; }
+    ty.nid = this.inn.id; ty.fadeAt = T + 16; return !(pup.held || GAME.HS.on || GAME.BR.on || POV.on || pup.inTent || STATES[pup.state] && STATES[pup.state].leap || gate !== 'done'); },
+  grabbed(ty) { ty.mine = 1; if (!this.on || !ty.nid || ty.gr) return; ty.gr = 1; this.got++; netSay({ t: 'gr', id: ty.nid }); mpDraw(); },
+  bark() { if (this.on && !this.inn && T - (this.bt || -9) > 0.35) { this.bt = T; netSay({ t: 'bk' }); } },
+  rocket(f, o, k, R, cs, D) { if (this.on && !this.inn && NY.fin <= 0) netSay({ t: 'rk', f: a2(f), o: a2(o), k, R: r2(R), c: Math.max(0, FWCOL.indexOf(cs)), D: r2(D) }); },
+  ny(t) { if (this.on && !this.inn) netSay({ t }); },
+  me() { this.last = ''; },
+  tap(e) { // petting a friend's puppy
+    if (!this.on || gate !== 'done') return false; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); let best = null, bd = 1e9;
+    for (const p of friendsHere()) for (const [b, r] of [[BI.head, 0.27], [BI.chest, 0.33], [BI.pelvis, 0.3]]) { _hs.set(p.f.b[b].getWorldPosition(_hc), Math.max(0.2, r * p.f.B.sh.size) * (e.pointerType === 'touch' ? 1.3 : 1)); if (ray.ray.intersectSphere(_hs, _hv)) { const d = _hv.distanceTo(ray.ray.origin); if (d < bd) { bd = d; best = p; } } }
+    if (!best) return false; const q = hitPuppy(e.clientX, e.clientY, e.pointerType === 'touch'); if (q && bones[BI.chest].getWorldPosition(_hc).distanceTo(camera.position) < bd) return false; lastInteract = T; hearts(best.f.head.clone().add(V3(0, 0.3, 0)), 1); chime(0.04); netTell(best.s, { t: 'pet' }); return true; },
+  emote(i) { if (!this.on || T - (this.et || -9) < 0.6) return; this.et = T; netSay({ t: 'em', i }); const k = EMOTE[i][0], b = document.getElementById('netMe'); b.textContent = EMOTE[i][1]; b.classList.add('say'); this.emT = T + 3; lastInteract = T;
+    if (k === 'woof') { const on = this.inn; this.inn = {}; if (OW.on) owBark(); else bark(); this.inn = on; } if (k === 'love') hearts(pup.nose.clone().add(V3(0, 0.3, 0)), 1); if (k !== 'woof') chime(0.03); if (onIsle() && isFree() && !POV.on) { if (k === 'hi') setState('paw', { focus: () => this.pal && this.pal.f ? this.pal.f.head : camPos(), label: 'saying hello' }); if (k === 'play') { pup.afterBow = null; setState('bow', { label: 'asking to play' }); } } },
+  next(p) { // now and then it would rather be with a friend
+    if (!this.on || !onIsle() || POV.on || GAME.HS.on || pup.inTent || T < this.cd || rnd() > 0.55) return null; const L = friendsHere().filter(q => okSpot(q.f.pos.x, q.f.pos.z, 0.9)); if (!L.length) return null; this.pal = pick(L); this.cd = T + rr(9, 20); return rnd() < 0.72 ? 'frGo' : 'frChase'; },
+  pre(dt) { // where the friend is now, and a little room between two puppies
+    if (!this.on) return; const P = this.pal; if (P && !friendHere(P)) this.pal = null;
+    if (pup.state === 'frGo' || pup.state === 'frChase') { if (!this.pal) setState('idle'); else { const f = this.pal.f, ex = pup.x - f.pos.x, ez = pup.z - f.pos.z, l = Math.hypot(ex, ez) || 1, g = (0.62 + 0.3 * f.B.sh.size) * (0.6 + 0.4 * BRD.sz); if (pup.state === 'frGo') { pup.tx = f.pos.x + ex / l * g; pup.tz = f.pos.z + ez / l * g; pup.spd = l > 5 ? 3 : l > 2.2 ? 1.6 : 0.8; if (l < g + 0.3) finishState(); } else { pup.tx = f.pos.x - Math.sin(f.h) * 0.9; pup.tz = f.pos.z - Math.cos(f.h) * 0.9; pup.spd = l > 1.6 ? Math.max(2.4, Math.min(3.3, f.v + 0.8)) : Math.max(0.5, f.v); } } }
+    for (const p of friendsHere()) { const f = p.f, ex = pup.x - f.pos.x, ez = pup.z - f.pos.z, l = Math.hypot(ex, ez), r = 0.32 * (BRD.sz + f.B.sh.size); if (l < r && l > 1e-3 && !STATES[pup.state].leap && onIsle()) { const k = (r - l) / l * Math.min(1, dt * 5); pup.x += ex * k; pup.z += ez * k; } } },
+  tick(dt) {
+    if (!this.on) return; netPlaceNow = netPlace(); const now = performance.now(); if (this.st === 'in' && gate === 'done') { const m = netMe(), j = JSON.stringify(m); if (j !== this.last && T - (this.lt || -9) > 0.4) { this.last = j; this.lt = T; netSay({ t: 'me', p: m }); mpDraw(); } const some = [...this.P.values()].some(p => p.w === netPlaceNow); if (some && now - this.tk > 1000 / NETHZ - 4) { this.tk = now; netSnap(netPack()); } }
+    for (const p of this.P.values()) friendDraw(p, dt, now);
+    for (const p of this.P.values()) if (p.f && p.f.who) { p.f.who.x = p.f.pos.x; p.f.who.y = p.f.head.y - 0.35; p.f.who.z = p.f.pos.z; p.f.who.on = friendHere(p) ? 1 : 0; }
+    if (world === 'sea' && !OW.on && T > this.cd && seaFree() && rnd() < dt * 0.25) { const L = friendsHere(); if (L.length) { this.cd = T + rr(10, 20); friendGo(pick(L)); } }
+    if (this.emT && T > this.emT) { this.emT = 0; const b = document.getElementById('netMe'); b.classList.remove('say'); } },
+});
+function friendGo(p, label) { if (OW.on || GAME.HS.on || GAME.BR.on || !friendHere(p)) return; if (world === 'sea') { if (!seaFree()) return; const f = p.f; if (!f.who) f.who = { net: 1, kind: 'friend', on: 1, def: { gap: 1.0, oy: 0, say: 'nose to nose' } }; Object.assign(f.who, { x: f.pos.x, y: f.head.y - 0.35, z: f.pos.z, on: 1 }); SP.who = f.who; seaSet('greet', { sp: 2.5, dur: 9, label: label || `swimming over to ${netName(p)}` }); return; } if (POV.on || !isFree() || pup.inTent) return; NET.pal = p; setState('frGo', { label: label || undefined }); }
+const palN = () => NET.pal ? netName(NET.pal) : 'a friend', palF = () => NET.pal && NET.pal.f ? NET.pal.f.head : null;
+Object.assign(STATES, {
+  frGo: { move: 1, noArrive: 1, label: () => `going to see ${palN()}`, enter(o) { if (o && o.pal) NET.pal = o.pal; pup.dur = 12; pup.after = { s: 'frSniff' }; pup.focusFn = palF; }, des(d) { d.tail = 0.75; d.wag = 0.5; d.wagF = 6; } },
+  frSniff: { label: () => `nose to nose with ${palN()}`, enter() { pup.dur = rr(2, 3.2); pup.focusFn = palF; pup.after = { s: pick(['bow', 'bow', 'frChase', 'sit', 'wiggle']) }; }, des(d) { d.sniff = 0.35 + 0.25 * Math.sin(pup.t * 5); d.tail = 0.8; d.wag = 0.8; d.wagF = 7; } },
+  frChase: { move: 1, noArrive: 1, label: () => `chasing ${palN()}!`, enter(o) { if (o && o.pal) NET.pal = o.pal; pup.dur = rr(5, 9); pup.spd = 2.6; }, des(d) { d.tail = 0.45; d.wag = 0.3; d.wagF = 6; } },
+});
+// ───────────────────────── playing together: the page where you open a room, join one, and see who is there
+const MPW = { spring: 'spring', summer: 'summer', fall: 'fall', winter: 'winter', ny: 'New Year’s Eve', sea: 'the sea', kite: 'the kite meadow', mush: 'the mushroom land', cabin: 'the cabin by the lake', open: 'the open world', 'open:sea': 'the open sea', 'open:kite': 'the kite meadow', 'open:mush': 'the mushroom land', 'open:cabin': 'the cabin by the lake' };
+const mpD = document.getElementById('mpD'), mpB = document.getElementById('mpB'), mpN = document.getElementById('mpN'), mp$ = id => document.getElementById(id);
+const MPE = { lib: 'The part that connects players could not be loaded. Check your connection and try again.', network: 'The meeting point for players did not answer. Check your connection and try again.', 'peer-unavailable': 'There is no room with that code. Check the letters, or ask for a new one.', link: 'The room did not answer. Some networks, often at work or school, block direct connections. Another Wi-Fi or mobile data may work.', full: 'That room is full. Six puppies is the most it can hold.', old: 'One of you has an older version of the page open. Both reload it, then try again.', 'browser-incompatible': 'This browser cannot connect players. A current Chrome, Safari, Firefox or Edge can.' };
+const mpErr = e => { if (e.message === 'stopped') return ''; if (self !== top && /^(lib|network|link|server-error|socket-error|socket-closed)$/.test(e.message)) return 'This preview cannot connect players. Open the full page at sabrber.github.io/dream instead.'; return MPE[e.message] || MPE.network; };
+const mpLink = () => (/^https?:$/.test(location.protocol) && self === top ? location.origin + location.pathname : NETSITE) + '#room=' + NET.code;
+const mpBtn = (t, f, c) => { const b = document.createElement('button'); b.type = 'button'; if (c) b.className = c; b.textContent = t; b.onclick = f; return b; }, mpEl = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+async function mpGo(f) { NET.err = ''; NET.busy = 1; mpDraw(); try { await f(); NET.busy = ''; netEntered(); } catch (e) { NET.busy = ''; NET.err = mpErr(e); if (!NET.on) NET.st = 'off'; } mpDraw(); }
+function netEntered() { document.body.classList.add('net'); NET.last = ''; NET.cd = T + 3; netPlaceNow = netPlace(); GAME.hello(); chime(0.06); }
+function mpPerson(s, p) { // one line in the list: a small portrait, a name, where they are
+  const li = mpEl('li'), c = document.createElement('canvas'), d = mpEl('div'), me = s === NET.slot, B = me ? BRD.b : breedOf(p.b, p.m), k = `${p.b}|${p.c}|${p.m}`; if (B.id === 'mix') B.num = p.m; c.setAttribute('aria-hidden', 'true');
+  const got = mpCache.get(k); if (got) { c.width = got.width; c.height = got.height; c.getContext('2d').drawImage(got, 0, 0); } else { c.width = 132; c.height = 120; setTimeout(() => { const o = document.createElement('canvas'); brPortrait(o, B, clamp(p.c, 0, B.coats.length - 1)); if (mpCache.size > 24) mpCache.clear(); mpCache.set(k, o); c.getContext('2d').drawImage(o, 0, 0); }, 20); }
+  const w = netPlace(), same = p.w === w; d.append(mpEl('b', '', me ? `${p.n || 'Your puppy'} (you)` : netName(p)), mpEl('span', '', `${me || same ? 'In' : 'Playing in'} ${MPW[p.w]}${p.g ? ` · ${p.g} ${p.g === 1 ? 'catch' : 'catches'}` : ''}`)); li.append(c, d);
+  if (!me) { const q = mpEl('div', 'mr'); if (!same || w === 'open') q.append(mpBtn(same ? 'Go to them' : 'Follow', () => mpFollow(p))); if (NET.hub) { const b = mpBtn('Remove', () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Really?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove'; } }, 3500); return; } netRemove(s); }, 'q'); b.setAttribute('aria-label', `Remove ${netName(p)}`); q.append(b); } li.append(q); } return li;
+}
+const mpCache = new Map(); let mpSig = '';
+function mpDraw() {
+  const n = NET.P.size + 1; mpN.textContent = NET.on ? n : ''; mpB.setAttribute('aria-label', NET.on ? `Together, ${n} in the room` : 'Play together'); if (!mpD.open) return;
+  const room = NET.on && NET.st !== 'off', sig = JSON.stringify([room, NET.st, NET.code, NET.err, NET.busy, NET.slot, NET.hub, room ? netMe() : 0, [...NET.P.values()].map(p => [p.s, nProfile(p)])]); if (sig === mpSig) return; mpSig = sig;
+  mp$('mpOut').hidden = room; mp$('mpIn').hidden = !room; mp$('mpErr').textContent = NET.err; mp$('mpErr').hidden = !NET.err; for (const q of ['mpNew', 'mpJoin', 'mpCode']) mp$(q).disabled = !!NET.busy; mp$('mpWait').hidden = !NET.busy;
+  if (!room) return; mp$('mpShow').textContent = NET.code; mp$('mpSay').textContent = NET.st === 'lost' ? 'Finding each other again…' : NET.P.size ? '' : 'Share the code or the link. Your friends appear here when they arrive.'; mp$('mpSay').hidden = !mp$('mpSay').textContent;
+  const L = [[NET.slot, netMe()], ...[...NET.P.values()].map(p => [p.s, p])].sort((a, b) => (a[0] === NET.slot ? -1 : b[0] === NET.slot ? 1 : a[0] - b[0])), f = document.activeElement, fi = f && mp$('mpL').contains(f) ? [...mp$('mpL').querySelectorAll('button')].indexOf(f) : -1; mp$('mpL').replaceChildren(...L.map(([s, p]) => mpPerson(s, p))); if (fi >= 0) { const b = mp$('mpL').querySelectorAll('button'); (b[fi] || mp$('mpLeave')).focus(); }
+}
+async function mpFollow(p) { // go where they are
+  mpD.close(); const to = p.w; if (GAME.HS.on) GAME.HS.on = false;
+  if (to.startsWith('open')) { if (!OW.on) await OW.enter(); if (!OW.on) return; if (to === 'open' || to === 'open:sea') { for (let i = 0; i < 20 && !(p.f && p.f.on) && to === netPlace(); i++) await netWait(150); const f = p.f && p.f.buf.length ? p.f.pos : null; if (f) { const a = Math.random() * TAU, x = f.x + Math.sin(a) * 2.2, z = f.z + Math.cos(a) * 2.2; OW.put(x, z, Math.atan2(f.x - x, f.z - z), to === 'open:sea'); } else if (to === 'open:sea') GAME.note('They are swimming', 'Walk off any beach to dive in'); } return; }
+  if (OW.on) await OW.leave(); setWorld(to);
+}
+function mpOpen() { mpSig = ''; if (!mpD.open) mpD.showModal(); mpDraw(); if (!NET.on && !NET.busy) (mp$('mpCode').value.length === 5 ? mp$('mpJoin') : mp$('mpNew')).focus({ preventScroll: true }); }
+mpB.onclick = mp$('owF').onclick = () => { if (document.pointerLockElement) document.exitPointerLock(); mpOpen(); }; mp$('mpX').onclick = () => mpD.close(); mpD.addEventListener('click', e => { if (e.target === mpD) mpD.close(); });
+mp$('mpNew').onclick = () => mpGo(() => netHost()); mp$('mpCode').addEventListener('input', e => { const v = netClean(e.target.value); if (v !== e.target.value) e.target.value = v; });
+mp$('mpF').addEventListener('submit', e => { e.preventDefault(); const c = netClean(mp$('mpCode').value); if (c.length < 5) { NET.err = 'A room code has five letters.'; mpDraw(); mp$('mpCode').focus(); return; } mpGo(() => netJoin(c)); });
+mp$('mpLeave').onclick = () => { netQuit(); mpDraw(); mp$('mpNew').focus(); GAME.note('You are playing on your own again'); };
+mp$('mpCopy').onclick = async () => { const b = mp$('mpCopy'), u = mpLink(); let ok = false; try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'Dream Meadow', text: 'Come and play. Bring a puppy.', url: u }); return; } } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(u); ok = true; } catch (e) { const i = document.createElement('input'); i.value = u; mpD.append(i); i.select(); try { ok = document.execCommand('copy'); } catch (x) { /* shown below */ } i.remove(); } b.textContent = ok ? 'Copied' : u; setTimeout(() => { b.textContent = 'Share the link'; }, ok ? 2000 : 12000); };
+const netSayOpen = v => { mp$('netBar').classList.toggle('open', v); mp$('netO').setAttribute('aria-expanded', v); }; mp$('netO').onclick = () => netSayOpen(!mp$('netBar').classList.contains('open'));
+EMOTE.forEach(([k, t], i) => { const b = mpBtn(t, () => { NET.emote(i); b.blur(); netSayOpen(false); }); if (k === 'love') b.setAttribute('aria-label', 'Send love'); mp$('netE').append(b); });
+{ // an invitation: the code waits in the box, and nothing connects until you say so
+  const m = /[#&]room=([A-Za-z]{5})\b/.exec(location.hash); if (m) { mp$('mpCode').value = netClean(m[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* stays in the address */ } const t = setInterval(() => { if (gate !== 'done' || FL || U.uIntro.value < 1) return; clearInterval(t); GAME.hello(); document.getElementById('nameC').classList.remove('on'); document.getElementById('nameC').inert = true; if (!NET.on && !document.querySelector('dialog[open]')) { mpOpen(); mp$('mpInv').hidden = false; } }, 500); } }
+// ───────────────────────── choosing your puppy
+const brD = document.getElementById('brD'), brG = document.getElementById('brG'), brS = document.getElementById('brS'), brB = document.getElementById('breedB');
+let brJob = 0, brMade = false; const brTiles = {};
+function brApply(id, coat = 0, num = BRD.num || 1, quiet) { if (GAME.HS.on) return; setBreed(id, coat, num, quiet); savePrefs(); GAME.hello(); NET.me(); }
+function brSelect() {
+  for (const k in brTiles) brTiles[k].setAttribute('aria-checked', k === BRD.b.id);
+  const B = BRD.b, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+  const info = el('div', 'bi'), cs = el('div', 'bc'); info.append(el('b', '', B.name), el('span', '', B.about)); cs.setAttribute('role', 'group'); cs.setAttribute('aria-label', 'Coat colour');
+  if (B.id === 'mix') { const b = el('button', 'again', 'Mix another'); b.type = 'button'; b.onclick = () => { brApply('mix', 0, 1 + (Math.random() * 2e9 | 0)); brPortrait(brTiles.mix.firstChild, BRD.b, 0); brSelect(); chime(0.05); brS.querySelector('.again').focus(); }; cs.append(b); }
+  else if (B.coats.length > 1) B.coats.forEach((c, i) => { const b = el('button', 'sw'); b.type = 'button'; b.style.setProperty('--c', c.sw); b.setAttribute('aria-pressed', i === BRD.coat); b.setAttribute('aria-label', c.n); b.append(el('span', '', c.n)); b.onclick = () => { brApply(B.id, i); brPortrait(brTiles[B.id].firstChild, B, i); brSelect(); brS.querySelectorAll('.sw')[i].focus(); chime(0.04); }; cs.append(b); });
+  brS.replaceChildren(info, cs);
+}
+function brMake() {
+  if (brMade) return; brMade = true; const L = [...BREEDS, breedOf('mix', BRD.b.id === 'mix' ? BRD.num : 1 + (Math.random() * 2e9 | 0))]; const mixNum = { v: BRD.b.id === 'mix' ? BRD.num : 1 + (Math.random() * 2e9 | 0) }; L[L.length - 1] = breedOf('mix', mixNum.v); L[L.length - 1].num = mixNum.v;
+  for (const B of L) { const b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('span'); b.type = 'button'; b.setAttribute('role', 'radio'); c.width = 132; c.height = 120; c.setAttribute('aria-hidden', 'true'); n.textContent = B.name; b.append(c, n); b.onclick = () => { if (BRD.b.id === B.id) return; brApply(B.id, 0, B.num || 1); brSelect(); chime(0.05); if (can()) setTimeout(barkSound, 130); }; brTiles[B.id] = b; brG.append(b); }
+  brG.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!k) return; e.preventDefault(); const A = [...brG.children], i = A.indexOf(document.activeElement); A[(i + k + A.length) % A.length].focus(); });
+  // one portrait at a time, so opening the page never stops the world
+  const Q = L.slice(), cur = Q.findIndex(b => b.id === BRD.b.id); if (cur > 0) Q.unshift(Q.splice(cur, 1)[0]);
+  const step = () => { const B = Q.shift(); if (!B) return; const me = BRD.b.id === B.id; brPortrait(brTiles[B.id].firstChild, me ? BRD.b : B, me ? BRD.coat : 0); brJob = setTimeout(step, 12); }; step();
+}
+function brOpen() { const c = document.getElementById('nameC'); c.classList.remove('on'); c.inert = true; brMake(); brSelect(); if (!brD.open) brD.showModal(); const t = brTiles[BRD.b.id]; t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center' }); }
+brB.onclick = brOpen; document.getElementById('brX').onclick = document.getElementById('brOk').onclick = () => brD.close(); brD.addEventListener('click', e => { if (e.target === brD) brD.close(); });
+document.getElementById('nameB').onclick = () => { brOpen(); brD.addEventListener('close', () => GAME.askName(), { once: true }); };
+if (PREF.breed) setBreed(String(PREF.breed), PREF.coat | 0, PREF.mix | 0 || 1, true);
+
 window.__onEnter = enterWorld; if (window.__entered) enterWorld();
 document.body.classList.add('ready');
-window.__meadow = { NY, NYT, NYFAM, FW, NYJ, nyVis, nyTap, nyCrack, nyCount, nyFireOne, nyPut, fwBurst, nySkyPt, nyCone, POV, povSet, U, DENS, densSet, OWLC: owlC, edgeR, inside, BIRDC, geeseFocus, GBIRDS, dsBuild, pwAtlas, grassPts, GR, DSG, DSU, OWI, OWX2, OWP, ktThrough, KTGATE, SPW, SPS, MSW, PWM, camera, controls, pup, OW, KT, KTL, KTU, uDay, uDayK, uDayC, ktLaunch, renderer, bloom,  settle() { trans = false; NY.k = NY.on ? 1 : 0; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }, GAME, STATES, render() { composer.render(); }, sim(sec, dt = 0.04) { for (let i = 0; i < sec / dt; i++) { T += dt; U.uTime.value = T; advance(dt); } last = performance.now(); return pup.state; }, get T() { return T; }, set T(v) { T = v; }, get world() { return world; }, HEADS, tickSea(dt) { T += dt; updateSeaPup(dt, T); updateSea(dt, T); }, scene, SEA, SP, SPAD, SKEY, SCHOOLS, BLIVE, BEASTS, JELLY, SEAPL, SEABED, SCARD, SPTS, PROPS, CHUNKS, seaY, seaSet, seaGoto, spawnBeast, bubbleRing, FISH, FS, SKYT, SKYU, LIT, groundMesh, SOLIDS, PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
+window.__meadow = { NET, netHost, netJoin, netQuit, netRemove, netPack, netSay, netTell, netPlace, friendsHere, friendSnap, throwToy, V3, mpOpen, mpFollow, netPeer: () => netPeer, netUp: () => netUp, BREEDS, BRD, setBreed, brBuild, brPortrait, breedOf, root, bones, BI, LEGS, pose, NY, NYT, NYFAM, FW, NYJ, nyVis, nyTap, nyCrack, nyCount, nyFireOne, nyPut, fwBurst, nySkyPt, nyCone, POV, povSet, U, DENS, densSet, OWLC: owlC, edgeR, inside, BIRDC, geeseFocus, GBIRDS, dsBuild, pwAtlas, grassPts, GR, DSG, DSU, OWI, OWX2, OWP, ktThrough, KTGATE, SPW, SPS, MSW, PWM, camera, controls, pup, OW, KT, KTL, KTU, uDay, uDayK, uDayC, ktLaunch, renderer, bloom,  settle() { trans = false; NY.k = NY.on ? 1 : 0; for (const k in VISU) VISU[k].value = k === world ? 1 : 0; wMix = world === 'winter' ? 1 : 0; sMix = world === 'summer' ? 1 : 0; updateWorld(0.001); for (let i = 0; i < 9; i++) updateGround(1); updateSky(1, true); }, GAME, STATES, render() { composer.render(); }, sim(sec, dt = 0.04) { for (let i = 0; i < sec / dt; i++) { T += dt; U.uTime.value = T; advance(dt); NET.tick(dt); } last = performance.now(); return pup.state; }, get T() { return T; }, set T(v) { T = v; }, get world() { return world; }, HEADS, tickSea(dt) { T += dt; updateSeaPup(dt, T); updateSea(dt, T); }, scene, SEA, SP, SPAD, SKEY, SCHOOLS, BLIVE, BEASTS, JELLY, SEAPL, SEABED, SCARD, SPTS, PROPS, CHUNKS, seaY, seaSet, seaGoto, spawnBeast, bubbleRing, FISH, FS, SKYT, SKYU, LIT, groundMesh, SOLIDS, PROF: { summerSkyPts, mistPts, SFF: SFF.P, waterPts, summerPts, lilyPts, MOTH: MOTH.P, FF: FF.P }, SL, lightning, RBOW, MISTU, WILLOW, LOTUS, WETU, VIS, guestOn, summerPick, WX, setRain, FISH, PILES, PILEU, LILY, burstPile, gust, BERU, pupInPond, FROG, DUCKS, DFS, GEESE, spawnFrog, spawnDucks, spawnGeese, get sMix() { return sMix; }, pup, setState, pet, hitPuppy, hitXmas, spawnGuest, WK, mouseDart, setXmas, openGift, treeSparkle, GIFTS, XT, MUS, get audio() { return AC && { state: AC.state, sound: soundOn, music: musicOn, song: MUS.last && MUS.last.name, theme: MUS.theme }; }, startSong: (q) => startSong(themeNow(), q), xmasVis, guestCount, get vis() { return VIS; }, get gate() { return gate; }, get flight() { return FL && { phase: FL.phase, t: FL.t }; }, callTo, camera, controls, setWorld, launch, throwOrigin, spawnOwl, spawnBirds, spawnRabbit, OWL, RAB, BFS, toys, birds: () => BIRDC.filter(b => b.active).map(b => b.phase[0]).join(''), get world() { return world; }, counts: { flowers: FB.n, grass: GR.n, props: WP.n, puppy: pp.sk.length / 4, xmas: XP.n + GF.n } };
 }
 </script>
 </body>
