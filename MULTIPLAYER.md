@@ -34,6 +34,10 @@ Many mobile, school and office networks do not allow a direct line between two b
 | Profile | Name, breed, coat, what it wears, which world, catches |
 | Ball or stick | Where and how it was thrown. Every screen plays the same throw |
 | Catch | The first puppy there. If two arrive together, the earlier place in the room wins |
+| Open world games | Invitations, the shared countdown, which step or ring each friend has reached, and finish times |
+| Moon ball | Where it is and how it moves, sent by whoever touched it last. Every screen rolls it the same way. The last one to touch it also calls the goal |
+| The light | Who holds it, with a number that goes up each time it changes paws, so a late message cannot undo a newer one |
+| Floating steps | The host sends the time now and then, so moving steps are in the same place for everyone |
 | The rest | Petting, five set messages, barks, rockets, firecrackers, countdown |
 
 Names are cut to 16 characters and shown as plain text. Unknown message types, wrong sizes, impossible positions and floods of messages are dropped.

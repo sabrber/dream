@@ -40,6 +40,7 @@ The **Together** button opens a room for up to six puppies. Share the link or th
 - Throw a ball or stick and the puppies race for it. The first one there gets the catch
 - Pet a friend's puppy, say hello, call it over or ask it to play
 - Share the fireworks, firecrackers and countdown on New Year's Eve
+- Play ten games together in the open world: parkour, ring runs, a moon ball, catch the light and more
 - **Follow** a friend to the world they are in
 - The player who opened the room can remove someone, which also changes the code
 
@@ -64,9 +65,22 @@ A separate part of the game, opened with the **Open world** button at the top le
 | Look | Mouse, Esc to free it | Right thumb |
 | Jump, dive | Space, Q | Buttons |
 | Sniff out a bone, bark | E, F | Buttons |
-| See the puppy, map | V, M | Buttons |
+| See the puppy, map, games | V, M, G | Buttons |
 
 The open world keeps its own progress, and Leave takes you back to where you were.
+
+## Games in the open world
+
+Press **Games** to pick one and go there, or just find them on your walk. Every game works alone and with friends in a room. A fall only floats you back to the last resting place, and nothing is ever lost.
+
+- **Parkour:** four courses of floating steps. *Petal Steps* (spring, easy), *Lily Hop* (summer, pads that drift and bob), *Falling Leaves* (fall, leaves that let go after you land) and *Star Stairs* (winter, up around Snowy Peak)
+- **Ring runs:** twelve rings of light each. *Blossom Run* through spring, *Golden Run* through fall, *Coral Run* under the sea
+- **Moon Ball:** nudge a little moon across the frozen lake into a ring of light. A bark makes it hop
+- **Catch the Light:** alone, catch it five times. With friends, whoever holds it is chased for a minute
+- **Two by Two:** six lanterns that each need a puppy on both pads. Alone, bark on one pad and an echo of your puppy stays there while you run to the other
+- **Moon flowers:** ten springy flowers that toss the puppy into the air. Hold jump on the way down to float
+
+Your best times are kept, and your best run comes back as a puppy of light to run beside you. With friends, press **Call friends** to invite them over, and **Count down together** to start at the same moment.
 
 ## Puppy's eyes
 
